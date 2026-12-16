@@ -2,17 +2,33 @@
 
 from app.models.people import CareAssignment, Patient, Therapist
 from app.models.privacy import AuditLog, Consent
+from app.models.schedule import (
+    Appointment,
+    AppointmentStatusHistory,
+    AvailabilityException,
+    AvailabilityRule,
+    Room,
+    Service,
+    TherapistService,
+)
 from app.models.session import AuthSession, EmailToken, RefreshToken
 from app.models.user import User
 
 __all__ = [
+    "Appointment",
+    "AppointmentStatusHistory",
     "AuditLog",
     "AuthSession",
+    "AvailabilityException",
+    "AvailabilityRule",
     "CareAssignment",
     "Consent",
     "EmailToken",
     "Patient",
     "RefreshToken",
+    "Room",
+    "Service",
     "Therapist",
+    "TherapistService",
     "User",
 ]
