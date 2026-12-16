@@ -1,0 +1,15 @@
+name: Tâche technique
+description: Travail sans récit utilisateur (CI, documentation, correction)
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: À faire
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Terminé quand
+    validations:
+      required: true
