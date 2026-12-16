@@ -24,6 +24,8 @@ EXCLUDE USING gist (therapist_id WITH =, during WITH &&)
   WHERE (status NOT IN ('cancelled_by_patient', 'cancelled_by_clinic', 'no_show', 'expired'))
 ```
 
+Avant d'insérer, l'API verrouille la ligne du thérapeute (`FOR NO KEY UPDATE`), pour que les demandes passent une par une. Le verrou donne l'ordre, la contrainte donne la garantie : si un code futur oublie le verrou, la règle tient toujours.
+
 L'API traduit l'erreur de PostgreSQL en réponse 409 « plage non disponible ».
 
 ## Conséquences
@@ -32,4 +34,5 @@ L'API traduit l'erreur de PostgreSQL en réponse 409 « plage non disponible ».
 - La condition d'une contrainte ne peut pas dépendre de l'heure courante. Une retenue de plus de 10 minutes bloque donc la plage tant que son statut n'a pas changé. Avant d'insérer, la même transaction passe à `expired` les retenues dépassées de cette plage.
 - L'état `expired` s'ajoute à ceux du cahier des charges. Il est à faire valider par l'enseignant.
 - La marge de 5 minutes est appliquée au calcul des plages, pas par la contrainte. Deux demandes simultanées sur des plages voisines peuvent donc la réduire, sans jamais se chevaucher.
-- Avec deux contraintes, des insertions simultanées peuvent provoquer un interblocage. PostgreSQL annule alors l'une d'elles, et l'API la recommence une fois.
+- Sans le verrou, les demandes simultanées s'attendent mutuellement et PostgreSQL doit les interrompre une à une. Mesuré sur 30 demandes : 29 secondes sans verrou, 0,13 seconde avec.
+- Deux réservations de thérapeutes différents ne se bloquent pas. Quand une salle sera attribuée (B-AVL-04), un interblocage entre thérapeutes redeviendra possible et devra être traité.

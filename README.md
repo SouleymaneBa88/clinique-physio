@@ -93,6 +93,8 @@ dotnet run --project Clinique.Desktop
 | `mobile` | `npm run lint && npm run typecheck` |
 | `desktop` | `dotnet test` |
 
+Défi de concurrence, 30 demandes sur une même plage : `.venv/bin/pytest tests/test_concurrency.py -v` dans `api`. Voir [docs/challenges.md](docs/challenges.md).
+
 ## Déploiement
 
 Une fusion dans `main` republie le web sur Vercel. Render republie l'API quand `api/` change et que la CI réussit ; les migrations passent au démarrage. Configuration : `web/vercel.json` et `render.yaml`.
