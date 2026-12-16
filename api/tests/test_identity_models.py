@@ -1,30 +1,11 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import delete, text, update
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 
-from app.models import AuditLog, CareAssignment, Patient, Therapist, User
-
-
-def add_user(session, email="anne@example.com", role="patient", **fields) -> User:
-    user = User(email=email, role=role, **fields)
-    session.add(user)
-    session.flush()
-    return user
-
-
-def add_patient(session, user: User) -> Patient:
-    patient = Patient(
-        user_id=user.id,
-        first_name="Anne",
-        last_name="Fictive",
-        date_of_birth=date(1990, 5, 17),
-        phone="514-555-0100",
-    )
-    session.add(patient)
-    session.flush()
-    return patient
+from app.models import AuditLog, CareAssignment, User
+from tests.factories import add_patient, add_therapist, add_user
 
 
 def test_new_user_has_safe_defaults(session):
@@ -67,18 +48,9 @@ def test_user_with_a_patient_record_cannot_be_deleted(session):
 
 def test_patient_is_assigned_once_to_a_therapist(session):
     patient = add_patient(session, add_user(session))
-    therapist_user = add_user(session, "paul@example.com", "therapist")
-    therapist = Therapist(
-        user_id=therapist_user.id,
-        first_name="Paul",
-        last_name="Fictif",
-        profession="physiotherapist",
-        licence_number="FICTIF-0001",
-    )
-    session.add(therapist)
-    session.flush()
+    therapist = add_therapist(session)
     keys = {"therapist_id": therapist.id, "patient_id": patient.id}
-    assigned_by = therapist_user.id
+    assigned_by = therapist.user_id
     session.add(CareAssignment(**keys, assigned_by=assigned_by))
     session.flush()
     session.expunge_all()
