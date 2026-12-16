@@ -1,0 +1,26 @@
+name: desktop-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["desktop/**", ".github/workflows/desktop-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet build --no-restore
+      - run: dotnet test --no-build

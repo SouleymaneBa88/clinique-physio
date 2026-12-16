@@ -1,0 +1,39 @@
+name: Récit utilisateur
+description: Fonctionnalité du carnet de produit
+body:
+  - type: input
+    id: requirement
+    attributes:
+      label: Exigence
+      placeholder: B-AUTH-01
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: Récit
+      placeholder: En tant que …, je veux …, afin de …
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Critères d'acceptation
+      placeholder: Étant donné …, lorsque …, alors …
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priorité
+      options: [Must, Should, Could]
+    validations:
+      required: true
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimation (points)
+  - type: textarea
+    id: security
+    attributes:
+      label: Notes de sécurité

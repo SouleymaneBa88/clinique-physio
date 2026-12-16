@@ -1,0 +1,15 @@
+{
+  "clinic": { "name": "Clinique Physio Mont-Royal" },
+  "nav": { "skip": "Skip to content", "switchLanguage": "Français" },
+  "home": {
+    "title": "Physiotherapy in Plateau-Mont-Royal",
+    "intro": "Initial assessments, follow-up treatments, sports and post-surgical rehabilitation."
+  },
+  "status": {
+    "label": "Online service",
+    "loading": "Checking",
+    "ok": "Available",
+    "error": "Unavailable at the moment"
+  },
+  "notFound": { "title": "Page not found", "back": "Back to home" }
+}

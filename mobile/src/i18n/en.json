@@ -1,0 +1,10 @@
+{
+  "clinic": "Clinique Physio Mont-Royal",
+  "status": {
+    "label": "Online service",
+    "loading": "Checking",
+    "ok": "Available",
+    "error": "Unavailable at the moment"
+  },
+  "retry": "Try again"
+}
