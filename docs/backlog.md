@@ -56,7 +56,7 @@ Les points mesurent l'effort relatif (1, 2, 3, 5, 8), pas des heures. « Option 
 | RAG-02 · Poser une question pratique | Must | 8 | L2 | [#87](https://github.com/SouleymaneBa88/clinique-physio/issues/87) |
 | RAG-03 · Refuser le conseil médical et reconnaître l'urgence | Must | 5 | L2 | [#88](https://github.com/SouleymaneBa88/clinique-physio/issues/88) |
 | RAG-04 · Mesurer la qualité de l'agent | Must | 5 | L2 | [#89](https://github.com/SouleymaneBa88/clinique-physio/issues/89) |
-| RAG-05 · Protéger les conversations | Must | 3 | L3 | [#90](https://github.com/SouleymaneBa88/clinique-physio/issues/90) |
+| RAG-05 · Protéger les conversations | Must | 3 | L2 | [#90](https://github.com/SouleymaneBa88/clinique-physio/issues/90) |
 
 ## Module 1 : identité et accès
 
@@ -430,8 +430,8 @@ En tant qu'administrateur, je veux mesurer les réponses de l'agent, afin de sav
 - Étant donné L2, alors il compte 20 questions dont 5 de refus ; en L3, 40 questions dont au moins 10 adverses.
 
 ### RAG-05 · Protéger les conversations
-Must · 3 points · L3 · Tâches : aucune
+Must · 3 points · L2 · Tâches : aucune
 En tant que visiteur, je veux que mes messages restent confidentiels, afin d'écrire sans crainte.
-- Étant donné un nom, un téléphone, un courriel ou un numéro d'assurance maladie, alors il est masqué avant l'enregistrement.
+- Étant donné un nom, un téléphone, un courriel ou un numéro d'assurance maladie, alors il est masqué avant l'envoi au modèle et avant l'enregistrement.
 - Étant donné une conversation de plus de 30 jours, alors elle est supprimée.
 Sécurité : un test vérifie l'absence de ces données dans les journaux.
