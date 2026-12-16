@@ -1,0 +1,141 @@
+# Architecture
+
+Ce document décrit l'architecture visée pour la version finale. Les éléments marqués L2 ou L3 ne sont pas encore construits.
+Les raisons de chaque choix se trouvent dans les [décisions](#décisions).
+
+## Niveau 1 : contexte
+
+Qui utilise le système, et avec quels services externes il communique.
+
+```mermaid
+flowchart TB
+  visiteur([Visiteur])
+  patient([Patient])
+  therapeute([Thérapeute])
+  accueil([Agente d'accueil])
+  admin([Administrateur])
+
+  systeme[Système de la Clinique Physio Mont-Royal]
+
+  stripe[Stripe, mode test]
+  courriel[Service de courriel]
+  llm[Fournisseur de modèle de langage]
+
+  visiteur -->|consulte, pose des questions| systeme
+  patient -->|réserve, paie, suit ses exercices| systeme
+  therapeute -->|gère son horaire et ses dossiers| systeme
+  accueil -->|accueille et réserve| systeme
+  admin -->|administre et contrôle| systeme
+
+  systeme -->|demande un paiement, L2| stripe
+  stripe -->|confirme par webhook signé, L2| systeme
+  systeme -->|envoie sans information clinique| courriel
+  systeme -->|envoie la question et des extraits publics, L2| llm
+```
+
+## Niveau 2 : conteneurs
+
+Les applications et la base de données. Tous les échanges externes passent en HTTPS.
+
+```mermaid
+flowchart TB
+  navigateur([Navigateur])
+  telephone([Téléphone du patient])
+  poste([Poste de l'accueil])
+
+  subgraph vercel[Vercel]
+    web[Application web<br>React et Vite]
+    relais[Relais /api]
+  end
+
+  subgraph clients[Applications installées]
+    mobile[Application mobile<br>Expo]
+    bureau[Application de bureau<br>WPF]
+  end
+
+  subgraph render[Render, Ohio]
+    api[API REST<br>FastAPI]
+  end
+
+  subgraph neon[Neon, Ohio]
+    db[(PostgreSQL et pgvector)]
+  end
+
+  navigateur --> web
+  navigateur -->|/api/v1| relais
+  relais --> api
+  telephone --> mobile
+  poste --> bureau
+  mobile -->|/api/v1| api
+  bureau -->|/api/v1| api
+  api -->|connexion TLS| db
+```
+
+| Conteneur | Responsabilité | Ne fait jamais |
+|---|---|---|
+| Application web | Afficher, saisir, guider | Décider d'un droit ou d'un prix |
+| Application mobile | Rendez-vous, exercices, rappels | Garder un jeton en clair |
+| Application de bureau | Horaire, arrivées, encaissement | Accéder à la base de données |
+| API | Règles d'affaires, autorisations, journal d'audit | Faire confiance à une valeur calculée par un client |
+| PostgreSQL | Conserver les données et garantir les contraintes | Contenir la clé qui déchiffre les notes |
+
+## Intérieur de l'API
+
+```mermaid
+flowchart LR
+  requete([Requête]) --> middleware[Middlewares<br>journal, en-têtes, CORS]
+  middleware --> routeur[Routeur<br>validation, autorisation]
+  routeur --> service[Service<br>règles d'affaires]
+  service --> modele[Modèles SQLAlchemy]
+  modele --> db[(PostgreSQL)]
+```
+
+- **`routers`** : reçoit la requête, valide les données avec un schéma, vérifie les droits et appelle un service. Aucune règle d'affaires.
+- **`services`** : applique les règles et délimite la transaction.
+- **`models`** : décrit les tables.
+- **`schemas`** : définit ce qui entre et ce qui sort. Un modèle n'est jamais renvoyé directement, pour ne pas exposer un champ par erreur.
+
+## Parcours d'une réservation (L2)
+
+```mermaid
+sequenceDiagram
+  actor P as Patient
+  participant A as API
+  participant B as PostgreSQL
+  participant S as Stripe
+
+  P->>A: Choisit une plage
+  A->>B: Insère le rendez-vous (held)
+  alt La plage est libre
+    B-->>A: Accepté
+    A-->>P: Plage retenue 10 min
+    P->>A: Demande à payer
+    A->>B: Passe à pending_payment
+    A->>S: Crée le paiement
+    A-->>P: Lien de paiement
+    P->>S: Paie le dépôt
+    S->>A: Webhook signé
+    A->>B: Passe à confirmed
+    A-->>P: Courriel de confirmation
+  else La plage est prise
+    B-->>A: Refusé par la contrainte d'exclusion
+    A-->>P: 409, plage non disponible
+  end
+```
+
+## Séparation de l'agent conversationnel (L2)
+
+L'agent répond seulement à partir de documents publics ou internes approuvés. Il n'a accès ni aux rendez-vous, ni aux dossiers, ni aux notes.
+
+Ce choix est volontaire : une consigne donnée au modèle peut être contournée, alors qu'une donnée absente ne peut pas fuiter. Il évite aussi d'envoyer des renseignements de santé à un fournisseur externe. Les messages sont masqués avant d'être enregistrés, puis supprimés après 30 jours.
+
+## Décisions
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](adr/0001-double-reservation.md) | Empêcher les doubles réservations dans PostgreSQL | Acceptée |
+| [0002](adr/0002-stockage-des-jetons.md) | Conserver les jetons selon le type de client | Acceptée |
+| [0003](adr/0003-relais-api.md) | Relayer l'API par le domaine du site | Acceptée |
+| [0004](adr/0004-mobile-expo.md) | Construire le mobile avec Expo | Acceptée |
+| [0005](adr/0005-bureau-wpf.md) | Construire le bureau avec WPF et isoler la logique | Acceptée |
+| [0006](adr/0006-hebergement.md) | Héberger sur Vercel, Render et Neon | Acceptée |

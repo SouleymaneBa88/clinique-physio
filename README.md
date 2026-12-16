@@ -4,9 +4,14 @@ Réservation en ligne et portail patient pour une clinique de physiothérapie fi
 Un serveur unique alimente trois applications : le web, le mobile pour les patients et le bureau pour l'accueil.
 Toutes les données sont fictives.
 
-État : socle technique en place (lot 0 du [plan](docs/plan.md)). Pas encore d'URL en ligne.
+- Site : https://clinique-physio-tawny.vercel.app
+- API : https://clinique-api-v4m1.onrender.com/api/docs (environ une minute de réveil après une pause)
+
+État : socle technique en place, conception de L1 en cours. Voir le [plan](docs/plan.md) et le [carnet de produit](docs/backlog.md).
 
 ## Architecture
+
+Un serveur, trois clients. Le détail et les décisions sont dans [docs/architecture.md](docs/architecture.md).
 
 ```mermaid
 flowchart LR
@@ -87,6 +92,10 @@ dotnet run --project Clinique.Desktop
 | `web` | `npm test` |
 | `mobile` | `npm run lint && npm run typecheck` |
 | `desktop` | `dotnet test` |
+
+## Déploiement
+
+Une fusion dans `main` republie le web sur Vercel. Render republie l'API quand `api/` change et que la CI réussit ; les migrations passent au démarrage. Configuration : `web/vercel.json` et `render.yaml`.
 
 ## Équipe
 
