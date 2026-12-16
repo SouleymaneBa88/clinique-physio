@@ -1,7 +1,7 @@
 # Carnet de produit
 
 Un récit par exigence du cahier des charges. Les récits `RAG-…` couvrent l'agent conversationnel (sections 7 et B.9), que le cahier décrit sans identifiant.
-Les choix marqués H1 à H5 sont expliqués dans la [vision](vision.md).
+Les choix marqués H1 à H6 sont expliqués dans la [vision](vision.md).
 
 Les points mesurent l'effort relatif (1, 2, 3, 5, 8), pas des heures. « Option » : récit Could, réalisé s'il reste du temps.
 

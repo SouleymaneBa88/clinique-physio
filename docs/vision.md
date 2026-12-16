@@ -49,3 +49,4 @@ Le cahier des charges ne tranche pas ces points. Voici les choix retenus en atte
 | H3 | Et si la clinique annule ? | Le dépôt est toujours remboursé |
 | H4 | L'absence est-elle marquée automatiquement ? | Non : l'accueil la marque, à partir de 15 min de retard |
 | H5 | Que vaut « nouveau patient » ? | Un patient sans évaluation initiale terminée |
+| H6 | Que faire d'un patient au téléphone sans courriel ? | Le courriel est exigé, car il sert aux confirmations et à l'activation du compte |
