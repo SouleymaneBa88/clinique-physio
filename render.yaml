@@ -3,6 +3,7 @@ services:
     name: clinique-api
     runtime: docker
     plan: free
+    region: ohio
     rootDir: api
     healthCheckPath: /health
     # Render ne déploie que si la CI du commit a réussi.
