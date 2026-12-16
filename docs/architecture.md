@@ -139,3 +139,4 @@ Ce choix est volontaire : une consigne donnée au modèle peut être contournée
 | [0004](adr/0004-mobile-expo.md) | Construire le mobile avec Expo | Acceptée |
 | [0005](adr/0005-bureau-wpf.md) | Construire le bureau avec WPF et isoler la logique | Acceptée |
 | [0006](adr/0006-hebergement.md) | Héberger sur Vercel, Render et Neon | Acceptée |
+| [0007](adr/0007-postgresql-18.md) | Utiliser PostgreSQL 18 | En attente de l'enseignant |

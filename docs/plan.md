@@ -17,6 +17,7 @@ Les identifiants `B-…` et `ENF-…` renvoient à ce document.
 2. **Taille de l'équipe.** 4 à 5 personnes sur la page de garde, 3 à 4 dans la section 3.1. Une approbation par un coéquipier est exigée pour chaque fusion (section 6.1), ce qui est impossible seul. Le projet est réalisé par une seule personne : demander une dispense, ou qui approuvera les PR, et si la portée est réduite.
 3. **Organisation GitHub.** Le dépôt doit se trouver dans l'organisation du projet, avec un accès administrateur pour l'enseignant.
 4. **Version de .NET.** Le cahier demande .NET 8, dont le soutien par Microsoft a pris fin en novembre 2026. Demander si .NET 10 est accepté.
+5. **Version de PostgreSQL.** Le cahier exige la 16 ; le projet utilise la 18 (issue #98).
 
 ## 3. Découpage de L1
 
@@ -28,7 +29,7 @@ Taille : P (petite), M (moyenne), G (grande, à diviser si la PR dépasse enviro
 | N° | Tâche | Dépend de | Taille | Terminé quand |
 |---|---|---|---|---|
 | 01 | Dépôt : structure, README, `.env.example`, gabarits d'issue et de PR, CODEOWNERS, Dependabot | | P | Dépôt en ligne, `main` protégée |
-| 02 | API : FastAPI, configuration, `/health`, journaux JSON avec identifiant de requête, Docker Compose (PostgreSQL 16 + pgvector, courriel de test) | 01 | M | `/health` répond en local, `api-ci` au vert |
+| 02 | API : FastAPI, configuration, `/health`, journaux JSON avec identifiant de requête, Docker Compose (PostgreSQL 18 + pgvector, courriel de test) | 01 | M | `/health` répond en local, `api-ci` au vert |
 | 03 | Web : React 18 + Vite, routage, i18n FR/EN, ESLint, Vitest | 01 | M | Page d'accueil dans les deux langues, `web-ci` au vert |
 | 04 | Bureau : solution WPF .NET 8, MVVM, projet xUnit | 01 | M | `desktop-ci` au vert |
 | 05 | Mobile : Expo avec TypeScript | 01 | P | S'ouvre sur un téléphone, `mobile-ci` au vert |

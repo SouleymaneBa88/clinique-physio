@@ -1,6 +1,6 @@
 services:
   db:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg18
     environment:
       POSTGRES_USER: clinique
       POSTGRES_PASSWORD: clinique
@@ -8,7 +8,7 @@ services:
     ports:
       - "127.0.0.1:5435:5432"
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db18-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U clinique -d clinique"]
       interval: 5s
@@ -22,4 +22,4 @@ services:
       - "127.0.0.1:8025:8025"
 
 volumes:
-  db-data:
+  db18-data:
