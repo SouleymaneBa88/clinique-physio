@@ -19,7 +19,7 @@ jobs:
         working-directory: api
     services:
       db:
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:pg18
         env:
           POSTGRES_USER: clinique
           POSTGRES_PASSWORD: clinique

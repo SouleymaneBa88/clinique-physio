@@ -18,7 +18,7 @@ flowchart LR
   web[Web, React] --> api[API, FastAPI]
   mobile[Mobile, Expo] --> api
   bureau[Bureau, WPF] --> api
-  api --> db[(PostgreSQL 16 + pgvector)]
+  api --> db[(PostgreSQL 18 + pgvector)]
 ```
 
 | Dossier | Contenu |
