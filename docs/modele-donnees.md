@@ -341,7 +341,7 @@ Index sur `(patient_id, created_at)` et `(actor_id, created_at)`. Aucun contenu 
 2. **Les montants sont copiés dans le rendez-vous.** Un changement de tarif ne modifie pas une réservation déjà faite.
 3. **`deposit_payment_id` est retiré.** Le cahier le propose dans `appointments`, mais `payments` pointe déjà vers le rendez-vous. Garder les deux liens permettrait qu'ils se contredisent.
 4. **Un patient créé par l'accueil a un compte sans mot de passe.** Il l'active avec un lien reçu par courriel. Cela suppose une adresse courriel (H6, voir la [vision](vision.md)).
-5. **Deux comptes PostgreSQL.** Le premier exécute les migrations. Le second, utilisé par l'API, ne peut ni supprimer une note clinique, ni modifier ou supprimer une ligne d'audit.
+5. **Deux comptes PostgreSQL.** Le premier exécute les migrations. Le second, utilisé par l'API, ne peut ni supprimer une note clinique, ni modifier ou supprimer une ligne d'audit. En attendant ce second compte (issue #96), un déclencheur refuse déjà toute modification du journal d'audit.
 
 ## Conservation
 

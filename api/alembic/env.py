@@ -1,4 +1,5 @@
 from alembic import context
+
 from app import models  # noqa: F401  (enregistre les tables dans Base.metadata)
 from app.core.config import get_settings
 from app.core.database import Base, get_engine

@@ -88,7 +88,7 @@ dotnet run --project Clinique.Desktop
 
 | Dossier | Commande |
 |---|---|
-| `api` | `.venv/bin/pytest --cov=app` (la base doit être démarrée) |
+| `api` | `.venv/bin/pytest --cov=app` (Docker démarré ; la base `clinique_test` est créée automatiquement) |
 | `web` | `npm test` |
 | `mobile` | `npm run lint && npm run typecheck` |
 | `desktop` | `dotnet test` |
