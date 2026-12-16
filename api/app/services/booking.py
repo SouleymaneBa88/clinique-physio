@@ -1,0 +1,92 @@
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import Range
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.errors import ConflictError
+from app.models import Appointment, AppointmentStatusHistory, Service, Therapist
+
+HOLD_DURATION = timedelta(minutes=10)
+SLOT_CONSTRAINTS = ("ex_appointments_therapist_during", "ex_appointments_room_during")
+
+
+class SlotUnavailableError(ConflictError):
+    code = "slot_unavailable"
+    message = "Plage non disponible"
+
+
+def hold_slot(
+    session: Session,
+    *,
+    patient_id: uuid.UUID,
+    therapist_id: uuid.UUID,
+    service: Service,
+    start: datetime,
+    created_by: uuid.UUID,
+) -> Appointment:
+    """Retient une plage pendant 10 minutes, ou lève SlotUnavailableError."""
+    now = datetime.now(UTC)
+    during = Range(start, start + timedelta(minutes=service.duration_min), bounds="[)")
+    appointment = Appointment(
+        patient_id=patient_id,
+        therapist_id=therapist_id,
+        service_id=service.id,
+        during=during,
+        status="held",
+        hold_expires_at=now + HOLD_DURATION,
+        price_cents=service.price_cents,
+        deposit_cents=service.deposit_cents,
+        created_by=created_by,
+    )
+    try:
+        lock_therapist(session, therapist_id)
+        expire_old_holds(session, therapist_id, during, now)
+        session.add(appointment)
+        session.flush()
+        session.add(
+            AppointmentStatusHistory(
+                appointment_id=appointment.id, to_status="held", actor_id=created_by
+            )
+        )
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if error.orig.diag.constraint_name in SLOT_CONSTRAINTS:
+            raise SlotUnavailableError from error
+        raise
+    return appointment
+
+
+def lock_therapist(session: Session, therapist_id: uuid.UUID) -> None:
+    """Fait passer les réservations d'un même thérapeute une par une.
+
+    La contrainte d'exclusion suffit à garantir la règle. Sans ce verrou, les demandes
+    simultanées s'attendraient mutuellement et PostgreSQL devrait les interrompre.
+    """
+    session.execute(
+        select(Therapist.id).where(Therapist.id == therapist_id).with_for_update(key_share=True)
+    )
+
+
+def expire_old_holds(
+    session: Session, therapist_id: uuid.UUID, during: Range[datetime], now: datetime
+) -> None:
+    """Libère les retenues de plus de 10 minutes qui bloquent encore cette plage."""
+    expired = session.scalars(
+        update(Appointment)
+        .where(
+            Appointment.therapist_id == therapist_id,
+            Appointment.during.overlaps(during),
+            Appointment.status == "held",
+            Appointment.hold_expires_at <= now,
+        )
+        .values(status="expired")
+        .returning(Appointment.id)
+    ).all()
+    session.add_all(
+        AppointmentStatusHistory(appointment_id=id_, from_status="held", to_status="expired")
+        for id_ in expired
+    )

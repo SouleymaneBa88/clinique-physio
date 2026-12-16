@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
+from app.core.errors import register_error_handlers
 from app.core.logging import RequestLogMiddleware, configure_logging
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.routers import health
@@ -30,6 +31,8 @@ def create_app() -> FastAPI:
     )
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestLogMiddleware)
+
+    register_error_handlers(app)
 
     # /health sert à l'hébergeur ; /api/v1/health est joignable par les clients.
     app.include_router(health.router, include_in_schema=False)
