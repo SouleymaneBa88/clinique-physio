@@ -67,6 +67,8 @@ Le personnel configure la vérification en deux étapes à sa première connexio
 .venv/bin/python -m scripts.reset_mfa therapeute1@example.com
 ```
 
+Le contrat de l'API est dans [docs/openapi.json](docs/openapi.json), avec les routes prévues. Après un changement de route : `.venv/bin/python -m scripts.export_openapi`.
+
 Les courriels envoyés en local arrivent dans Mailpit, sur http://localhost:8025.
 
 Web, sur http://localhost:5175 :
