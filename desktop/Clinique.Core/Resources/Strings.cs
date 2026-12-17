@@ -21,7 +21,7 @@ public static class Strings
     public static string Locked => Get(nameof(Locked));
     public static string MfaTitle => Get(nameof(MfaTitle));
     public static string MfaIntro => Get(nameof(MfaIntro));
-    public static string MfaStart => Get(nameof(MfaStart));
+    public static string MfaRetry => Get(nameof(MfaRetry));
     public static string MfaScan => Get(nameof(MfaScan));
     public static string MfaCode => Get(nameof(MfaCode));
     public static string MfaVerify => Get(nameof(MfaVerify));

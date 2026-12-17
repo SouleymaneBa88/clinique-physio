@@ -11,8 +11,8 @@
                    IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <StackPanel IsVisible="{Binding NeedsSetup}">
             <TextBlock Text="{x:Static text:Strings.MfaIntro}" TextWrapping="Wrap" Margin="0,0,0,16" />
-            <Button Content="{x:Static text:Strings.MfaStart}" Command="{Binding SetUpCommand}"
-                    HorizontalAlignment="Left" Margin="0,0,0,16" />
+            <Button Content="{x:Static text:Strings.MfaRetry}" Command="{Binding SetUpCommand}"
+                    IsVisible="{Binding CanRetrySetup}" HorizontalAlignment="Left" Margin="0,0,0,16" />
             <StackPanel IsVisible="{Binding CanEnterCode}">
                 <TextBlock Text="{x:Static text:Strings.MfaScan}" TextWrapping="Wrap" />
                 <Image Source="{Binding QrCode, Converter={x:Static views:BytesToBitmap.Instance}}"

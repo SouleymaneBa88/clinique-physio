@@ -10,6 +10,7 @@ internal sealed class FakeApi : IApiClient
     public Tokens Tokens { get; set; } = new("acces", "renouvellement", true, true);
     public string Role { get; set; } = "receptionist";
     public string? FailWith { get; set; }
+    public string? SetupFailsWith { get; set; }
     public IReadOnlyList<DeskAppointment> Appointments { get; set; } = [];
     public List<string> Calls { get; } = [];
 
@@ -23,7 +24,9 @@ internal sealed class FakeApi : IApiClient
         Answer("account", new Account("accueil@example.com", Role));
 
     public Task<MfaSetup> SetUpMfaAsync(CancellationToken cancellationToken = default) =>
-        Answer("setup", new MfaSetup("ABCDEFGHIJ", "otpauth://totp/Clinique?secret=ABCDEFGHIJ"));
+        SetupFailsWith is { } code
+            ? Task.FromException<MfaSetup>(new ApiException(code))
+            : Answer("setup", new MfaSetup("ABCDEFGHIJ", "otpauth://totp/Clinique?secret=ABCDEFGHIJ"));
 
     public Task VerifyMfaAsync(string code, CancellationToken cancellationToken = default) =>
         Answer($"verify {code}", true);
