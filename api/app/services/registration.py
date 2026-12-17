@@ -4,13 +4,13 @@ from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.encryption import encrypt
 from app.core.passwords import hash_password
 from app.models import AuditLog, Consent, Patient, User
 from app.schemas.auth import RegisterRequest
 from app.services.email import Email
 from app.services.email_links import create_link_token, use_link
 from app.services.email_texts import already_registered_email, verification_email
+from app.services.patients import encrypt_emergency_contact
 
 PRIVACY_POLICY_VERSION = "2026-12"
 
@@ -54,7 +54,7 @@ def create_patient(session: Session, data: RegisterRequest, password_hash: str) 
     )
     session.add(patient)
     session.flush()
-    patient.emergency_contact_encrypted = encrypt_contact(patient, data)
+    patient.emergency_contact_encrypted = encrypt_emergency_contact(patient, data.emergency_contact)
     add_consents(session, user, data)
     session.add(AuditLog(actor_id=user.id, patient_id=patient.id, action="account.create"))
     email = new_verification(session, user)
@@ -78,7 +78,9 @@ def restart_registration(
         patient.last_name = data.last_name
         patient.date_of_birth = data.date_of_birth
         patient.phone = data.phone
-        patient.emergency_contact_encrypted = encrypt_contact(patient, data)
+        patient.emergency_contact_encrypted = encrypt_emergency_contact(
+            patient, data.emergency_contact
+        )
         session.execute(
             update(Consent)
             .where(Consent.user_id == user.id, Consent.revoked_at.is_(None))
@@ -91,14 +93,6 @@ def restart_registration(
     email = new_verification(session, user)
     session.commit()
     return email
-
-
-def encrypt_contact(patient: Patient, data: RegisterRequest) -> bytes | None:
-    if data.emergency_contact is None:
-        return None
-    return encrypt(
-        data.emergency_contact.model_dump_json(), f"patients.emergency_contact:{patient.id}"
-    )
 
 
 def add_consents(session: Session, user: User, data: RegisterRequest) -> None:

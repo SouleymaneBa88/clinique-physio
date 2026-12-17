@@ -51,3 +51,4 @@ Le cahier des charges ne tranche pas ces points. Voici les choix retenus en atte
 | H5 | Que vaut « nouveau patient » ? | Un patient sans évaluation initiale terminée |
 | H6 | Que faire d'un patient au téléphone sans courriel ? | Le courriel est exigé, car il sert aux confirmations et à l'activation du compte |
 | H7 | À partir de quel âge peut-on s'inscrire seul ? | 14 ans, âge auquel un mineur consent seul à ses soins au Québec |
+| H8 | Quels rendez-vous créent une relation de soins ? | Tous, passés ou futurs, sauf s'ils sont non payés, expirés ou annulés |
