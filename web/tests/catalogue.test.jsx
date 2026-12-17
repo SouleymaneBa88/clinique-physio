@@ -63,7 +63,9 @@ test('présente les services dans la langue choisie', async () => {
   stubApi(ROUTES);
   renderApp('/services');
   expect(await screen.findByRole('heading', { name: 'Évaluation initiale' })).toBeInTheDocument();
-  expect(screen.getByText(/60 minutes · 110,00/)).toBeInTheDocument();
+  expect(screen.getByText('60 min')).toBeInTheDocument();
+  expect(screen.getByText(/^110\s\$$/)).toBeInTheDocument();
+  expect(screen.getByText(/^dépôt 30\s\$$/)).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'English' }));
   expect(screen.getByRole('heading', { name: 'Initial assessment' })).toBeInTheDocument();
@@ -128,4 +130,20 @@ describe('plages libres', () => {
     renderApp('/plages/inconnu');
     expect(await screen.findByRole('heading', { name: fr.notFound.title })).toBeInTheDocument();
   });
+});
+
+test('l’accueil propose les prochaines plages du service choisi', async () => {
+  const calls = stubApi({ ...ROUTES, 'GET /health': [200, {}] });
+  renderApp('/');
+
+  const links = await screen.findAllByRole('link', { name: /Paul Fictif|Lea Fictif/ });
+  // Deux thérapeutes libres à 12 h : une seule carte pour cette heure.
+  expect(links).toHaveLength(2);
+  expect(links[0]).toHaveAttribute('href', `/plages/s1?du=${day}`);
+  expect(screen.getByRole('radio', { name: 'Évaluation initiale' })).toBeChecked();
+
+  const search = calls.find(({ route }) => route.startsWith('GET /availability'));
+  const params = new URLSearchParams(search.route.split('?')[1]);
+  // L'API refuse plus de 14 jours, aujourd'hui compris.
+  expect(params.get('to')).toBe(addDays(params.get('from'), 13));
 });

@@ -6,17 +6,113 @@
     "skip": "Aller au contenu",
     "switchLanguage": "English",
     "main": "Navigation principale",
-    "login": "Connexion",
-    "account": "Mon compte",
+    "login": "Mon espace",
+    "account": "Mon espace",
     "logout": "Se déconnecter",
     "privacy": "Confidentialité",
-    "services": "Services",
-    "therapists": "Thérapeutes"
+    "services": "Services et tarifs",
+    "therapists": "Thérapeutes",
+    "home": "Clinique Physio Mont-Royal, accueil",
+    "menu": "Menu",
+    "findUs": "Nous trouver",
+    "book": "Réserver",
+    "loginLabel": "Mon espace : connexion"
   },
   "home": {
-    "title": "Physiothérapie sur le Plateau-Mont-Royal",
-    "intro": "Évaluations initiales, traitements de suivi, réadaptation sportive et post-chirurgicale.",
-    "start": "Voir les services et les plages libres"
+    "title": "Retrouvez votre amplitude, à votre rythme.",
+    "intro": "Physiothérapie et réadaptation sur le Plateau-Mont-Royal. Choisissez, réservez, c'est confirmé.",
+    "comingFor": "Je viens pour",
+    "nextSlots": "Prochaines plages · {{service}} {{minutes}} min",
+    "noSlots": "Aucune plage libre dans les deux prochaines semaines pour ce service.",
+    "allSlots": "Voir toutes les plages",
+    "badgeMotion": "flexion du genou",
+    "badgeWeek": "semaine 4 sur 6",
+    "pricingTitle": "Le prix affiché avant de réserver.",
+    "pricingNote": "Le dépôt garantit votre plage. Il est remboursé si vous annulez au moins 24 h avant.",
+    "stepsTitle": "Quatre gestes, une plage garantie.",
+    "steps": {
+      "service": {
+        "title": "Le service",
+        "body": "Durée et prix visibles d'entrée."
+      },
+      "therapist": {
+        "title": "Le thérapeute",
+        "body": "Un nom précis, ou le premier disponible."
+      },
+      "slot": {
+        "title": "La plage",
+        "body": "Retenue 10 minutes pendant le paiement."
+      },
+      "deposit": {
+        "title": "Le dépôt",
+        "body": "Paiement sécurisé, confirmation par courriel."
+      }
+    },
+    "teamTitle": "Votre thérapeute, selon votre besoin.",
+    "teamNote": "Ou laissez-nous proposer le premier disponible.",
+    "teamLink": "Voir toute l'équipe",
+    "appTitle": "Vos exercices ne se perdent plus au fond d'un sac.",
+    "appBody": "Instructions illustrées, minuterie, une coche par séance et votre douleur de 0 à 10. Votre thérapeute voit vos progrès avant le prochain rendez-vous. Même hors ligne.",
+    "reminders": {
+      "title": "Rappels 48 h et 24 h",
+      "body": "Date, heure et adresse, jamais de détail clinique."
+    },
+    "biometrics": {
+      "title": "Face ID ou empreinte",
+      "body": "Vos jetons restent dans le trousseau du téléphone."
+    },
+    "phone": {
+      "date": "Jeudi 17 décembre",
+      "title": "Programme du jour",
+      "bridge": "Pont fessier",
+      "bridgeDose": "3 × 12 · fait",
+      "wallSquat": "Squat contre mur",
+      "wallSquatDose": "3 × 30 s · fait",
+      "kneeExtension": "Extension du genou",
+      "kneeExtensionDose": "3 × 10 · à faire",
+      "next": "Prochain rendez-vous",
+      "nextWhen": "Demain · 10 h 30"
+    },
+    "ruleTitle": "La règle des 24 heures, sans surprise.",
+    "rule": {
+      "earlyWhen": "Annulation ou report à 24 h ou plus",
+      "early": "Dépôt remboursé",
+      "lateWhen": "Moins de 24 h, ou absence",
+      "late": "Dépôt conservé",
+      "appointment": "Votre rendez-vous",
+      "timezone": "Toutes les heures sont à l'heure de Montréal, même lors des changements d'heure."
+    },
+    "findUs": {
+      "title": "Sur le Plateau, près du métro.",
+      "address": "Adresse",
+      "metro": "Métro",
+      "metroValue": "Mont-Royal, ligne orange, environ 10 min à pied",
+      "metroShort": "Métro Mont-Royal",
+      "parking": "Stationnement",
+      "parkingValue": "Payant sur rue ; supports à vélo devant l'entrée",
+      "access": "Accessibilité",
+      "accessValue": "Entrée de plain-pied, ascenseur",
+      "phone": "Téléphone",
+      "hours": "Heures",
+      "hoursValue": "Lun. au ven. 8 h à 19 h",
+      "mapLabel": "Plan stylisé : la clinique à une dizaine de minutes à pied du métro Mont-Royal"
+    },
+    "privacyTitle": "Vos renseignements de santé restent protégés.",
+    "privacy": {
+      "encrypted": {
+        "title": "Notes chiffrées.",
+        "body": "Seul votre thérapeute lit votre dossier ; chaque consultation est journalisée."
+      },
+      "law25": {
+        "title": "Loi 25.",
+        "body": "Consentement versionné ; accès, copie ou correction sur simple demande."
+      },
+      "mfa": {
+        "title": "Double authentification",
+        "body": "pour tout le personnel."
+      }
+    },
+    "privacyLink": "Lire la politique de confidentialité"
   },
   "status": {
     "label": "Service en ligne",
@@ -165,14 +261,19 @@
   },
   "services": {
     "title": "Services et tarifs",
-    "intro": "Une évaluation initiale est nécessaire avant un premier suivi.",
-    "facts": "{{minutes}} minutes · {{price}}, dont un dépôt de {{deposit}} à la réservation",
-    "slots": "Voir les plages libres"
+    "intro": "Le prix et le dépôt sont affichés avant de réserver. Une évaluation initiale est nécessaire avant un premier suivi.",
+    "slots": "Voir les plages libres",
+    "duration": "{{minutes}} min",
+    "deposit": "dépôt {{amount}}",
+    "required": "Obligatoire avant tout suivi",
+    "depositTitle": "Comment fonctionne le dépôt",
+    "depositBody": "Le dépôt est payé en ligne au moment de réserver et déduit du prix. Il est remboursé si vous annulez ou reportez au moins 24 heures avant ; il est conservé en deçà, ou en cas d'absence."
   },
   "therapists": {
     "title": "Nos thérapeutes",
     "specialties": "Spécialités",
-    "languages": "Langues parlées"
+    "languages": "Langues parlées",
+    "intro": "Physiothérapeutes et thérapeutes en réadaptation physique, en français et dans d'autres langues."
   },
   "professions": {
     "physiotherapist": "Physiothérapeute",
@@ -196,5 +297,17 @@
     "period": "Du {{from}} au {{to}}",
     "none": "Aucune plage libre cette semaine. Essayez la semaine suivante ou un autre thérapeute.",
     "soon": "La réservation en ligne arrivera bientôt. D'ici là, appelez la clinique avec l'heure choisie."
+  },
+  "footer": {
+    "tagline": "Physiothérapie et réadaptation sur le Plateau-Mont-Royal.",
+    "clinic": "Clinique",
+    "hours": "Heures",
+    "weekdays": "Lun. au ven. 8 h à 19 h",
+    "weekend": "Fermé la fin de semaine",
+    "timezone": "Heure de Montréal",
+    "links": "Liens",
+    "fictional": "Clinique fictive · Projet B · Stripe en mode test",
+    "emergency": "Urgence",
+    "infoSante": "Info-Santé"
   }
 }

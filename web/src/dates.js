@@ -42,3 +42,23 @@ export function formatPrice(cents, language) {
     cents / 100,
   );
 }
+
+/** « lun. 21 déc. » : pour les cartes de plages. */
+export function formatShortDay(day, language) {
+  return new Intl.DateTimeFormat(locale(language), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/** « 110 $ » sans décimales quand le montant est rond, comme sur une affiche de prix. */
+export function formatAmount(cents, language) {
+  return new Intl.NumberFormat(locale(language), {
+    style: 'currency',
+    currency: 'CAD',
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  }).format(cents / 100);
+}
