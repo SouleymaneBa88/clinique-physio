@@ -351,7 +351,7 @@ Index sur `(patient_id, created_at)` et `(actor_id, created_at)`. Aucun contenu 
 | document_chunks.document_id | uuid, FK kb_documents | Document d'origine |
 | document_chunks.position | integer | Ordre dans le document |
 | document_chunks.content | text | Fragment |
-| document_chunks.embedding | vector | Dimension fixée avec le choix du modèle, en L2 |
+| document_chunks.embedding | vector(768) | `gemini-embedding-001`, normalisé ; index HNSW cosinus ([ADR 0010](adr/0010-assistant-rag.md)) |
 | chat_sessions.created_at | timestamptz | Suppression après 30 jours |
 | chat_messages.session_id | uuid, FK chat_sessions | Conversation |
 | chat_messages.role | text | `user` ou `assistant` |
