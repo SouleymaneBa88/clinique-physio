@@ -2,7 +2,14 @@ import uuid
 from datetime import date, datetime, timedelta
 from typing import Annotated, Self
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 from app.core.clinic_time import clinic_today
 from app.schemas.fields import IsoDate, StrictModel
@@ -84,3 +91,48 @@ class Program(BaseModel):
     notes: str | None
     created_at: datetime
     items: list[ProgramItem]
+
+
+class PatientProgramItem(BaseModel):
+    """Exercice du programme, tel que le patient le voit."""
+
+    id: uuid.UUID
+    exercise_id: uuid.UUID
+    name_fr: str
+    name_en: str
+    description_fr: str
+    description_en: str
+    instructions_fr: str
+    instructions_en: str
+    image_url: str | None
+    sets: int
+    reps: int
+    frequency: int = Field(description="Séances par semaine")
+    position: int
+    done_this_week: int = Field(description="Séances cochées depuis le début de la semaine")
+    last_done_at: datetime | None
+
+
+class PatientProgram(BaseModel):
+    id: uuid.UUID
+    therapist_name: str
+    start_date: date
+    end_date: date = Field(description="Dernier jour inclus")
+    weeks: int
+    week: int = Field(description="Semaine en cours, à partir de 1 ; 0 avant le début")
+    notes: str | None
+    items: list[PatientProgramItem]
+
+
+class SessionLogRequest(StrictModel):
+    id: uuid.UUID = Field(description="Créé par l'application : un second envoi ne crée rien")
+    program_item_id: uuid.UUID
+    done_at: AwareDatetime | None = Field(default=None, description="Vide : maintenant")
+    pain_level: int | None = Field(default=None, ge=0, le=10)
+
+
+class SessionLog(BaseModel):
+    id: uuid.UUID
+    program_item_id: uuid.UUID
+    done_at: datetime
+    pain_level: int | None

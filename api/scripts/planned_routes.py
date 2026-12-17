@@ -15,8 +15,6 @@ PLANNED_ROUTES = [
     ("post", "/appointments/{id}/reschedule", "Reporter un rendez-vous", PATIENT, "L2"),
     ("post", "/appointments/{id}/cancel", "Annuler un rendez-vous", PATIENT, "L2"),
     ("post", "/webhooks/stripe", "Recevoir un événement de paiement", "Stripe (signature)", "L2"),
-    ("get", "/me/program", "Lire son programme d'exercices", PATIENT, "L2"),
-    ("post", "/me/program/logs", "Noter une séance d'exercices", PATIENT, "L2"),
     ("get", "/me/receipts/{id}.pdf", "Télécharger un reçu", PATIENT, "L3"),
     ("post", "/desk/appointments", "Réserver pour un patient au téléphone", DESK, "L2"),
     ("post", "/desk/appointments/{id}/check-in", "Enregistrer une arrivée", DESK, "L2"),
