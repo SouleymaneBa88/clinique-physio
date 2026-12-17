@@ -21,6 +21,4 @@ PLANNED_ROUTES = [
     ("get", "/admin/privacy-requests", "Traiter les demandes de vie privée", ADMIN, "L3"),
     ("get", "/admin/incidents", "Tenir le registre des incidents", ADMIN, "L3"),
     ("get", "/admin/reports/{report}", "Lire un rapport", ADMIN, "L3"),
-    ("post", "/chat/messages", "Poser une question à l'assistant", PUBLIC, "L2"),
-    ("post", "/chat/feedback", "Noter une réponse de l'assistant", PUBLIC, "L2"),
 ]

@@ -6,7 +6,18 @@ from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import RequestLogMiddleware, configure_logging
 from app.core.security_headers import SecurityHeadersMiddleware
-from app.routers import admin, appointments, auth, catalogue, desk, health, me, mfa, therapist
+from app.routers import (
+    admin,
+    appointments,
+    auth,
+    catalogue,
+    chat,
+    desk,
+    health,
+    me,
+    mfa,
+    therapist,
+)
 
 
 def create_app() -> FastAPI:
@@ -47,6 +58,7 @@ def create_app() -> FastAPI:
     app.include_router(therapist.router, prefix="/api/v1")
     app.include_router(desk.router, prefix="/api/v1")
     app.include_router(admin.router, prefix="/api/v1")
+    app.include_router(chat.router, prefix="/api/v1")
     return app
 
 

@@ -103,3 +103,59 @@ def test_client_reads_its_settings(monkeypatch):
     client = get_gemini()
 
     assert (client.model, client.chat_model) == ("autre-modele", "gemini-3.8-flash")
+
+
+def candidate(text, finish="STOP", thought=None):
+    parts = [{"text": "je réfléchis", "thought": True}] if thought else []
+    return {
+        "candidates": [{"content": {"parts": [*parts, {"text": text}]}, "finishReason": finish}]
+    }
+
+
+ANSWER = '{"status": "answered", "answer": "Oui.", "sources": ["Titre"]}'
+
+
+def test_generation_asks_for_json_with_little_thinking(client, replies):
+    sent, queue = replies
+    queue.append((200, candidate(ANSWER, thought=True)))
+
+    answer = client.generate("Consignes", [{"role": "user", "parts": [{"text": "Question"}]}])
+
+    assert answer == {"status": "answered", "answer": "Oui.", "sources": ["Titre"]}
+    url, options = sent[0]
+    assert url == f"{URL}/models/gemini-3.8-flash:generateContent"
+    body = options["json"]
+    assert body["systemInstruction"] == {"parts": [{"text": "Consignes"}]}
+    config = body["generationConfig"]
+    assert config["responseMimeType"] == "application/json"
+    assert config["responseJsonSchema"]["required"] == ["status", "answer", "sources"]
+    assert config["thinkingConfig"] == {"thinkingLevel": "LOW"}
+    assert options["timeout"] <= 12
+
+
+@pytest.mark.parametrize(
+    "data",
+    [{"promptFeedback": {"blockReason": "SAFETY"}}, candidate("", finish="SAFETY")],
+    ids=["question-bloquee", "reponse-bloquee"],
+)
+def test_blocked_content_becomes_a_refusal(client, replies, data):
+    replies[1].append((200, data))
+
+    assert client.generate("s", [])["status"] == "refused"
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        candidate(ANSWER, finish="MAX_TOKENS"),
+        candidate("pas du json"),
+        candidate('["une liste"]'),
+        {"candidates": []},
+    ],
+    ids=["tronquee", "illisible", "pas-un-objet", "vide"],
+)
+def test_unusable_generation_becomes_503(client, replies, data):
+    replies[1].append((200, data))
+
+    with pytest.raises(AssistantUnavailableError):
+        client.generate("s", [])
