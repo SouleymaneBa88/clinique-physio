@@ -64,7 +64,8 @@ def session():
 
 @pytest.fixture
 def client():
-    with TestClient(app) as test_client:
+    # HTTPS, sinon le témoin « Secure » ne serait jamais renvoyé.
+    with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
     app.dependency_overrides.clear()
 

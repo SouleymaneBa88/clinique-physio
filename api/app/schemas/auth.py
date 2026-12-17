@@ -1,53 +1,33 @@
-import re
 from datetime import date
 from typing import Annotated, Literal, Self
 
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    EmailStr,
-    SecretStr,
-    StringConstraints,
-    field_validator,
-    model_validator,
-)
+from pydantic import BaseModel, SecretStr, StrictBool, field_validator, model_validator
+from pydantic.functional_validators import AfterValidator
 
 from app.core.clinic_time import clinic_today
 from app.core.passwords import password_problem
+from app.schemas.fields import CurrentPassword, Email, IsoDate, Name, Phone, StrictModel, Token
 
 MIN_AGE = 14
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-Token = Annotated[str, StringConstraints(min_length=20, max_length=100)]
+ClientApp = Literal["web", "mobile", "desktop"]
 
 
-class StrictModel(BaseModel):
-    # Un champ inconnu, comme « role », est refusé au lieu d'être ignoré.
-    model_config = ConfigDict(extra="forbid")
+def require_consent(value: bool) -> bool:
+    if not value:
+        raise ValueError("La politique de confidentialité doit être acceptée")
+    return value
 
 
 class RegisterRequest(StrictModel):
-    email: EmailStr
+    email: Email
     password: SecretStr
     first_name: Name
     last_name: Name
-    date_of_birth: date
-    phone: str
+    date_of_birth: IsoDate
+    phone: Phone
     language: Literal["fr", "en"] = "fr"
-    accept_privacy_policy: Literal[True]
-    accept_electronic_communications: bool = False
-
-    @field_validator("email")
-    @classmethod
-    def lower_email(cls, value: str) -> str:
-        return value.lower()
-
-    @field_validator("phone")
-    @classmethod
-    def check_phone(cls, value: str) -> str:
-        digits = re.sub(r"[\s().-]", "", value)
-        if not re.fullmatch(r"\+?\d{10,15}", digits, re.ASCII):
-            raise ValueError("Numéro de téléphone invalide")
-        return digits
+    accept_privacy_policy: Annotated[StrictBool, AfterValidator(require_consent)]
+    accept_electronic_communications: StrictBool = False
 
     @field_validator("date_of_birth")
     @classmethod
@@ -67,11 +47,40 @@ class RegisterRequest(StrictModel):
 
 
 class EmailRequest(StrictModel):
-    email: EmailStr
+    email: Email
 
 
 class VerifyEmailRequest(StrictModel):
     token: Token
+
+
+class LoginRequest(StrictModel):
+    email: Email
+    password: CurrentPassword
+    client_app: ClientApp
+
+
+class RefreshRequest(StrictModel):
+    """Corps utilisé par le mobile et le bureau ; le web envoie son témoin."""
+
+    refresh_token: Token
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"  # noqa: S105 - type de jeton, pas un secret
+    expires_in: int
+    # Vrai pour un membre du personnel qui n'a pas encore fourni son second facteur.
+    mfa_required: bool
+    # Absent pour le web, qui le reçoit dans un témoin illisible par JavaScript.
+    refresh_token: str | None = None
+
+
+class AccountResponse(BaseModel):
+    email: str
+    role: str
+    language: str
+    mfa_required: bool
 
 
 class MessageResponse(BaseModel):
