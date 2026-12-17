@@ -16,7 +16,7 @@ export default function MfaStep() {
 function Setup() {
   const { t } = useTranslation();
   const [setup, setSetup] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null);
   const [attempt, setAttempt] = useState(0);
   // Une seule demande par essai : chaque appel crée une nouvelle clé, et le code QR
   // affiché doit correspondre à la dernière clé enregistrée par l'API.
@@ -29,7 +29,7 @@ function Setup() {
     }
     request.current.promise.then(
       (data) => active && setSetup(data),
-      () => active && setFailed(true),
+      (problem) => active && setFailed(problem),
     );
     return () => {
       active = false;
@@ -40,12 +40,12 @@ function Setup() {
     return (
       <>
         <p className="alert" role="alert">
-          {t('errors.unknown')}
+          {t([`errors.${failed.code}`, 'errors.unknown'])}
         </p>
         <button
           type="button"
           onClick={() => {
-            setFailed(false);
+            setFailed(null);
             setAttempt((value) => value + 1);
           }}
         >

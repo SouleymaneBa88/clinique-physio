@@ -64,6 +64,15 @@ class Settings(BaseSettings):
             raise ValueError("CORS_ORIGINS doit nommer chaque origine")
         return [origin.rstrip("/") for origin in value]
 
+    @model_validator(mode="after")
+    def require_production_key(self) -> "Settings":
+        # Sans clé, l'API démarrerait puis échouerait à chaque donnée chiffrée (code QR du
+        # personnel, contact d'urgence, notes cliniques). Mieux vaut refuser le démarrage :
+        # l'hébergeur garde alors l'ancienne version en ligne.
+        if self.environment == "production" and self.encryption_key is None:
+            raise ValueError("ENCRYPTION_KEY est obligatoire en production")
+        return self
+
     @property
     def trusted_origins(self) -> set[str]:
         return {*self.cors_origins, self.public_web_url.rstrip("/")}
