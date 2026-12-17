@@ -13,7 +13,9 @@ from app.models import (
     AppointmentStatusHistory,
     AuditLog,
     ClinicalNote,
+    Exercise,
     Patient,
+    Program,
     User,
 )
 from app.services.booking import hold_slot
@@ -69,6 +71,8 @@ def test_api_can_add_an_audit_line(api_session):
         delete(AppointmentStatusHistory),
         delete(Appointment),
         delete(ClinicalNote),
+        delete(Exercise),
+        delete(Program),
         text("ALTER TABLE clinical_notes DISABLE TRIGGER clinical_notes_signed_are_final"),
         delete(Patient),
         delete(User),
