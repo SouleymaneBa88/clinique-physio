@@ -111,7 +111,7 @@ dotnet run --project Clinique.Desktop
 |---|---|
 | `api` | `.venv/bin/pytest --cov=app` (Docker démarré ; la base `clinique_test` est créée automatiquement) |
 | `web` | `npm test` |
-| `mobile` | `npm run lint && npm run typecheck` |
+| `mobile` | `npm run lint && npm run typecheck && npm test` |
 | `desktop` | `dotnet test` |
 
 Défi de concurrence, 30 demandes sur une même plage : `.venv/bin/pytest tests/test_concurrency.py -v` dans `api`. Voir [docs/challenges.md](docs/challenges.md).

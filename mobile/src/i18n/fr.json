@@ -1,10 +1,51 @@
 {
   "clinic": "Clinique Physio Mont-Royal",
-  "status": {
-    "label": "Service en ligne",
-    "loading": "Vérification en cours",
-    "ok": "Disponible",
-    "error": "Indisponible pour le moment"
+  "common": {
+    "loading": "Chargement",
+    "waking": "Le service démarre. Cela peut prendre une minute.",
+    "retry": "Réessayer",
+    "logout": "Se déconnecter"
   },
-  "retry": "Réessayer"
+  "fields": {
+    "email": "Courriel",
+    "password": "Mot de passe"
+  },
+  "login": {
+    "title": "Connexion",
+    "submit": "Se connecter",
+    "help": "Pour créer un compte ou changer votre mot de passe, utilisez le site de la clinique."
+  },
+  "mfa": {
+    "title": "Vérification en deux étapes",
+    "hint": "Entrez le code affiché par votre application d'authentification.",
+    "code": "Code à 6 chiffres",
+    "submit": "Vérifier"
+  },
+  "appointments": {
+    "title": "Mes rendez-vous",
+    "empty": "Aucun rendez-vous à venir.",
+    "with": "avec {{name}}",
+    "price": "Prix : {{price}}",
+    "more": "Seuls les {{count}} prochains rendez-vous sont affichés.",
+    "timezone": "Heures de Montréal. Glissez vers le bas pour actualiser.",
+    "status": {
+      "confirmed": "Confirmé",
+      "checked_in": "Arrivée enregistrée",
+      "completed": "Terminé",
+      "cancelled_by_patient": "Annulé par vous",
+      "cancelled_by_clinic": "Annulé par la clinique",
+      "no_show": "Absence"
+    }
+  },
+  "errors": {
+    "network": "Le service ne répond pas. Vérifiez votre connexion, puis réessayez.",
+    "unknown": "Une erreur est survenue. Réessayez dans un moment.",
+    "invalid_input": "Certaines informations sont à corriger.",
+    "invalid_credentials": "Courriel ou mot de passe incorrect. Après plusieurs échecs, la connexion est bloquée quelques minutes.",
+    "email_not_verified": "Confirmez d'abord votre adresse avec le lien reçu par courriel.",
+    "not_authenticated": "Votre session est terminée. Connectez-vous de nouveau.",
+    "too_many_requests": "Trop de tentatives. Réessayez un peu plus tard.",
+    "invalid_code": "Code incorrect ou déjà utilisé. Attendez le prochain code.",
+    "wrong_role": "Cette application est réservée aux patients."
+  }
 }

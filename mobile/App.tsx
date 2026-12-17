@@ -1,64 +1,98 @@
 import './src/i18n';
 
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-import { isServiceAvailable } from './src/api/client';
+import { session } from './src/api';
+import { FormScreen } from './src/components/FormScreen';
+import { Button, ErrorMessage, Loading } from './src/components/ui';
+import { AppointmentsScreen } from './src/screens/AppointmentsScreen';
+import { LoginScreen } from './src/screens/LoginScreen';
+import { MfaScreen } from './src/screens/MfaScreen';
+import { colors } from './src/theme';
+import { errorCode } from './src/useSubmit';
 
-type ServiceState = 'loading' | 'ok' | 'error';
+type Screen =
+  | { name: 'loading' }
+  | { name: 'error'; code: string }
+  | { name: 'login'; notice: string | null }
+  | { name: 'mfa' }
+  | { name: 'appointments' };
 
 export default function App() {
   const { t } = useTranslation();
-  const [state, setState] = useState<ServiceState>('loading');
-  const [attempt, setAttempt] = useState(0);
+  const [screen, setScreen] = useState<Screen>({ name: 'loading' });
+
+  const logOut = useCallback(async (notice: string | null = null) => {
+    setScreen({ name: 'login', notice });
+    await session.logOut().catch(() => {});
+  }, []);
+
+  /** Choisit l'écran selon le compte. */
+  const open = useCallback(
+    () =>
+      session.account().then((account) => {
+        if (account.role !== 'patient') {
+          return logOut('wrong_role');
+        }
+        setScreen(account.mfa_required ? { name: 'mfa' } : { name: 'appointments' });
+      }),
+    [logOut],
+  );
+
+  /** Au lancement : reprend la session gardée dans le coffre du téléphone. */
+  const resume = useCallback(
+    () =>
+      session
+        .hasSession()
+        .then((found) => (found ? open() : setScreen({ name: 'login', notice: null })))
+        .catch((problem) => {
+          const code = errorCode(problem);
+          setScreen(
+            code === 'not_authenticated' ? { name: 'login', notice: code } : { name: 'error', code },
+          );
+        }),
+    [open],
+  );
 
   useEffect(() => {
-    let active = true;
-    isServiceAvailable().then((available) => {
-      if (active) {
-        setState(available ? 'ok' : 'error');
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
+    resume();
+  }, [resume]);
+
+  const endSession = useCallback(() => {
+    setScreen({ name: 'login', notice: 'not_authenticated' });
+  }, []);
 
   function retry() {
-    setState('loading');
-    setAttempt((current) => current + 1);
+    setScreen({ name: 'loading' });
+    resume();
   }
 
   return (
-    <View style={styles.container}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {t('clinic')}
-      </Text>
-      <Text accessibilityLiveRegion="polite" style={styles.text}>
-        {t('status.label')} : {t(`status.${state}`)}
-      </Text>
-      {state === 'error' && (
-        <Pressable accessibilityRole="button" onPress={retry} style={styles.button}>
-          <Text style={styles.buttonText}>{t('retry')}</Text>
-        </Pressable>
-      )}
-      <StatusBar style="dark" />
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        {screen.name === 'loading' && <Loading />}
+        {screen.name === 'error' && (
+          <FormScreen>
+            <ErrorMessage code={screen.code} />
+            <Button label={t('common.retry')} onPress={retry} />
+            <Button secondary label={t('common.logout')} onPress={() => logOut()} />
+          </FormScreen>
+        )}
+        {screen.name === 'login' && <LoginScreen notice={screen.notice} onLoggedIn={open} />}
+        {screen.name === 'mfa' && <MfaScreen onVerified={open} onLogOut={() => logOut()} />}
+        {screen.name === 'appointments' && (
+          <AppointmentsScreen onLogOut={() => logOut()} onSessionEnded={endSession} />
+        )}
+        <StatusBar style="dark" />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 16, backgroundColor: '#fff' },
-  title: { fontSize: 24, fontWeight: '600', color: '#1f4e5f' },
-  text: { fontSize: 16, color: '#1b2a30' },
-  button: {
-    minHeight: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 4,
-    backgroundColor: '#1f4e5f',
-  },
-  buttonText: { fontSize: 16, fontWeight: '600', color: '#fff' },
+  container: { flex: 1, backgroundColor: colors.background },
 });
