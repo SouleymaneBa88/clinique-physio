@@ -51,6 +51,15 @@ python3 -m venv .venv
 .venv/bin/uvicorn app.main:app --reload --port 8010
 ```
 
+Données de démonstration fictives (6 thérapeutes, 50 patients, 100 rendez-vous). Choisir un mot de passe d'au moins 12 caractères, commun aux comptes de démonstration :
+
+```bash
+read -rs SEED_PASSWORD && export SEED_PASSWORD
+.venv/bin/python -m scripts.seed
+```
+
+Le script se relance sans créer de doublon. Sur une base distante, il exige l'option `--remote`. Comptes : `admin@example.com`, `accueil@example.com`, `therapeute1@example.com` à `therapeute6@example.com`, `patient01@example.com` à `patient50@example.com`.
+
 Web, sur http://localhost:5175 :
 
 ```bash
