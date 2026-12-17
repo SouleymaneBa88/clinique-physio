@@ -1924,6 +1924,104 @@
         }
       }
     },
+    "/api/v1/desk/appointments/{appointment_id}/check-in": {
+      "post": {
+        "tags": [
+          "Accueil"
+        ],
+        "summary": "Enregistrer une arrivée",
+        "description": "Le jour même, pour un rendez-vous confirmé. Le dépôt d'une réservation\ntéléphonique se paie à ce moment (RA-B-02).",
+        "operationId": "check_in_api_v1_desk_appointments__appointment_id__check_in_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskAppointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/desk/appointments/{appointment_id}/no-show": {
+      "post": {
+        "tags": [
+          "Accueil"
+        ],
+        "summary": "Déclarer une absence",
+        "description": "Refusé avant 15 minutes après l'heure prévue (B-FRD-03).",
+        "operationId": "mark_no_show_api_v1_desk_appointments__appointment_id__no_show_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskAppointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/therapists/{therapist_id}/patients/{patient_id}": {
       "put": {
         "tags": [
@@ -2153,31 +2251,6 @@
             "description": "Pas encore disponible"
           }
         }
-      }
-    },
-    "/api/v1/desk/appointments/{id}/check-in": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Enregistrer une arrivée",
-        "description": "Prévu pour L2. Accès : Accueil.",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
       }
     },
     "/api/v1/desk/sync": {
