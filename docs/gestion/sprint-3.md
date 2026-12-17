@@ -51,6 +51,7 @@ Total de la semaine : À compléter h (détail dans la [feuille de temps](feuill
 ## Risques
 
 - Ajoutés : R11 (courriels en ligne), R12 (bureau et mobile jamais essayés sur appareil).
+- Ajoutés à la revue de fin de sprint : R15 (gestion de projet en retard), R16 (travail fusionné en deux jours), R17 (perte de la clé de chiffrement), R18 (webhook Stripe), R19 (clé du modèle de langage), R20 (alertes Dependabot, accepté).
 - R7 (déploiement en fin de projet) et R8 (API en veille) passés à « Réduit ».
 - R10 : script de mise en ligne prêt, compte restreint encore à créer.
 
