@@ -1,9 +1,80 @@
 const BASE_URL = '/api/v1';
 
-export async function apiGet(path, { signal } = {}) {
-  const response = await fetch(`${BASE_URL}${path}`, { signal });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+// Gardé en mémoire seulement : il disparaît avec la page (décision 0002).
+let accessToken = null;
+let refreshing = null;
+
+export function setAccessToken(token) {
+  accessToken = token;
+}
+
+export class ApiError extends Error {
+  constructor(status, detail) {
+    super(`HTTP ${status}`);
+    this.status = status;
+    this.code = detail?.code ?? null;
+    // Champs refusés par l'API, par exemple ['phone'].
+    this.fields = Array.isArray(detail) ? detail.map((item) => item.loc[1] ?? 'password') : [];
   }
-  return response.json();
+}
+
+export async function api(path, options = {}) {
+  let response = await send(path, options);
+  if (response.status === 401 && accessToken) {
+    const { code } = await readDetail(response.clone());
+    if (code === 'not_authenticated' && (await refresh())) {
+      response = await send(path, options);
+    }
+  }
+  return parse(response);
+}
+
+/** Renouvelle la session grâce au témoin httpOnly. Renvoie les jetons, ou null si elle est finie. */
+export function refresh() {
+  // Un jeton ne sert qu'une fois : les demandes simultanées partagent le même renouvellement.
+  refreshing ??= withLock(renew).finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+async function renew() {
+  const response = await send('/auth/refresh', { method: 'POST' });
+  if (response.status === 401) {
+    accessToken = null;
+    return null;
+  }
+  const tokens = await parse(response);
+  accessToken = tokens.access_token;
+  return tokens;
+}
+
+/** Les autres onglets attendent leur tour, sinon l'API croirait à un jeton volé. */
+function withLock(task) {
+  return navigator.locks ? navigator.locks.request('session', task) : task();
+}
+
+function send(path, { method = 'GET', body, signal } = {}) {
+  const headers = {};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  return fetch(BASE_URL + path, {
+    method,
+    headers,
+    signal,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
+async function parse(response) {
+  if (!response.ok) throw new ApiError(response.status, await readDetail(response));
+  return response.status === 204 ? null : response.json();
+}
+
+async function readDetail(response) {
+  try {
+    return (await response.json()).detail ?? {};
+  } catch {
+    return {};
+  }
 }

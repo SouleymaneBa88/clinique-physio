@@ -1,6 +1,16 @@
 {
-  "clinic": { "name": "Clinique Physio Mont-Royal" },
-  "nav": { "skip": "Skip to content", "switchLanguage": "Français" },
+  "clinic": {
+    "name": "Clinique Physio Mont-Royal"
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "switchLanguage": "Français",
+    "main": "Main navigation",
+    "login": "Sign in",
+    "account": "My account",
+    "logout": "Sign out",
+    "privacy": "Privacy"
+  },
   "home": {
     "title": "Physiotherapy in Plateau-Mont-Royal",
     "intro": "Initial assessments, follow-up treatments, sports and post-surgical rehabilitation."
@@ -11,5 +21,143 @@
     "ok": "Available",
     "error": "Unavailable at the moment"
   },
-  "notFound": { "title": "Page not found", "back": "Back to home" }
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
+  "common": {
+    "sending": "Sending",
+    "sendLink": "Send the link",
+    "loading": "Loading",
+    "waking": "The service is starting. This can take a minute."
+  },
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "date_of_birth": "Date of birth",
+    "phone": "Phone",
+    "contact_name": "Contact's name",
+    "contact_phone": "Contact's phone"
+  },
+  "login": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "forgot": "Forgot password",
+    "register": "Create a patient account",
+    "resend": "Get a new confirmation link"
+  },
+  "register": {
+    "title": "Create a patient account",
+    "intro": "You will use this account to book and follow your appointments.",
+    "whyBirth": "Used to identify you at the clinic. You must be at least 14 to sign up.",
+    "passwordHint": "12 characters or more. A phrase that is easy to remember works well.",
+    "emergency": "Emergency contact (optional)",
+    "privacy": "I accept the",
+    "privacyLink": "privacy policy",
+    "communications": "I agree to receive my confirmations and reminders by email (optional)",
+    "submit": "Create my account"
+  },
+  "inbox": {
+    "title": "Check your inbox",
+    "body": "If the address is valid, a message was just sent. Remember to check your spam folder."
+  },
+  "forgot": {
+    "title": "Forgot password",
+    "intro": "Enter your address. The link you receive will be valid for 30 minutes."
+  },
+  "resend": {
+    "title": "New confirmation link",
+    "intro": "Enter your address. The link you receive will be valid for 24 hours."
+  },
+  "verify": {
+    "title": "Confirm your address",
+    "submit": "Confirm my address",
+    "doneTitle": "Address confirmed"
+  },
+  "newPassword": {
+    "title": "New password",
+    "submit": "Save",
+    "doneTitle": "Password changed",
+    "doneBody": "All your devices were signed out.",
+    "again": "Request another link"
+  },
+  "mfa": {
+    "title": "Two-step verification",
+    "setupIntro": "An app on your phone, such as Google Authenticator or Microsoft Authenticator, will give you a code at each sign-in.",
+    "start": "Set up",
+    "stepInstall": "Install an authenticator app on your phone.",
+    "stepScan": "Scan the QR code with that app.",
+    "stepCode": "Enter the 6-digit code shown by the app.",
+    "qrTitle": "QR code to scan with the authenticator app",
+    "manual": "Without a camera, enter this key in the app:",
+    "code": "6-digit code",
+    "codeHint": "It changes every 30 seconds and works only once.",
+    "submit": "Verify"
+  },
+  "account": {
+    "title": "My account",
+    "role": "Profile",
+    "mfaMandatory": "On. It is mandatory for staff.",
+    "mfaOn": "On: a code is required at each sign-in.",
+    "mfaOff": "Off. It protects your account if your password is stolen.",
+    "mfaEnable": "Turn on",
+    "mfaDisable": "Turn off"
+  },
+  "roles": {
+    "patient": "Patient",
+    "therapist": "Therapist",
+    "receptionist": "Front desk",
+    "admin": "Administration"
+  },
+  "errors": {
+    "network": "The service is not responding. Check your connection, then try again.",
+    "unknown": "Something went wrong. Try again in a moment.",
+    "invalid_input": "Some information needs to be corrected.",
+    "invalid_credentials": "Incorrect email or password. After several failures, sign-in is blocked for a few minutes.",
+    "email_not_verified": "First confirm your address with the link you received by email.",
+    "not_authenticated": "Your session has ended. Sign in again.",
+    "too_many_requests": "Too many attempts. Try again a little later.",
+    "invalid_link": "This link has expired or was already used. Request a new one.",
+    "weak_password": "This password is too easy to guess, or it contains your address. Choose another one.",
+    "invalid_code": "Incorrect or already used code. Wait for the next one.",
+    "recent_login_required": "For your security, sign out and sign in again before making this change.",
+    "encryption_unavailable": "This feature is not available at the moment.",
+    "fields": {
+      "email": "Invalid address.",
+      "password": "12 to 128 characters, not too common and without your address.",
+      "first_name": "Letters, spaces, apostrophes and hyphens only.",
+      "last_name": "Letters, spaces, apostrophes and hyphens only.",
+      "date_of_birth": "Invalid date, or age under 14.",
+      "phone": "Number with 10 to 15 digits.",
+      "emergency_contact": "Enter a valid name and number, or leave both fields empty.",
+      "code": "The code has 6 digits."
+    }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "version": "Version 2026-12",
+    "notice": "This clinic is fictional. This site is a student project: do not enter any real information.",
+    "collected": {
+      "title": "What we collect",
+      "body": "Your name, date of birth, email, phone, language and, if you wish, an emergency contact. Your appointments and, later, your therapists' notes are added."
+    },
+    "use": {
+      "title": "Why",
+      "body": "To identify you, manage your appointments and provide your care. This information is never sold or used for advertising."
+    },
+    "access": {
+      "title": "Who can see it",
+      "body": "The front desk sees your contact details and appointments. Only the therapists who treat you can open your record, and each opening is logged. Our hosting providers keep the data in North America, outside Quebec."
+    },
+    "retention": {
+      "title": "How long",
+      "body": "Your record is kept for 5 years after your last visit, a fictional period chosen for this project."
+    },
+    "rights": {
+      "title": "Your rights",
+      "body": "You can ask to view, correct or receive your information, or withdraw your consent to communications, by contacting the clinic's front desk."
+    }
+  }
 }

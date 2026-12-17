@@ -1,6 +1,16 @@
 {
-  "clinic": { "name": "Clinique Physio Mont-Royal" },
-  "nav": { "skip": "Aller au contenu", "switchLanguage": "English" },
+  "clinic": {
+    "name": "Clinique Physio Mont-Royal"
+  },
+  "nav": {
+    "skip": "Aller au contenu",
+    "switchLanguage": "English",
+    "main": "Navigation principale",
+    "login": "Connexion",
+    "account": "Mon compte",
+    "logout": "Se déconnecter",
+    "privacy": "Confidentialité"
+  },
   "home": {
     "title": "Physiothérapie sur le Plateau-Mont-Royal",
     "intro": "Évaluations initiales, traitements de suivi, réadaptation sportive et post-chirurgicale."
@@ -11,5 +21,143 @@
     "ok": "Disponible",
     "error": "Indisponible pour le moment"
   },
-  "notFound": { "title": "Page introuvable", "back": "Retour à l'accueil" }
+  "notFound": {
+    "title": "Page introuvable",
+    "back": "Retour à l'accueil"
+  },
+  "common": {
+    "sending": "Envoi en cours",
+    "sendLink": "Envoyer le lien",
+    "loading": "Chargement",
+    "waking": "Le service démarre. Cela peut prendre une minute."
+  },
+  "fields": {
+    "email": "Courriel",
+    "password": "Mot de passe",
+    "first_name": "Prénom",
+    "last_name": "Nom",
+    "date_of_birth": "Date de naissance",
+    "phone": "Téléphone",
+    "contact_name": "Nom du contact",
+    "contact_phone": "Téléphone du contact"
+  },
+  "login": {
+    "title": "Connexion",
+    "submit": "Se connecter",
+    "forgot": "Mot de passe oublié",
+    "register": "Créer un compte patient",
+    "resend": "Recevoir un nouveau lien de confirmation"
+  },
+  "register": {
+    "title": "Créer un compte patient",
+    "intro": "Ce compte servira à réserver et à suivre vos rendez-vous.",
+    "whyBirth": "Sert à vous identifier à la clinique. L'inscription est ouverte à partir de 14 ans.",
+    "passwordHint": "12 caractères ou plus. Une phrase facile à retenir convient bien.",
+    "emergency": "Contact en cas d'urgence (facultatif)",
+    "privacy": "J'accepte la",
+    "privacyLink": "politique de confidentialité",
+    "communications": "J'accepte de recevoir mes confirmations et rappels par courriel (facultatif)",
+    "submit": "Créer mon compte"
+  },
+  "inbox": {
+    "title": "Consultez votre boîte de courriel",
+    "body": "Si l'adresse est valide, un message vient d'être envoyé. Pensez à vérifier le courrier indésirable."
+  },
+  "forgot": {
+    "title": "Mot de passe oublié",
+    "intro": "Indiquez votre adresse. Le lien reçu sera valable 30 minutes."
+  },
+  "resend": {
+    "title": "Nouveau lien de confirmation",
+    "intro": "Indiquez votre adresse. Le lien reçu sera valable 24 heures."
+  },
+  "verify": {
+    "title": "Confirmer votre adresse",
+    "submit": "Confirmer mon adresse",
+    "doneTitle": "Adresse confirmée"
+  },
+  "newPassword": {
+    "title": "Nouveau mot de passe",
+    "submit": "Enregistrer",
+    "doneTitle": "Mot de passe modifié",
+    "doneBody": "Tous vos appareils ont été déconnectés.",
+    "again": "Demander un autre lien"
+  },
+  "mfa": {
+    "title": "Vérification en deux étapes",
+    "setupIntro": "Une application sur votre téléphone, comme Google Authenticator ou Microsoft Authenticator, donnera un code à chaque connexion.",
+    "start": "Configurer",
+    "stepInstall": "Installez une application d'authentification sur votre téléphone.",
+    "stepScan": "Avec cette application, numérisez le code QR.",
+    "stepCode": "Entrez le code à 6 chiffres affiché par l'application.",
+    "qrTitle": "Code QR à numériser avec l'application d'authentification",
+    "manual": "Sans appareil photo, entrez cette clé dans l'application :",
+    "code": "Code à 6 chiffres",
+    "codeHint": "Il change toutes les 30 secondes et ne sert qu'une fois.",
+    "submit": "Vérifier"
+  },
+  "account": {
+    "title": "Mon compte",
+    "role": "Profil",
+    "mfaMandatory": "Activée. Elle est obligatoire pour le personnel.",
+    "mfaOn": "Activée : un code est demandé à chaque connexion.",
+    "mfaOff": "Désactivée. Elle protège votre compte si votre mot de passe est volé.",
+    "mfaEnable": "Activer",
+    "mfaDisable": "Désactiver"
+  },
+  "roles": {
+    "patient": "Patient",
+    "therapist": "Thérapeute",
+    "receptionist": "Accueil",
+    "admin": "Administration"
+  },
+  "errors": {
+    "network": "Le service ne répond pas. Vérifiez votre connexion, puis réessayez.",
+    "unknown": "Une erreur est survenue. Réessayez dans un moment.",
+    "invalid_input": "Certaines informations sont à corriger.",
+    "invalid_credentials": "Courriel ou mot de passe incorrect. Après plusieurs échecs, la connexion est bloquée quelques minutes.",
+    "email_not_verified": "Confirmez d'abord votre adresse avec le lien reçu par courriel.",
+    "not_authenticated": "Votre session est terminée. Connectez-vous de nouveau.",
+    "too_many_requests": "Trop de tentatives. Réessayez un peu plus tard.",
+    "invalid_link": "Ce lien est expiré ou a déjà servi. Demandez-en un nouveau.",
+    "weak_password": "Ce mot de passe est trop facile à deviner, ou il contient votre adresse. Choisissez-en un autre.",
+    "invalid_code": "Code incorrect ou déjà utilisé. Attendez le prochain code.",
+    "recent_login_required": "Par sécurité, déconnectez-vous, puis connectez-vous de nouveau avant ce changement.",
+    "encryption_unavailable": "Cette fonction est indisponible pour le moment.",
+    "fields": {
+      "email": "Adresse invalide.",
+      "password": "12 à 128 caractères, pas trop courant et sans votre adresse.",
+      "first_name": "Lettres, espaces, apostrophes et tirets seulement.",
+      "last_name": "Lettres, espaces, apostrophes et tirets seulement.",
+      "date_of_birth": "Date invalide, ou âge inférieur à 14 ans.",
+      "phone": "Numéro de 10 à 15 chiffres.",
+      "emergency_contact": "Indiquez un nom et un numéro valides, ou laissez les deux champs vides.",
+      "code": "Le code contient 6 chiffres."
+    }
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "version": "Version 2026-12",
+    "notice": "Cette clinique est fictive. Ce site est un projet d'étudiant : n'y inscrivez aucune information réelle.",
+    "collected": {
+      "title": "Ce que nous recueillons",
+      "body": "Votre nom, votre date de naissance, votre courriel, votre téléphone, votre langue et, si vous le souhaitez, un contact en cas d'urgence. S'y ajoutent vos rendez-vous et, plus tard, les notes de vos thérapeutes."
+    },
+    "use": {
+      "title": "Pourquoi",
+      "body": "Pour vous identifier, gérer vos rendez-vous et assurer vos soins. Ces renseignements ne sont ni vendus ni utilisés à des fins publicitaires."
+    },
+    "access": {
+      "title": "Qui y a accès",
+      "body": "L'accueil voit vos coordonnées et vos rendez-vous. Seuls les thérapeutes qui vous suivent ouvrent votre dossier, et chaque ouverture est enregistrée. Nos hébergeurs conservent les données en Amérique du Nord, hors du Québec."
+    },
+    "retention": {
+      "title": "Combien de temps",
+      "body": "Le dossier est conservé 5 ans après votre dernière visite, une durée fictive choisie pour ce projet."
+    },
+    "rights": {
+      "title": "Vos droits",
+      "body": "Vous pouvez demander à consulter, à corriger ou à recevoir vos renseignements, ou retirer votre consentement aux communications, en vous adressant à l'accueil de la clinique."
+    }
+  }
 }
