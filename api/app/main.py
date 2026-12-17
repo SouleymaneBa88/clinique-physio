@@ -6,7 +6,7 @@ from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import RequestLogMiddleware, configure_logging
 from app.core.security_headers import SecurityHeadersMiddleware
-from app.routers import auth, health
+from app.routers import auth, health, mfa
 
 
 def create_app() -> FastAPI:
@@ -40,6 +40,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router, include_in_schema=False)
     app.include_router(health.router, prefix="/api/v1")
     app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(mfa.router, prefix="/api/v1")
     return app
 
 

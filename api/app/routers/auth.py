@@ -2,12 +2,18 @@ from datetime import UTC
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Request, Response, status
-from starlette.background import BackgroundTask
 
 from app.core.errors import UnauthorizedError
-from app.core.rate_limit import RateLimit, client_address, limit_emails, valid_address
+from app.core.rate_limit import RateLimit, limit_emails
 from app.core.tokens import ACCESS_LIFETIME
-from app.routers.dependencies import CurrentConnection, DbSession, check_origin
+from app.routers.dependencies import (
+    CurrentConnection,
+    DbSession,
+    Sender,
+    check_origin,
+    notify_on_failure,
+    visitor_ip,
+)
 from app.schemas.auth import (
     AccountResponse,
     EmailRequest,
@@ -20,12 +26,10 @@ from app.schemas.auth import (
     VerifyEmailRequest,
 )
 from app.services import authentication, password_reset, registration
-from app.services.authentication import InvalidCredentialsError, Tokens
-from app.services.email import EmailSender, get_email_sender
+from app.services.authentication import Tokens
 
 router = APIRouter(prefix="/auth", tags=["Identité"])
 
-Sender = Annotated[EmailSender, Depends(get_email_sender)]
 COOKIE = "refresh_token"
 COOKIE_OPTIONS = {
     "path": "/api/v1/auth",
@@ -131,7 +135,7 @@ def login(
     """Après 5 échecs, le compte est bloqué de 1 à 15 minutes, sans que la réponse le dise."""
     if data.client_app == "web":
         check_origin(request)
-    try:
+    with notify_on_failure(send):
         tokens = authentication.log_in(
             session,
             data.email,
@@ -139,10 +143,6 @@ def login(
             data.client_app,
             ip=visitor_ip(request),
         )
-    except InvalidCredentialsError as error:
-        if error.notice:
-            error.background = BackgroundTask(send, error.notice)
-        raise
     return send_tokens(response, tokens)
 
 
@@ -189,11 +189,8 @@ def me(connection: CurrentConnection) -> AccountResponse:
         role=user.role,
         language=user.language,
         mfa_required=connection.mfa_required,
+        mfa_configured=user.mfa_enabled_at is not None,
     )
-
-
-def visitor_ip(request: Request) -> str | None:
-    return valid_address(client_address(request))
 
 
 def read_refresh_token(
@@ -212,6 +209,7 @@ def send_tokens(response: Response, tokens: Tokens) -> TokenResponse:
         access_token=tokens.access,
         expires_in=int(ACCESS_LIFETIME.total_seconds()),
         mfa_required=tokens.mfa_required,
+        mfa_configured=tokens.mfa_configured,
     )
     if tokens.client_app == "web":
         expires = tokens.expires_at.astimezone(UTC)

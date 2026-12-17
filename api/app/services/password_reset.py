@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.core.passwords import hash_password, password_problem
 from app.models import AuditLog, AuthSession, User
+from app.services.authentication import clear_failures
 from app.services.email import Email
 from app.services.email_links import cancel_links, create_link_token, find_link_owner, use_link
 from app.services.email_texts import password_changed_email, reset_password_email
@@ -45,8 +46,9 @@ def reset_password(session: Session, token: str, password: str, ip: str | None =
     user = use_link(session, token, "reset_password")
     now = datetime.now(UTC)
     user.password_hash = password_hash
-    user.failed_login_count = 0
-    user.locked_until = None
+    if user.mfa_enabled_at is None:
+        # Avec la MFA, ces échecs peuvent être des codes : seul un bon code les efface.
+        clear_failures(user)
     # Ouvrir le lien prouve que la personne lit cette boîte de courriel.
     user.email_verified_at = user.email_verified_at or now
     cancel_links(session, user.id, "verify_email")
