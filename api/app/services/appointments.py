@@ -4,7 +4,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import ColumnElement, and_, exists, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.core.clinic_time import CLINIC_TIMEZONE, clinic_today
 from app.core.errors import AppError, ConflictError
@@ -53,9 +53,7 @@ def hold(
     Le patient vient du jeton, jamais de la requête. Sans thérapeute, le premier
     disponible à cette heure est choisi.
     """
-    day = start.astimezone(CLINIC_TIMEZONE).date()
-    if day > clinic_today() + timedelta(days=BOOKING_DAYS):
-        raise TooFarAheadError
+    check_not_too_far(start)
     # Enregistré à part : le ménage tient même si cette demande est refusée ensuite.
     expire_stale_holds(session, datetime.now(UTC))
     session.commit()
@@ -87,12 +85,21 @@ def hold(
     return appointment
 
 
+def check_not_too_far(start: datetime) -> None:
+    if start.astimezone(CLINIC_TIMEZONE).date() > clinic_today() + timedelta(days=BOOKING_DAYS):
+        raise TooFarAheadError
+
+
 def first_free(
-    session: Session, service: Service, therapist_id: uuid.UUID | None, start: datetime
+    session: Session,
+    service: Service,
+    therapist_id: uuid.UUID | None,
+    start: datetime,
+    ignore: uuid.UUID | None = None,
 ) -> uuid.UUID:
     """Thérapeute libre à cette heure exacte, selon son horaire, ses absences et ses rendez-vous."""
     day = start.astimezone(CLINIC_TIMEZONE).date()
-    for id_, slot in find_slots(session, service, therapist_id, day, day):
+    for id_, slot in find_slots(session, service, therapist_id, day, day, ignore):
         if slot.start == start:
             return id_
     raise SlotUnavailableError
@@ -126,6 +133,30 @@ def check_patient_rules(
         )
     )
     if not evaluated:
+        raise InitialEvaluationRequiredError
+
+
+def check_evaluation_order(session: Session, patient_id: uuid.UUID, now: datetime) -> None:
+    """Après un report : chaque suivi à venir reste précédé d'une évaluation (RA-B-04)."""
+    evaluation = select(Service.id).where(Service.is_initial_evaluation)
+    follow_up = aliased(Appointment)
+    orphan = session.scalar(
+        select(
+            exists().where(
+                follow_up.patient_id == patient_id,
+                follow_up.service_id.not_in(evaluation),
+                follow_up.status.in_(ACTIVE_STATUSES),
+                func.upper(follow_up.during) > now,
+                ~exists().where(
+                    Appointment.patient_id == patient_id,
+                    or_(still_active(now), Appointment.status == "completed"),
+                    func.upper(Appointment.during) <= func.lower(follow_up.during),
+                    Appointment.service_id.in_(evaluation),
+                ),
+            )
+        )
+    )
+    if orphan:
         raise InitialEvaluationRequiredError
 
 

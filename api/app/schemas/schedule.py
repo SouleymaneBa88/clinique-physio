@@ -1,5 +1,6 @@
 import uuid
 from datetime import date
+from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, Field
 
@@ -22,6 +23,10 @@ class DeskAppointment(BaseModel):
     service_name_fr: str
     service_name_en: str
     room: str | None
+    deposit_cents: int
+    deposit_due_at_arrival: bool = Field(
+        description="Réservé par l'accueil : le dépôt se paie à l'arrivée (RA-B-02)"
+    )
 
 
 class DeskSchedule(BaseModel):
@@ -91,3 +96,29 @@ class PatientVisit(BaseModel):
     therapist_name: str
     service_name_fr: str
     service_name_en: str
+
+
+class DeskBookingRequest(HoldRequest):
+    patient_id: uuid.UUID
+
+
+class RescheduleRequest(StrictModel):
+    start: AwareDatetime = Field(description="Début d'une plage donnée par /availability")
+    therapist_id: uuid.UUID | None = Field(default=None, description="Vide : le même thérapeute")
+
+
+class CancelRequest(StrictModel):
+    requested_by: Literal["patient", "clinic"] = Field(
+        description="Le patient a appelé pour annuler, ou la clinique annule"
+    )
+
+
+class DeskPatient(BaseModel):
+    """Fiche administrative : aucune information clinique."""
+
+    id: uuid.UUID
+    first_name: str
+    last_name: str
+    date_of_birth: date
+    phone: str
+    email: str

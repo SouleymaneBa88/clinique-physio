@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, or_, select, true
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session
 
@@ -138,8 +138,12 @@ def find_slots(
     therapist_id: uuid.UUID | None,
     first_day: date,
     last_day: date,
+    ignore: uuid.UUID | None = None,
 ) -> list[tuple[uuid.UUID, Period]]:
-    """Plages libres d'un thérapeute, ou de tous ceux qui offrent le service."""
+    """Plages libres d'un thérapeute, ou de tous ceux qui offrent le service.
+
+    `ignore` : rendez-vous à ne pas compter, celui qu'on reporte.
+    """
     now = datetime.now(UTC)
     last_day = min(last_day, clinic_today() + timedelta(days=BOOKING_DAYS))
     therapist_ids = offering_therapists(session, service.id, therapist_id)
@@ -174,6 +178,7 @@ def find_slots(
                 Appointment.status.not_in(RELEASED_STATUSES),
                 # Une retenue de plus de 10 minutes ne bloque plus la plage.
                 or_(Appointment.status != "held", Appointment.hold_expires_at > now),
+                Appointment.id != ignore if ignore else true(),
             )
         )
     )
