@@ -10,6 +10,9 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["CORS_ORIGINS"] = '["http://localhost:5175"]'
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["MIGRATION_DATABASE_URL"] = TEST_DATABASE_URL
+# Aucun test ne doit envoyer de vrai courriel.
+os.environ["SMTP_HOST"] = ""
+os.environ["BREVO_API_KEY"] = ""
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402
@@ -18,8 +21,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine, make_url, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from app.core.database import get_engine  # noqa: E402
+from app.core.database import get_engine, get_session  # noqa: E402
 from app.main import app  # noqa: E402
+from app.services.email import Email, get_email_sender  # noqa: E402
 
 
 def create_test_database() -> None:
@@ -63,3 +67,18 @@ def client():
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def outbox(client) -> list[Email]:
+    """Courriels envoyés pendant le test."""
+    sent: list[Email] = []
+    app.dependency_overrides[get_email_sender] = lambda: sent.append
+    return sent
+
+
+@pytest.fixture
+def api(client, session, outbox) -> TestClient:
+    """Client HTTP relié à la session annulée en fin de test."""
+    app.dependency_overrides[get_session] = lambda: session
+    return client
