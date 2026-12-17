@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session
 
 from app.core.clinic_time import clinic_datetime, clinic_today
-from app.core.errors import AppError, ForbiddenError
+from app.core.errors import AppError, ForbiddenError, NotFoundError
 from app.models import Appointment, Patient, Room, Service, Therapist
 from app.services.audit import Actor, record_access
 
@@ -105,3 +105,41 @@ def patient_appointments(
     order = start.desc() if past else start
     rows = session.execute(query.order_by(order, Appointment.id).limit(limit).offset(offset))
     return list(rows), total or 0
+
+
+class AppointmentNotFoundError(NotFoundError):
+    code = "appointment_not_found"
+    message = "Rendez-vous introuvable"
+
+
+def patient_appointment(session: Session, actor: Actor, appointment_id: uuid.UUID) -> Row:
+    """Un rendez-vous du patient connecté (défi B-D3).
+
+    Le patient vient du jeton et fait partie de la requête : l'identifiant seul ne suffit
+    jamais. Même réponse pour un rendez-vous inconnu et pour celui d'un autre patient ;
+    une tentative sur celui d'un autre est journalisée.
+    """
+    patient_id = session.scalar(select(Patient.id).where(Patient.user_id == actor.user_id))
+    if patient_id is None:
+        raise NoPatientProfileError
+    row = session.execute(
+        select(Appointment, Therapist, Service)
+        .join(Therapist, Therapist.id == Appointment.therapist_id)
+        .join(Service, Service.id == Appointment.service_id)
+        .where(
+            Appointment.id == appointment_id,
+            Appointment.patient_id == patient_id,
+            Appointment.status.not_in(UNCONFIRMED_STATUSES),
+        )
+    ).one_or_none()
+    if row is None:
+        owner = session.scalar(
+            select(Appointment.patient_id).where(Appointment.id == appointment_id)
+        )
+        if owner is not None and owner != patient_id:
+            record_access(
+                session, actor, "appointment.read_denied", owner, "appointment", appointment_id
+            )
+            session.commit()
+        raise AppointmentNotFoundError
+    return row

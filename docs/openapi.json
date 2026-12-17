@@ -792,6 +792,55 @@
         }
       }
     },
+    "/api/v1/me/appointments/{appointment_id}": {
+      "get": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Lire un de ses rendez-vous",
+        "description": "Seulement les siens : 404 pour celui d'un autre patient, comme pour un inconnu.",
+        "operationId": "read_appointment_api_v1_me_appointments__appointment_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientAppointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments/hold": {
       "post": {
         "tags": [

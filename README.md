@@ -121,7 +121,9 @@ dotnet run --project Clinique.Desktop
 | `mobile` | `npm run lint && npm run typecheck && npm test` |
 | `desktop` | `dotnet test` |
 
-Défi de concurrence, 30 demandes sur une même plage : `.venv/bin/pytest tests/test_concurrency.py -v` dans `api`. Voir [docs/challenges.md](docs/challenges.md).
+Défis, dans `api` (détails dans [docs/challenges.md](docs/challenges.md)) :
+- concurrence, 30 demandes sur une même plage : `.venv/bin/pytest tests/test_concurrency.py -v` ;
+- contrôle d'accès aux dossiers et aux notes : `.venv/bin/pytest tests/test_challenge_b_d3.py -v`.
 
 ## Déploiement
 

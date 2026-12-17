@@ -1,3 +1,4 @@
+import uuid
 from datetime import UTC, datetime, time, timedelta
 
 import pytest
@@ -132,3 +133,26 @@ def test_patient_without_profile_is_refused(api, session, connect):
 def test_works_with_the_restricted_database_role(api, session, desk):
     session.execute(text("SET LOCAL ROLE clinique_api"))
     assert api.get(f"{API}/desk/schedule?date={TODAY}", headers=desk).status_code == 200
+
+
+def test_patient_reads_one_of_their_appointments(api, session, anne, book, connect):
+    headers = connect(session.get_one(User, anne.user_id))
+    confirmed = book(anne, clinic_datetime(TOMORROW, time(9)))
+    held = book(anne, clinic_datetime(TOMORROW, time(11)), "held")
+
+    body = api.get(f"{API}/me/appointments/{confirmed.id}", headers=headers).json()
+    assert (body["id"], body["status"], body["therapist_name"]) == (
+        str(confirmed.id),
+        "confirmed",
+        "Paul Fictif",
+    )
+    # Une retenue non payée n'est pas encore un rendez-vous.
+    assert api.get(f"{API}/me/appointments/{held.id}", headers=headers).status_code == 404
+
+
+def test_patient_account_without_profile_cannot_read_an_appointment(api, session, connect):
+    headers = connect(add_user(session, "seul@example.com"))
+
+    response = api.get(f"{API}/me/appointments/{uuid.uuid4()}", headers=headers)
+
+    assert (response.status_code, response.json()["detail"]["code"]) == (403, "no_patient_profile")
