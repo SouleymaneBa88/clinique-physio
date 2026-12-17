@@ -304,7 +304,9 @@ def test_abandoned_hold_frees_the_slot_again(api, ask, clinic, anne, session, co
     session.refresh(held)
     assert held.status == "expired"
     history = session.scalars(
-        select(AppointmentStatusHistory).where(AppointmentStatusHistory.appointment_id == held.id)
+        select(AppointmentStatusHistory)
+        .where(AppointmentStatusHistory.appointment_id == held.id)
+        .order_by(AppointmentStatusHistory.created_at)
     ).all()
     assert [(h.from_status, h.to_status, h.actor_id) for h in history] == [
         (None, "held", anne.user_id),
