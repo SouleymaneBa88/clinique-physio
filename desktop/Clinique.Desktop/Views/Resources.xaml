@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Clinique.Core.ViewModels;assembly=Clinique.Core"
+                    xmlns:views="clr-namespace:Clinique.Desktop.Views">
+    <BooleanToVisibilityConverter x:Key="VisibleIfTrue" />
+
+    <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+        <views:LoginView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MfaViewModel}">
+        <views:MfaView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ScheduleViewModel}">
+        <views:ScheduleView />
+    </DataTemplate>
+
+    <Style TargetType="Button">
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="MinHeight" Value="36" />
+    </Style>
+    <Style TargetType="TextBox">
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="Margin" Value="0,4,0,16" />
+    </Style>
+    <Style TargetType="PasswordBox">
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="Margin" Value="0,4,0,16" />
+    </Style>
+    <Style x:Key="Title" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+    <Style x:Key="Error" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#A12622" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <!-- Lu tout de suite par le Narrateur. -->
+        <Setter Property="AutomationProperties.LiveSetting" Value="Assertive" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

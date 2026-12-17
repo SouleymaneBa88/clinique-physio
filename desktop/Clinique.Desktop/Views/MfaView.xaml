@@ -1,0 +1,27 @@
+<UserControl x:Class="Clinique.Desktop.Views.MfaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:text="clr-namespace:Clinique.Core.Resources;assembly=Clinique.Core">
+    <StackPanel Width="420" HorizontalAlignment="Left" IsEnabled="{Binding IsReady}">
+        <TextBlock Text="{x:Static text:Strings.MfaTitle}" Style="{StaticResource Title}" />
+        <TextBlock Text="{Binding Error}" Style="{StaticResource Error}" />
+        <StackPanel Visibility="{Binding NeedsSetup, Converter={StaticResource VisibleIfTrue}}">
+            <TextBlock Text="{x:Static text:Strings.MfaIntro}" TextWrapping="Wrap" Margin="0,0,0,16" />
+            <Button Content="{x:Static text:Strings.MfaStart}" Command="{Binding SetUpCommand}"
+                    HorizontalAlignment="Left" Margin="0,0,0,16" />
+            <StackPanel Visibility="{Binding CanEnterCode, Converter={StaticResource VisibleIfTrue}}">
+                <TextBlock Text="{x:Static text:Strings.MfaScan}" TextWrapping="Wrap" />
+                <Image Source="{Binding QrCode, TargetNullValue={x:Null}}" Width="220" Height="220"
+                       HorizontalAlignment="Left" AutomationProperties.Name="{x:Static text:Strings.MfaScan}" />
+                <TextBox Text="{Binding Secret, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas"
+                         TextWrapping="Wrap" AutomationProperties.Name="{x:Static text:Strings.MfaScan}" />
+            </StackPanel>
+        </StackPanel>
+        <StackPanel Visibility="{Binding CanEnterCode, Converter={StaticResource VisibleIfTrue}}">
+            <Label Content="{x:Static text:Strings.MfaCode}" Target="{Binding ElementName=CodeBox}" Padding="0" />
+            <TextBox x:Name="CodeBox" Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="7" />
+            <Button Content="{x:Static text:Strings.MfaVerify}" Command="{Binding VerifyCommand}"
+                    IsDefault="True" HorizontalAlignment="Left" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

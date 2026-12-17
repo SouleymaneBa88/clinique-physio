@@ -4,9 +4,50 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="AppTitle" xml:space="preserve"><value>Clinique Physio Mont-Royal: front desk</value></data>
   <data name="CheckConnection" xml:space="preserve"><value>Check connection</value></data>
   <data name="StatusChecking" xml:space="preserve"><value>Checking</value></data>
   <data name="StatusOnline" xml:space="preserve"><value>Connected to the server</value></data>
   <data name="StatusOffline" xml:space="preserve"><value>Server unreachable</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>Clinique Physio Mont-Royal: front desk</value></data>
+  <data name="LoginTitle" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="LogIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="LogOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Locked" xml:space="preserve"><value>Session closed after 15 minutes without activity.</value></data>
+  <data name="MfaTitle" xml:space="preserve"><value>Two-step verification</value></data>
+  <data name="MfaIntro" xml:space="preserve"><value>Link an authenticator app, such as Google Authenticator, to your account.</value></data>
+  <data name="MfaStart" xml:space="preserve"><value>Set up</value></data>
+  <data name="MfaScan" xml:space="preserve"><value>Scan this QR code with the app, or enter the key.</value></data>
+  <data name="MfaCode" xml:space="preserve"><value>6-digit code</value></data>
+  <data name="MfaVerify" xml:space="preserve"><value>Verify</value></data>
+  <data name="PreviousDay" xml:space="preserve"><value>Previous day</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="NextDay" xml:space="preserve"><value>Next day</value></data>
+  <data name="Reload" xml:space="preserve"><value>Refresh</value></data>
+  <data name="NoAppointment" xml:space="preserve"><value>No appointment that day.</value></data>
+  <data name="ColumnTime" xml:space="preserve"><value>Time</value></data>
+  <data name="ColumnPatient" xml:space="preserve"><value>Patient</value></data>
+  <data name="ColumnPhone" xml:space="preserve"><value>Phone</value></data>
+  <data name="ColumnTherapist" xml:space="preserve"><value>Therapist</value></data>
+  <data name="ColumnService" xml:space="preserve"><value>Service</value></data>
+  <data name="ColumnRoom" xml:space="preserve"><value>Room</value></data>
+  <data name="ColumnStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Status_confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="Status_checked_in" xml:space="preserve"><value>Checked in</value></data>
+  <data name="Status_completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Status_cancelled_by_patient" xml:space="preserve"><value>Cancelled by patient</value></data>
+  <data name="Status_cancelled_by_clinic" xml:space="preserve"><value>Cancelled by clinic</value></data>
+  <data name="Status_no_show" xml:space="preserve"><value>No-show</value></data>
+  <data name="Error_network" xml:space="preserve"><value>The server is not responding. Check the connection, then try again.</value></data>
+  <data name="Error_unknown" xml:space="preserve"><value>Something went wrong. Try again in a moment.</value></data>
+  <data name="Error_invalid_input" xml:space="preserve"><value>Check the information you entered.</value></data>
+  <data name="Error_invalid_credentials" xml:space="preserve"><value>Incorrect email or password. After several failures, sign-in is blocked for a few minutes.</value></data>
+  <data name="Error_email_not_verified" xml:space="preserve"><value>First confirm your address with the link you received by email.</value></data>
+  <data name="Error_not_authenticated" xml:space="preserve"><value>Your session has ended. Sign in again.</value></data>
+  <data name="Error_too_many_requests" xml:space="preserve"><value>Too many attempts. Try again a little later.</value></data>
+  <data name="Error_invalid_code" xml:space="preserve"><value>Incorrect or already used code. Wait for the next one.</value></data>
+  <data name="Error_recent_login_required" xml:space="preserve"><value>Sign out, then sign in again.</value></data>
+  <data name="Error_encryption_unavailable" xml:space="preserve"><value>This feature is not available at the moment.</value></data>
+  <data name="Error_wrong_role" xml:space="preserve"><value>This application is for the front desk only.</value></data>
 </root>
