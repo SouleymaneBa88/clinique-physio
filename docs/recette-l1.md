@@ -46,7 +46,8 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 - [x] Mot de passe oublié : courriel reçu, nouveau mot de passe accepté, ancien refusé
 
 ### Personnel
-- [ ] Première connexion : code QR, puis code à 6 chiffres
+- [x] Première connexion : code QR affiché directement, sans bouton (#124)
+- [ ] Code à 6 chiffres accepté, puis accès à l'espace du personnel
 - [ ] Bureau (Windows, macOS ou Linux) : connexion, horaire du jour, fermeture après 15 minutes sans activité (#35)
 
 ### Patient, sur un téléphone
@@ -60,6 +61,7 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 |---|---|---|
 | Aucun courriel reçu | Brevo refusait la clé (401) | Nouvelle clé d'API saisie dans Render |
 | Courriel accepté puis rejeté par Brevo | `EMAIL_FROM` ne correspondait pas à l'expéditeur validé (faute de frappe) | Expéditeur validé dans Brevo, `EMAIL_FROM` corrigé dans Render |
+| Code QR du personnel jamais affiché : erreur 503 à la création de la clé | `ENCRYPTION_KEY` absente dans Render : la clé de double authentification est chiffrée avant d'être enregistrée | Clé générée et saisie dans Render, copie gardée hors du dépôt |
 
 Les courriels partent d'une adresse Gmail : ils peuvent arriver dans les indésirables. Une vraie clinique utiliserait son propre domaine, authentifié (DKIM, DMARC).
 
