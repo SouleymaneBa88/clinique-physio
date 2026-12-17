@@ -2,12 +2,11 @@ from datetime import UTC, datetime, time, timedelta
 
 import pytest
 from sqlalchemy import select, text
-from sqlalchemy.dialects.postgresql import Range
 
 from app.core.clinic_time import clinic_datetime, clinic_today
-from app.models import Appointment, AuditLog, User
+from app.models import AuditLog, User
 from app.models.schedule import APPOINTMENT_STATUSES
-from tests.factories import add, add_patient, add_service, add_therapist, add_user
+from tests.factories import add_appointment, add_patient, add_service, add_therapist, add_user
 
 API = "/api/v1"
 TODAY = clinic_today()
@@ -20,20 +19,14 @@ def book(session):
     service = add_service(session)
 
     def create(patient, start, status="confirmed", therapist=therapist):
-        during = Range(start, start + timedelta(minutes=30), bounds="[)")
-        return add(
+        return add_appointment(
             session,
-            Appointment(
-                patient_id=patient.id,
-                therapist_id=therapist.id,
-                service_id=service.id,
-                during=during,
-                status=status,
-                hold_expires_at=start,
-                price_cents=9000,
-                deposit_cents=2500,
-                created_by=patient.user_id,
-            ),
+            patient=patient,
+            therapist=therapist,
+            service=service,
+            start=start,
+            status=status,
+            hold_expires_at=start,
         )
 
     return create

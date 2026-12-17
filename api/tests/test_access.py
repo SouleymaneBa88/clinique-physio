@@ -4,15 +4,14 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select, text
-from sqlalchemy.dialects.postgresql import Range
 
 from app.main import app
-from app.models import Appointment, AuditLog
+from app.models import AuditLog
 from app.models.schedule import APPOINTMENT_STATUSES
 from app.schemas.auth import EmergencyContact
 from app.services import care
 from app.services.patients import encrypt_emergency_contact
-from tests.factories import add, add_patient, add_service, add_therapist, add_user
+from tests.factories import add_appointment, add_patient, add_service, add_therapist, add_user
 
 API = "/api/v1"
 NOW = datetime.now(UTC)
@@ -38,19 +37,15 @@ def clinic(session, connect):
 
         def book(self, therapist, status="confirmed", days=1):
             start = NOW + timedelta(days=days)
-            return add(
+            return add_appointment(
                 session,
-                Appointment(
-                    patient_id=self.patient.id,
-                    therapist_id=therapist.id,
-                    service_id=self.service.id,
-                    during=Range(start, start + timedelta(minutes=30), bounds="[)"),
-                    status=status,
-                    hold_expires_at=NOW,
-                    price_cents=9000,
-                    deposit_cents=2500,
-                    created_by=self.admin.id,
-                ),
+                patient=self.patient,
+                therapist=therapist,
+                service=self.service,
+                start=start,
+                status=status,
+                hold_expires_at=NOW,
+                created_by=self.admin.id,
             )
 
         def headers(self, therapist):

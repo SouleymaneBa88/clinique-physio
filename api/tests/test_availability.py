@@ -5,9 +5,9 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import Range
 
-from app.models import Appointment, AuditLog, AvailabilityException, User
+from app.models import AuditLog, AvailabilityException, User
 from app.services import availability
-from tests.factories import add, add_patient, add_service, add_therapist, add_user
+from tests.factories import add, add_appointment, add_patient, add_service, add_therapist, add_user
 
 URL = "/api/v1/therapist/availability"
 NEXT_WEEK = datetime.now(UTC).replace(minute=0, second=0, microsecond=0) + timedelta(days=7)
@@ -122,18 +122,8 @@ def test_absence_reports_the_appointments_to_move(api, session, paul, headers):
     service = add_service(session)
     for hours, status in ((1, "confirmed"), (2, "cancelled_by_patient"), (30, "confirmed")):
         start = NEXT_WEEK + timedelta(hours=hours)
-        add(
-            session,
-            Appointment(
-                patient_id=patient.id,
-                therapist_id=paul.id,
-                service_id=service.id,
-                during=Range(start, start + timedelta(minutes=30), bounds="[)"),
-                status=status,
-                price_cents=0,
-                deposit_cents=0,
-                created_by=patient.user_id,
-            ),
+        add_appointment(
+            session, patient=patient, therapist=paul, service=service, start=start, status=status
         )
 
     created = api.post(f"{URL}/absences", json=absence(), headers=headers(paul)).json()

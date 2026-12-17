@@ -140,4 +140,5 @@ Ce choix est volontaire : une consigne donnée au modèle peut être contournée
 | [0005](adr/0005-bureau-wpf.md) | Construire le bureau avec WPF et isoler la logique | Remplacée par 0008 |
 | [0008](adr/0008-bureau-avalonia.md) | Construire le bureau avec Avalonia (Windows, macOS, Linux) | Proposée (#122) |
 | [0006](adr/0006-hebergement.md) | Héberger sur Vercel, Render et Neon | Acceptée |
+| [0009](adr/0009-machine-etats.md) | Faire garder la machine à états du rendez-vous par PostgreSQL | Acceptée |
 | [0007](adr/0007-postgresql-18.md) | Utiliser PostgreSQL 18 | En attente de l'enseignant |
