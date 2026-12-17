@@ -2,6 +2,7 @@
 
 from app.models.clinical import ClinicalNote
 from app.models.exercises import Exercise, ExerciseLog, Program, ProgramItem
+from app.models.knowledge import DocumentChunk, KbDocument
 from app.models.people import CareAssignment, Patient, Therapist
 from app.models.privacy import AuditLog, Consent
 from app.models.schedule import (
@@ -25,10 +26,12 @@ __all__ = [
     "AvailabilityRule",
     "CareAssignment",
     "ClinicalNote",
+    "DocumentChunk",
     "Consent",
     "EmailToken",
     "Exercise",
     "ExerciseLog",
+    "KbDocument",
     "Patient",
     "Program",
     "ProgramItem",

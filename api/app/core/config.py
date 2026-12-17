@@ -48,6 +48,17 @@ class Settings(BaseSettings):
     smtp_host: str | None = None
     smtp_port: int = 1025
 
+    # Assistant (ADR 0010). Sans clé, l'assistant répond 503 ; le reste de l'API fonctionne.
+    gemini_api_key: SecretStr | None = None
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    gemini_chat_model: str = "gemini-3.8-flash"
+    gemini_embedding_model: str = "gemini-embedding-001"
+
+    @field_validator("gemini_api_key")
+    @classmethod
+    def empty_is_none(cls, value: SecretStr | None) -> SecretStr | None:
+        return value if value and value.get_secret_value() else None
+
     @field_validator("encryption_key", "encryption_key_previous")
     @classmethod
     def check_key(cls, value: SecretStr | None) -> SecretStr | None:

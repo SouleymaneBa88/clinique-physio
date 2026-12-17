@@ -1,6 +1,6 @@
 # Assistant conversationnel (RAG)
 
-Ce dossier contient la base de connaissances de l'assistant virtuel de la Clinique Physio Mont-Royal (clinique fictive), puis, plus tard, les scripts d'ingestion et le jeu d'évaluation (section 7 du cahier des charges).
+Ce dossier contient la base de connaissances de l'assistant virtuel de la Clinique Physio Mont-Royal (clinique fictive), son ingestion, puis, plus tard, le jeu d'évaluation (section 7 du cahier des charges).
 
 Le modèle de langage et les embeddings viendront de Gemini (L2-21).
 
@@ -59,3 +59,18 @@ Le script vérifie :
 - l'absence de courriels, de téléphones et de numéros d'assurance maladie réels.
 
 Le test `api/tests/test_knowledge_base.py` le lance dans la CI.
+
+## Indexer la base (L2-23)
+
+Il faut d'abord ajouter `GEMINI_API_KEY` dans `api/.env`. Ne la mettez jamais dans le dépôt. Ensuite, depuis `api/` :
+
+```bash
+.venv/bin/python -m scripts.ingest_knowledge
+```
+
+Le script :
+- découpe chaque document en fragments de 300 à 800 jetons qui se chevauchent un peu ;
+- les vectorise avec `gemini-embedding-001` en 768 dimensions ;
+- les range dans `document_chunks`, avec un index HNSW.
+
+Relancer la commande ne revectorise que les documents nouveaux ou modifiés, et supprime ceux qui ont été retirés : aucun doublon. Pour la base en ligne, lancez la même commande avec `DATABASE_URL` pointant vers Neon. Les choix sont expliqués dans l'[ADR 0010](../docs/adr/0010-assistant-rag.md).

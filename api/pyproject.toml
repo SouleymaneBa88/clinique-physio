@@ -18,6 +18,7 @@ dependencies = [
     "cryptography>=46",
     "pyotp>=2.9,<3",
     "tzdata",
+    "pgvector>=0.4,<1",
 ]
 
 [project.optional-dependencies]
