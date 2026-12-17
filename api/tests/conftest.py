@@ -9,6 +9,7 @@ TEST_DATABASE_URL = os.environ.get(
 os.environ["ENVIRONMENT"] = "test"
 os.environ["CORS_ORIGINS"] = '["http://localhost:5175"]'
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+os.environ["MIGRATION_DATABASE_URL"] = TEST_DATABASE_URL
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402

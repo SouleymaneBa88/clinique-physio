@@ -89,7 +89,8 @@ dotnet run --project Clinique.Desktop
 | Variable | Rôle |
 |---|---|
 | `ENVIRONMENT` | `local`, `test` ou `production` |
-| `DATABASE_URL` | Connexion PostgreSQL |
+| `DATABASE_URL` | Connexion PostgreSQL de l'API ; en ligne, compte aux droits limités |
+| `MIGRATION_DATABASE_URL` | Compte propriétaire, pour les migrations ; facultatif en local |
 | `CORS_ORIGINS` | Origines web autorisées, au format JSON |
 | `LOG_LEVEL` | Niveau des journaux, `INFO` par défaut |
 
@@ -107,6 +108,18 @@ Défi de concurrence, 30 demandes sur une même plage : `.venv/bin/pytest tests/
 ## Déploiement
 
 Une fusion dans `main` republie le web sur Vercel. Render republie l'API quand `api/` change et que la CI réussit ; les migrations passent au démarrage. Configuration : `web/vercel.json` et `render.yaml`.
+
+### Compte PostgreSQL de l'API
+
+En ligne, l'API n'utilise pas le compte propriétaire. À faire une seule fois, après la migration `0004` :
+
+1. Créer le compte depuis l'éditeur SQL de Neon, avec un mot de passe produit par `openssl rand -hex 24` :
+
+   ```sql
+   CREATE ROLE clinique_app LOGIN PASSWORD '…' IN ROLE clinique_api;
+   ```
+
+2. Dans Render, donner à `MIGRATION_DATABASE_URL` l'URL du propriétaire, et à `DATABASE_URL` la même URL avec `clinique_app` et son mot de passe.
 
 ## Équipe
 
