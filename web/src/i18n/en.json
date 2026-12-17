@@ -6,17 +6,113 @@
     "skip": "Skip to content",
     "switchLanguage": "Français",
     "main": "Main navigation",
-    "login": "Sign in",
-    "account": "My account",
+    "login": "My space",
+    "account": "My space",
     "logout": "Sign out",
     "privacy": "Privacy",
-    "services": "Services",
-    "therapists": "Therapists"
+    "services": "Services and fees",
+    "therapists": "Therapists",
+    "home": "Clinique Physio Mont-Royal, home",
+    "menu": "Menu",
+    "findUs": "Find us",
+    "book": "Book",
+    "loginLabel": "My space: log in"
   },
   "home": {
-    "title": "Physiotherapy in Plateau-Mont-Royal",
-    "intro": "Initial assessments, follow-up treatments, sports and post-surgical rehabilitation.",
-    "start": "See services and available times"
+    "title": "Get your range of motion back, at your own pace.",
+    "intro": "Physiotherapy and rehabilitation in the Plateau-Mont-Royal. Choose, book, and you're confirmed.",
+    "comingFor": "I'm coming for",
+    "nextSlots": "Next openings · {{service}} {{minutes}} min",
+    "noSlots": "No openings in the next two weeks for this service.",
+    "allSlots": "See all openings",
+    "badgeMotion": "knee flexion",
+    "badgeWeek": "week 4 of 6",
+    "pricingTitle": "The price is shown before you book.",
+    "pricingNote": "The deposit holds your time slot. It is refunded if you cancel at least 24 hours ahead.",
+    "stepsTitle": "Four steps, one guaranteed slot.",
+    "steps": {
+      "service": {
+        "title": "The service",
+        "body": "Length and price shown up front."
+      },
+      "therapist": {
+        "title": "The therapist",
+        "body": "A specific person, or the first available."
+      },
+      "slot": {
+        "title": "The time slot",
+        "body": "Held for 10 minutes while you pay."
+      },
+      "deposit": {
+        "title": "The deposit",
+        "body": "Secure payment, confirmation by email."
+      }
+    },
+    "teamTitle": "The right therapist for your needs.",
+    "teamNote": "Or let us suggest the first available.",
+    "teamLink": "Meet the whole team",
+    "appTitle": "Your exercises no longer get lost at the bottom of a bag.",
+    "appBody": "Illustrated instructions, a timer, one check per session and your pain from 0 to 10. Your therapist sees your progress before the next visit. Even offline.",
+    "reminders": {
+      "title": "Reminders 48 h and 24 h ahead",
+      "body": "Date, time and address, never any clinical detail."
+    },
+    "biometrics": {
+      "title": "Face ID or fingerprint",
+      "body": "Your tokens stay in the phone's keychain."
+    },
+    "phone": {
+      "date": "Thursday, December 17",
+      "title": "Today's program",
+      "bridge": "Glute bridge",
+      "bridgeDose": "3 × 12 · done",
+      "wallSquat": "Wall squat",
+      "wallSquatDose": "3 × 30 s · done",
+      "kneeExtension": "Knee extension",
+      "kneeExtensionDose": "3 × 10 · to do",
+      "next": "Next appointment",
+      "nextWhen": "Tomorrow · 10:30 a.m."
+    },
+    "ruleTitle": "The 24-hour rule, no surprises.",
+    "rule": {
+      "earlyWhen": "Cancel or reschedule 24 h or more ahead",
+      "early": "Deposit refunded",
+      "lateWhen": "Less than 24 h, or no-show",
+      "late": "Deposit kept",
+      "appointment": "Your appointment",
+      "timezone": "All times are Montréal time, even when the clocks change."
+    },
+    "findUs": {
+      "title": "In the Plateau, near the metro.",
+      "address": "Address",
+      "metro": "Metro",
+      "metroValue": "Mont-Royal, orange line, about a 10-minute walk",
+      "metroShort": "Mont-Royal metro",
+      "parking": "Parking",
+      "parkingValue": "Paid street parking; bike racks by the entrance",
+      "access": "Accessibility",
+      "accessValue": "Step-free entrance, elevator",
+      "phone": "Phone",
+      "hours": "Hours",
+      "hoursValue": "Mon. to Fri. 8 a.m. to 7 p.m.",
+      "mapLabel": "Stylized map: the clinic is about a 10-minute walk from Mont-Royal metro"
+    },
+    "privacyTitle": "Your health information stays protected.",
+    "privacy": {
+      "encrypted": {
+        "title": "Encrypted notes.",
+        "body": "Only your therapist reads your file; every access is logged."
+      },
+      "law25": {
+        "title": "Law 25.",
+        "body": "Versioned consent; access, copy or correction on request."
+      },
+      "mfa": {
+        "title": "Two-factor authentication",
+        "body": "for all staff."
+      }
+    },
+    "privacyLink": "Read the privacy policy"
   },
   "status": {
     "label": "Online service",
@@ -165,14 +261,19 @@
   },
   "services": {
     "title": "Services and prices",
-    "intro": "An initial assessment is required before a first follow-up.",
-    "facts": "{{minutes}} minutes · {{price}}, including a {{deposit}} deposit when booking",
-    "slots": "See available times"
+    "intro": "The price and deposit are shown before you book. An initial assessment is required before a first follow-up.",
+    "slots": "See available times",
+    "duration": "{{minutes}} min",
+    "deposit": "{{amount}} deposit",
+    "required": "Required before any follow-up",
+    "depositTitle": "How the deposit works",
+    "depositBody": "The deposit is paid online when you book and taken off the price. It is refunded if you cancel or reschedule at least 24 hours ahead; it is kept after that, or if you miss the appointment."
   },
   "therapists": {
     "title": "Our therapists",
     "specialties": "Specialties",
-    "languages": "Languages spoken"
+    "languages": "Languages spoken",
+    "intro": "Physiotherapists and physical rehabilitation therapists, in French and other languages."
   },
   "professions": {
     "physiotherapist": "Physiotherapist",
@@ -196,5 +297,17 @@
     "period": "From {{from}} to {{to}}",
     "none": "No time available this week. Try the next week or another therapist.",
     "soon": "Online booking is coming soon. Until then, call the clinic with the time you chose."
+  },
+  "footer": {
+    "tagline": "Physiotherapy and rehabilitation in the Plateau-Mont-Royal.",
+    "clinic": "Clinic",
+    "hours": "Hours",
+    "weekdays": "Mon. to Fri. 8 a.m. to 7 p.m.",
+    "weekend": "Closed on weekends",
+    "timezone": "Montréal time",
+    "links": "Links",
+    "fictional": "Fictional clinic · Project B · Stripe in test mode",
+    "emergency": "Emergency",
+    "infoSante": "Info-Santé"
   }
 }

@@ -1,50 +1,192 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../auth/context.js';
+import { CLINIC } from '../clinic.js';
+import Icon from './Icon.jsx';
+import Logo from './Logo.jsx';
+import ServiceStatus from './ServiceStatus.jsx';
 
 export default function Layout() {
-  const { t, i18n } = useTranslation();
-  const { status, logOut } = useAuth();
-  const otherLanguage = i18n.language === 'fr' ? 'en' : 'fr';
+  const { t } = useTranslation();
+  useScrollOnNavigation();
 
   return (
     <>
       <a className="skip-link" href="#contenu">
         {t('nav.skip')}
       </a>
-      <header className="site-header">
-        <Link className="brand" to="/">
-          {t('clinic.name')}
-        </Link>
-        <nav aria-label={t('nav.main')}>
-          <NavLink to="/services">{t('nav.services')}</NavLink>
-          <NavLink to="/therapeutes">{t('nav.therapists')}</NavLink>
-          {status === 'ready' ? (
-            <>
-              <NavLink to="/compte">{t('nav.account')}</NavLink>
-              <button type="button" onClick={logOut}>
-                {t('nav.logout')}
-              </button>
-            </>
-          ) : (
-            <NavLink to="/connexion">{t('nav.login')}</NavLink>
-          )}
-          <button
-            type="button"
-            lang={otherLanguage}
-            onClick={() => i18n.changeLanguage(otherLanguage)}
-          >
-            {t('nav.switchLanguage')}
-          </button>
-        </nav>
-      </header>
+      <Header />
       <main id="contenu" tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className="site-footer">
-        <Link to="/confidentialite">{t('nav.privacy')}</Link>
-      </footer>
+      <Footer />
     </>
   );
+}
+
+function Header() {
+  const { t, i18n } = useTranslation();
+  const { status, logOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const otherLanguage = i18n.language === 'fr' ? 'en' : 'fr';
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => event.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [open]);
+
+  return (
+    <header className="site-header">
+      <div className="container header-bar">
+        <Link className="brand" to="/" aria-label={t('nav.home')}>
+          <Logo tone="light" />
+        </Link>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-expanded={open}
+          aria-controls="menu-principal"
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name={open ? 'close' : 'menu'} size={22} />
+          <span className="visually-hidden">{t('nav.menu')}</span>
+        </button>
+        <nav
+          id="menu-principal"
+          className={open ? 'site-nav open' : 'site-nav'}
+          aria-label={t('nav.main')}
+          // Le menu mobile se referme dès qu'on suit un lien.
+          onClick={(event) => event.target.closest('a') && setOpen(false)}
+        >
+          <ul className="nav-links">
+            <li>
+              <NavLink to="/services">{t('nav.services')}</NavLink>
+            </li>
+            <li>
+              <NavLink to="/therapeutes">{t('nav.therapists')}</NavLink>
+            </li>
+            <li>
+              <Link to="/#nous-trouver">{t('nav.findUs')}</Link>
+            </li>
+          </ul>
+          <div className="nav-actions">
+            <button
+              type="button"
+              className="pill pill-ghost pill-small"
+              lang={otherLanguage}
+              aria-label={t('nav.switchLanguage')}
+              onClick={() => i18n.changeLanguage(otherLanguage)}
+            >
+              {otherLanguage.toUpperCase()}
+            </button>
+            {status === 'ready' ? (
+              <>
+                <NavLink className="pill pill-outline" to="/compte">
+                  {t('nav.account')}
+                </NavLink>
+                <button type="button" className="pill pill-ghost" onClick={logOut}>
+                  {t('nav.logout')}
+                </button>
+              </>
+            ) : (
+              <NavLink
+                className="pill pill-outline"
+                to="/connexion"
+                aria-label={t('nav.loginLabel')}
+              >
+                {t('nav.login')}
+              </NavLink>
+            )}
+            <Link className="pill pill-lime" to="/services">
+              {t('nav.book')}
+            </Link>
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Footer() {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const { status } = useAuth();
+
+  return (
+    <footer className="site-footer">
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <Logo tone="light" />
+            <p className="footer-tagline">{t('footer.tagline')}</p>
+          </div>
+          <div>
+            <h2>{t('footer.clinic')}</h2>
+            <address>
+              {CLINIC.street}
+              <br />
+              {CLINIC.city}
+              <br />
+              <a href={CLINIC.phoneHref}>{CLINIC.phone}</a>
+            </address>
+          </div>
+          <div>
+            <h2>{t('footer.hours')}</h2>
+            <p>
+              {t('footer.weekdays')}
+              <br />
+              {t('footer.weekend')}
+              <br />
+              {t('footer.timezone')}
+            </p>
+          </div>
+          <div>
+            <h2>{t('footer.links')}</h2>
+            <ul>
+              <li>
+                <Link to="/services">{t('nav.services')}</Link>
+              </li>
+              <li>
+                <Link to="/therapeutes">{t('nav.therapists')}</Link>
+              </li>
+              <li>
+                {status === 'ready' ? (
+                  <Link to="/compte">{t('nav.account')}</Link>
+                ) : (
+                  <Link to="/connexion" aria-label={t('nav.loginLabel')}>
+                    {t('nav.login')}
+                  </Link>
+                )}
+              </li>
+              <li>
+                <Link to="/confidentialite">{t('nav.privacy')}</Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <p>{t('footer.fictional')}</p>
+          {/* Sur l'accueil seulement : l'API gratuite se met en veille, autant le dire tout de suite. */}
+          {pathname === '/' && <ServiceStatus />}
+          <p>
+            {t('footer.emergency')} : <a href="tel:911">911</a> · {t('footer.infoSante')} :{' '}
+            <a href="tel:811">811</a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/** Amène la section visée par une ancre (#nous-trouver). Le titre de page gère le reste. */
+function useScrollOnNavigation() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
+  }, [pathname, hash]);
 }
