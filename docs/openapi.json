@@ -792,6 +792,53 @@
         }
       }
     },
+    "/api/v1/appointments/hold": {
+      "post": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Retenir une plage pendant 10 minutes",
+        "description": "La plage doit être libre selon /availability, au plus 60 jours à l'avance.\n\nUn nouveau patient commence par une évaluation initiale ; au plus 3 rendez-vous à\nvenir à la fois. Le paiement du dépôt confirme ensuite le rendez-vous.",
+        "operationId": "hold_api_v1_appointments_hold_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeldAppointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/therapist/patients/{patient_id}": {
       "get": {
         "tags": [
@@ -1141,21 +1188,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/v1/appointments/hold": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Retenir une plage pendant 10 minutes",
-        "description": "Prévu pour L2. Accès : Patient.",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
           }
         }
       }
@@ -1918,6 +1950,100 @@
           "database"
         ],
         "title": "HealthResponse"
+      },
+      "HeldAppointment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "hold_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Hold Expires At"
+          },
+          "therapist_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Therapist Id"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "deposit_cents": {
+            "type": "integer",
+            "title": "Deposit Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "start",
+          "end",
+          "status",
+          "hold_expires_at",
+          "therapist_id",
+          "service_id",
+          "price_cents",
+          "deposit_cents"
+        ],
+        "title": "HeldAppointment"
+      },
+      "HoldRequest": {
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "therapist_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Therapist Id",
+            "description": "Vide : premier thérapeute disponible à cette heure"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start",
+            "description": "Début d'une plage donnée par /availability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "service_id",
+          "start"
+        ],
+        "title": "HoldRequest"
       },
       "LoginRequest": {
         "properties": {

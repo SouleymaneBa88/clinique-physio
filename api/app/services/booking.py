@@ -27,7 +27,11 @@ def hold_slot(
     start: datetime,
     created_by: uuid.UUID,
 ) -> Appointment:
-    """Retient une plage pendant 10 minutes, ou lève SlotUnavailableError."""
+    """Retient une plage pendant 10 minutes, ou lève SlotUnavailableError.
+
+    Rien n'est enregistré : l'appelant fait le commit. La contrainte d'exclusion
+    garantit qu'aucune autre demande n'obtient la même plage (défi B-D1).
+    """
     now = datetime.now(UTC)
     during = Range(start, start + timedelta(minutes=service.duration_min), bounds="[)")
     appointment = Appointment(
@@ -41,22 +45,23 @@ def hold_slot(
         deposit_cents=service.deposit_cents,
         created_by=created_by,
     )
+    lock_therapist(session, therapist_id)
+    expire_old_holds(session, therapist_id, during, now)
     try:
-        lock_therapist(session, therapist_id)
-        expire_old_holds(session, therapist_id, during, now)
-        session.add(appointment)
-        session.flush()
-        session.add(
-            AppointmentStatusHistory(
-                appointment_id=appointment.id, to_status="held", actor_id=created_by
-            )
-        )
-        session.commit()
+        # Point de sauvegarde : un refus n'annule pas le reste de la transaction.
+        with session.begin_nested():
+            session.add(appointment)
+            session.flush()
     except IntegrityError as error:
-        session.rollback()
         if error.orig.diag.constraint_name in SLOT_CONSTRAINTS:
             raise SlotUnavailableError from error
         raise
+    session.add(
+        AppointmentStatusHistory(
+            appointment_id=appointment.id, to_status="held", actor_id=created_by
+        )
+    )
+    session.flush()
     return appointment
 
 

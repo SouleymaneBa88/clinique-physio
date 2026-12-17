@@ -1,9 +1,10 @@
 import uuid
 from datetime import date
 
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel, Field
 
 from app.schemas.availability import ClinicDatetime
+from app.schemas.fields import StrictModel
 
 
 class DeskAppointment(BaseModel):
@@ -36,5 +37,25 @@ class PatientAppointment(BaseModel):
     therapist_name: str
     service_name_fr: str
     service_name_en: str
+    price_cents: int
+    deposit_cents: int
+
+
+class HoldRequest(StrictModel):
+    service_id: uuid.UUID
+    therapist_id: uuid.UUID | None = Field(
+        default=None, description="Vide : premier thérapeute disponible à cette heure"
+    )
+    start: AwareDatetime = Field(description="Début d'une plage donnée par /availability")
+
+
+class HeldAppointment(BaseModel):
+    id: uuid.UUID
+    start: ClinicDatetime
+    end: ClinicDatetime
+    status: str
+    hold_expires_at: ClinicDatetime
+    therapist_id: uuid.UUID
+    service_id: uuid.UUID
     price_cents: int
     deposit_cents: int
