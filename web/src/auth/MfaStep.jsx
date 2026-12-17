@@ -1,5 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '../api/client.js';
@@ -16,22 +16,48 @@ export default function MfaStep() {
 function Setup() {
   const { t } = useTranslation();
   const [setup, setSetup] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // Une seule demande par essai : chaque appel crée une nouvelle clé, et le code QR
+  // affiché doit correspondre à la dernière clé enregistrée par l'API.
+  const request = useRef({ attempt: -1, promise: null });
 
-  if (!setup) {
+  useEffect(() => {
+    let active = true;
+    if (request.current.attempt !== attempt) {
+      request.current = { attempt, promise: api('/auth/mfa/setup', { method: 'POST' }) };
+    }
+    request.current.promise.then(
+      (data) => active && setSetup(data),
+      () => active && setFailed(true),
+    );
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  if (failed) {
     return (
       <>
-        <p>{t('mfa.setupIntro')}</p>
-        <Form
-          submitLabel={t('mfa.start')}
-          onSubmit={async () => setSetup(await api('/auth/mfa/setup', { method: 'POST' }))}
+        <p className="alert" role="alert">
+          {t('errors.unknown')}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((value) => value + 1);
+          }}
         >
-          {() => null}
-        </Form>
+          {t('common.retry')}
+        </button>
       </>
     );
   }
+  if (!setup) return <p role="status">{t('common.loading')}</p>;
   return (
     <>
+      <p>{t('mfa.setupIntro')}</p>
       <ol>
         <li>{t('mfa.stepInstall')}</li>
         <li>{t('mfa.stepScan')}</li>

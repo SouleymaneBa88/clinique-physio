@@ -90,7 +90,6 @@
   "mfa": {
     "title": "Vérification en deux étapes",
     "setupIntro": "Une application sur votre téléphone, comme Google Authenticator ou Microsoft Authenticator, donnera un code à chaque connexion.",
-    "start": "Configurer",
     "stepInstall": "Installez une application d'authentification sur votre téléphone.",
     "stepScan": "Avec cette application, numérisez le code QR.",
     "stepCode": "Entrez le code à 6 chiffres affiché par l'application.",
