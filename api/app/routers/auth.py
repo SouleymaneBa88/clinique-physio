@@ -2,8 +2,10 @@ from datetime import UTC
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Request, Response, status
+from starlette.background import BackgroundTask
 
 from app.core.errors import UnauthorizedError
+from app.core.rate_limit import RateLimit, client_address, limit_emails, valid_address
 from app.core.tokens import ACCESS_LIFETIME
 from app.routers.dependencies import CurrentConnection, DbSession, check_origin
 from app.schemas.auth import (
@@ -17,7 +19,7 @@ from app.schemas.auth import (
     VerifyEmailRequest,
 )
 from app.services import authentication, registration
-from app.services.authentication import Tokens
+from app.services.authentication import InvalidCredentialsError, Tokens
 from app.services.email import EmailSender, get_email_sender
 
 router = APIRouter(prefix="/auth", tags=["Identité"])
@@ -34,17 +36,26 @@ RefreshCookie = Annotated[str | None, Cookie(alias=COOKIE, include_in_schema=Fal
 CHECK_INBOX = MessageResponse(message="Si l'adresse est valide, un courriel vient d'être envoyé")
 
 
-@router.post("/register", status_code=status.HTTP_202_ACCEPTED, summary="Créer un compte patient")
+@router.post(
+    "/register",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Créer un compte patient",
+    dependencies=[Depends(RateLimit("register", "20/hour", "100/hour"))],
+)
 def register(
     data: RegisterRequest, session: DbSession, send: Sender, tasks: BackgroundTasks
 ) -> MessageResponse:
     """La réponse est la même si l'adresse a déjà un compte."""
+    limit_emails(data.email)
     tasks.add_task(send, registration.register_patient(session, data))
     return CHECK_INBOX
 
 
 @router.post(
-    "/verify-email", status_code=status.HTTP_204_NO_CONTENT, summary="Confirmer l'adresse courriel"
+    "/verify-email",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Confirmer l'adresse courriel",
+    dependencies=[Depends(RateLimit("verify", "20/minute", "100/minute"))],
 )
 def verify_email(data: VerifyEmailRequest, session: DbSession) -> None:
     registration.verify_email(session, data.token)
@@ -54,29 +65,55 @@ def verify_email(data: VerifyEmailRequest, session: DbSession) -> None:
     "/resend-verification",
     status_code=status.HTTP_202_ACCEPTED,
     summary="Renvoyer le lien de confirmation",
+    dependencies=[Depends(RateLimit("resend", "20/hour", "100/hour"))],
 )
 def resend_verification(
     data: EmailRequest, session: DbSession, send: Sender, tasks: BackgroundTasks
 ) -> MessageResponse:
+    limit_emails(data.email)
     message = registration.resend_verification(session, data.email)
     if message:
         tasks.add_task(send, message)
     return CHECK_INBOX
 
 
-@router.post("/login", response_model_exclude_none=True, summary="Se connecter")
+@router.post(
+    "/login",
+    response_model_exclude_none=True,
+    summary="Se connecter",
+    dependencies=[Depends(RateLimit("login", "10/minute", "60/minute"))],
+)
 def login(
-    data: LoginRequest, request: Request, response: Response, session: DbSession
+    data: LoginRequest,
+    request: Request,
+    response: Response,
+    session: DbSession,
+    send: Sender,
 ) -> TokenResponse:
+    """Après 5 échecs, le compte est bloqué de 1 à 15 minutes, sans que la réponse le dise."""
     if data.client_app == "web":
         check_origin(request)
-    tokens = authentication.log_in(
-        session, data.email, data.password.get_secret_value(), data.client_app
-    )
+    try:
+        tokens = authentication.log_in(
+            session,
+            data.email,
+            data.password.get_secret_value(),
+            data.client_app,
+            ip=valid_address(client_address(request)),
+        )
+    except InvalidCredentialsError as error:
+        if error.notice:
+            error.background = BackgroundTask(send, error.notice)
+        raise
     return send_tokens(response, tokens)
 
 
-@router.post("/refresh", response_model_exclude_none=True, summary="Renouveler les jetons")
+@router.post(
+    "/refresh",
+    response_model_exclude_none=True,
+    summary="Renouveler les jetons",
+    dependencies=[Depends(RateLimit("refresh", "60/minute", "300/minute"))],
+)
 def refresh(
     request: Request,
     response: Response,

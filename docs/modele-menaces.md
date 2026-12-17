@@ -82,7 +82,7 @@ flowchart LR
 | A8 | D | Bloquer volontairement le compte d'un autre | Faible | Blocage court et progressif, jamais définitif | B-AUTH-06 | L1 |
 | A9 | E | Utiliser un jeton sans MFA sur une route du personnel | Élevée | Indicateur de MFA exigé sur ces routes | B-AUTH-04 | L1 |
 | A10 | E | S'inscrire en s'attribuant le rôle administrateur | Élevée | L'inscription crée toujours un patient, champ de rôle refusé | B-AUTH-01, B-AUTH-05 | L1 |
-| A11 | D | Envoyer des corps énormes ou beaucoup de connexions à la fois | Moyenne | Corps limité à 64 Kio, deux calculs Argon2id à la fois ; limitation de débit à venir | B-AUTH-06 | L1 |
+| A11 | D | Envoyer des corps énormes ou beaucoup de connexions à la fois | Moyenne | Corps limité à 64 Kio, deux calculs Argon2id à la fois, limitation de débit | B-AUTH-06 | L1 |
 
 ## Flux 2 : réservation et paiement
 
@@ -134,8 +134,10 @@ flowchart LR
 | Risque | Pourquoi il reste | Suite |
 |---|---|---|
 | Fusion sans relecture par un autre | Projet réalisé par une seule personne | Question posée à l'enseignant ; la CI reste obligatoire |
-| Adresse IP falsifiable | L'API est joignable sans passer par Vercel | À traiter dans L1-22 ; le blocage par compte ne dépend pas de l'IP |
-| Jeton d'accès volé valable 10 minutes | Il n'est pas vérifié dans la base à chaque requête | Accepté : durée courte, page protégée par la CSP |
+| Adresse IP falsifiable | L'API est joignable sans passer par Vercel | Seconde limite sur l'adresse de connexion réelle ; le blocage par compte ne dépend pas de l'IP. L'IP du journal d'audit reste indicative |
+| Compte maintenu bloqué par un tiers | Un échec suffit à relancer le blocage | Accepté : 15 minutes au plus, sessions ouvertes conservées, titulaire averti par courriel |
+| Compteurs de débit perdus au redémarrage | Ils sont en mémoire, car l'API n'a qu'une instance | Accepté ; le blocage par compte est dans la base |
+| Jeton d'accès volé valable 10 minutes | Rien ne le distingue du vrai avant la déconnexion | Accepté : durée courte, page protégée par la CSP |
 | Employé légitime malveillant | Il a besoin de ses accès pour travailler | Audit et détection, pas de blocage total |
 | Accès complet de l'hébergeur | Render détient la clé, Neon détient les données | Accepté pour un projet fictif ; les deux sont séparés |
 

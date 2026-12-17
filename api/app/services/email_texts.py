@@ -31,6 +31,21 @@ ALREADY_REGISTERED = {
     ),
 }
 
+ACCOUNT_LOCKED = {
+    "fr": (
+        "Connexions bloquées pour quelques minutes",
+        "Bonjour,\n\nPlusieurs mots de passe incorrects ont été essayés sur votre compte. Par "
+        "sécurité, la connexion est bloquée pour quelques minutes, puis redevient possible "
+        "toute seule : {link}\n\nVotre mot de passe n'a pas été modifié.\n\n",
+    ),
+    "en": (
+        "Sign-in blocked for a few minutes",
+        "Hello,\n\nSeveral incorrect passwords were tried on your account. For your security, "
+        "sign-in is blocked for a few minutes, then becomes available again on its own: {link}"
+        "\n\nYour password has not been changed.\n\n",
+    ),
+}
+
 
 def build(texts: dict[str, tuple[str, str]], to: str, language: str, path: str) -> Email:
     subject, body = texts[language]
@@ -45,3 +60,7 @@ def verification_email(to: str, language: str, token: str) -> Email:
 
 def already_registered_email(to: str, language: str) -> Email:
     return build(ALREADY_REGISTERED, to, language, "/connexion")
+
+
+def account_locked_email(to: str, language: str) -> Email:
+    return build(ACCOUNT_LOCKED, to, language, "/connexion")

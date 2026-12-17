@@ -9,6 +9,8 @@ from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.passwords import verify_password
 from app.core.tokens import hash_token, new_access_token, new_token
 from app.models import AuditLog, AuthSession, RefreshToken, User
+from app.services.email import Email
+from app.services.email_texts import account_locked_email
 
 # Durée maximale d'une connexion, même avec une activité continue.
 PATIENT_LIFETIME = timedelta(days=7)
@@ -16,11 +18,19 @@ STAFF_LIFETIME = timedelta(hours=12)
 STAFF_IDLE = timedelta(minutes=15)
 # Évite une écriture dans la base à chaque requête.
 ACTIVITY_PRECISION = timedelta(minutes=1)
+MAX_FAILURES = 5
+MAX_LOCK = timedelta(minutes=15)
+# Un blocage terminé depuis plus longtemps est oublié.
+FAILURE_MEMORY = timedelta(hours=24)
 
 
 class InvalidCredentialsError(UnauthorizedError):
     code = "invalid_credentials"
     message = "Courriel ou mot de passe incorrect"
+
+    def __init__(self, notice: Email | None = None) -> None:
+        # Avis au titulaire, quand cet échec vient de bloquer le compte.
+        self.notice = notice
 
 
 class EmailNotVerifiedError(ForbiddenError):
@@ -37,15 +47,38 @@ class Tokens:
     mfa_required: bool
 
 
-def log_in(session: Session, email: str, password: str, client_app: str) -> Tokens:
-    user = session.scalar(select(User).where(func.lower(User.email) == email))
-    # Le mot de passe est toujours vérifié : la durée ne révèle pas si le compte existe.
-    valid = verify_password(password, user.password_hash if user else None)
-    if user is None or not valid or not user.is_active:
-        record(session, "auth.login_failed", user.id if user else None, client_app)
+@dataclass(frozen=True)
+class Attempt:
+    user: User | None
+    allowed: bool
+    first_lock: bool
+    password_hash: str | None
+
+
+def log_in(
+    session: Session,
+    email: str,
+    password: str,
+    client_app: str,
+    *,
+    ip: str | None = None,
+) -> Tokens:
+    attempt = start_attempt(session, email)
+    user = attempt.user
+    # Le mot de passe est toujours vérifié : la durée ne révèle ni compte ni blocage.
+    valid = verify_password(password, attempt.password_hash)
+    if user is None or not valid or not attempt.allowed:
+        record(session, "auth.login_failed", user.id if user else None, client_app, ip=ip)
+        notice = None
+        if user and attempt.first_lock:
+            record(session, "auth.account_locked", user.id, client_app, ip=ip)
+            notice = account_locked_email(user.email, user.language)
         session.commit()
-        raise InvalidCredentialsError
+        raise InvalidCredentialsError(notice)
+    user.failed_login_count = 0
+    user.locked_until = None
     if user.email_verified_at is None:
+        session.commit()
         # Dit seulement à la personne qui connaît le mot de passe.
         raise EmailNotVerifiedError
 
@@ -60,10 +93,39 @@ def log_in(session: Session, email: str, password: str, client_app: str) -> Toke
     session.add(auth_session)
     user.last_login_at = now
     session.flush()
-    record(session, "auth.login", user.id, client_app, auth_session.id)
+    record(session, "auth.login", user.id, client_app, auth_session.id, ip)
     tokens = issue_tokens(session, user, auth_session)
     session.commit()
     return tokens
+
+
+def start_attempt(session: Session, email: str) -> Attempt:
+    """Compte la tentative avant de vérifier le mot de passe.
+
+    Des essais simultanés ne peuvent donc pas dépasser la limite. Une connexion réussie
+    remet le compteur à zéro.
+    """
+    now = datetime.now(UTC)
+    user = session.scalar(select(User).where(func.lower(User.email) == email).with_for_update())
+    first_lock = False
+    allowed = bool(user and user.is_active and not (user.locked_until and user.locked_until > now))
+    if allowed:
+        if user.locked_until and now - user.locked_until > FAILURE_MEMORY:
+            user.failed_login_count = 0
+        user.failed_login_count += 1
+        user.locked_until = None
+        if user.failed_login_count >= MAX_FAILURES:
+            first_lock = user.failed_login_count == MAX_FAILURES
+            user.locked_until = now + lock_duration(user.failed_login_count)
+    password_hash = user.password_hash if user else None
+    # Libère le compte et la connexion à la base pendant le calcul, volontairement lent.
+    session.commit()
+    return Attempt(user, allowed, first_lock, password_hash)
+
+
+def lock_duration(failures: int) -> timedelta:
+    """1, 2, 4, 8, puis 15 minutes : jamais définitif, pour ne pas servir à nuire (A8)."""
+    return min(timedelta(minutes=2 ** min(failures - MAX_FAILURES, 4)), MAX_LOCK)
 
 
 def refresh(session: Session, token: str, from_cookie: bool) -> Tokens:
@@ -165,12 +227,14 @@ def record(
     user_id: uuid.UUID | None,
     client_app: str,
     session_id: uuid.UUID | None = None,
+    ip: str | None = None,
 ) -> None:
     session.add(
         AuditLog(
             actor_id=user_id,
             action=action,
             client_app=client_app,
+            ip=ip,
             resource_type="auth_session" if session_id else None,
             resource_id=str(session_id) if session_id else None,
         )

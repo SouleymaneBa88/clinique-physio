@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.background import BackgroundTask
 
 
 class AppError(Exception):
@@ -9,6 +10,9 @@ class AppError(Exception):
     status_code = status.HTTP_400_BAD_REQUEST
     code = "bad_request"
     message = "Demande refusée"
+    headers: dict[str, str] | None = None
+    # FastAPI abandonne les tâches de fond d'une route qui échoue : l'erreur porte la sienne.
+    background: BackgroundTask | None = None
 
 
 class UnauthorizedError(AppError):
@@ -17,6 +21,7 @@ class UnauthorizedError(AppError):
     status_code = status.HTTP_401_UNAUTHORIZED
     code = "not_authenticated"
     message = "Connexion requise"
+    headers = {"WWW-Authenticate": "Bearer"}
 
 
 class ForbiddenError(AppError):
@@ -40,7 +45,8 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=error.status_code,
             content={"detail": {"code": error.code, "message": error.message}},
-            headers={"WWW-Authenticate": "Bearer"} if error.status_code == 401 else None,
+            headers=error.headers,
+            background=error.background,
         )
 
     @app.exception_handler(RequestValidationError)
