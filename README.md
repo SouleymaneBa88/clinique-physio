@@ -17,7 +17,7 @@ Un serveur, trois clients. Le détail et les décisions sont dans [docs/architec
 flowchart LR
   web[Web, React] --> api[API, FastAPI]
   mobile[Mobile, Expo] --> api
-  bureau[Bureau, WPF] --> api
+  bureau[Bureau, Avalonia] --> api
   api --> db[(PostgreSQL 18 + pgvector)]
 ```
 
@@ -26,13 +26,13 @@ flowchart LR
 | `api` | FastAPI, SQLAlchemy, Alembic |
 | `web` | React 18, Vite |
 | `mobile` | Expo, TypeScript |
-| `desktop` | .NET 8 : `Clinique.Desktop` (fenêtres WPF), `Clinique.Core` (logique), `Clinique.Tests` |
+| `desktop` | .NET 8 : `Clinique.Desktop` (fenêtres Avalonia), `Clinique.Core` (logique), `Clinique.Tests` |
 | `rag` | Base de connaissances de l'agent conversationnel |
 | `docs` | Plan, décisions, comptes rendus |
 
 ## Installation locale
 
-Prérequis : Docker, Python 3.12, Node.js 22 ou plus, SDK .NET 8 ou plus. L'application de bureau se compile partout, mais ne s'exécute que sous Windows.
+Prérequis : Docker, Python 3.12, Node.js 22 ou plus, SDK .NET 8 ou plus. L'application de bureau s'exécute sous Windows, macOS et Linux.
 
 Base de données et courriel de test (messages visibles sur http://localhost:8025) :
 
@@ -88,7 +88,7 @@ npm ci
 npm start
 ```
 
-Bureau, sous Windows. L'application utilise l'API en ligne ; pour une API locale, mettre `http://127.0.0.1:8010` dans `Clinique.Desktop/appsettings.json` (hors du poste, seul `https://` est accepté) :
+Bureau, sous Windows, macOS ou Linux. L'application utilise l'API en ligne ; pour une API locale, mettre `http://127.0.0.1:8010` dans `Clinique.Desktop/appsettings.json` (hors du poste, seul `https://` est accepté) :
 
 ```bash
 cd desktop

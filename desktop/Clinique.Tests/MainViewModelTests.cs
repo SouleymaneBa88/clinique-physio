@@ -59,18 +59,45 @@ public class MainViewModelTests
     }
 
     [Fact]
-    public async Task First_login_shows_the_key_before_the_code()
+    public async Task First_login_shows_the_qr_code_right_away()
     {
         _api.Tokens = _api.Tokens with { MfaConfigured = false };
+
         await LogInAsync();
+
         var mfa = Assert.IsType<MfaViewModel>(_main.Screen);
-        Assert.False(mfa.CanEnterCode);
-
-        await mfa.SetUpCommand.ExecuteAsync(null);
-
+        Assert.Equal(["login accueil@example.com", "account", "setup"], _api.Calls);
         Assert.True(mfa.CanEnterCode);
+        Assert.False(mfa.CanRetrySetup);
         Assert.Equal("ABCD EFGH IJ", mfa.Secret);
         Assert.NotEmpty(mfa.QrCode!);
+    }
+
+    [Fact]
+    public async Task A_failed_setup_can_be_retried()
+    {
+        _api.Tokens = _api.Tokens with { MfaConfigured = false };
+        _api.SetupFailsWith = "network";
+        await LogInAsync();
+        var mfa = Assert.IsType<MfaViewModel>(_main.Screen);
+        Assert.True(mfa.CanRetrySetup);
+        Assert.False(mfa.CanEnterCode);
+
+        _api.SetupFailsWith = null;
+        await mfa.SetUpCommand.ExecuteAsync(null);
+
+        Assert.False(mfa.CanRetrySetup);
+        Assert.True(mfa.CanEnterCode);
+    }
+
+    [Fact]
+    public async Task A_configured_account_goes_straight_to_the_code()
+    {
+        await LogInAsync();
+
+        var mfa = Assert.IsType<MfaViewModel>(_main.Screen);
+        Assert.DoesNotContain("setup", _api.Calls);
+        Assert.True(mfa.CanEnterCode);
     }
 
     [Theory]

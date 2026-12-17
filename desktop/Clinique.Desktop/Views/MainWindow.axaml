@@ -1,17 +1,18 @@
-<Window x:Class="Clinique.Desktop.Views.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Clinique.Core.ViewModels;assembly=Clinique.Core"
         xmlns:text="clr-namespace:Clinique.Core.Resources;assembly=Clinique.Core"
+        x:Class="Clinique.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
         Title="{x:Static text:Strings.AppTitle}"
         Width="1100" Height="700" MinWidth="640" MinHeight="480" FontSize="14">
     <DockPanel Margin="24">
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <Button DockPanel.Dock="Right" Content="{x:Static text:Strings.LogOut}" Command="{Binding LogOutCommand}"
-                    Visibility="{Binding IsLoggedIn, Converter={StaticResource VisibleIfTrue}}" />
+            <Button DockPanel.Dock="Right" Content="{x:Static text:Strings.LogOut}"
+                    Command="{Binding LogOutCommand}" IsVisible="{Binding IsLoggedIn}" />
             <Button DockPanel.Dock="Right" Content="{x:Static text:Strings.CheckConnection}"
                     Command="{Binding CheckConnectionCommand}" Margin="0,0,8,0" />
-            <TextBlock Text="{Binding ConnectionStatus}" VerticalAlignment="Center"
-                       AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="{Binding ConnectionStatus}" VerticalAlignment="Center" />
         </DockPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <ContentControl Content="{Binding Screen}" Focusable="False" />

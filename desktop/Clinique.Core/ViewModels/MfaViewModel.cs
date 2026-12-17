@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Clinique.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,6 +11,7 @@ public partial class MfaViewModel(
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEnterCode))]
+    [NotifyPropertyChangedFor(nameof(CanRetrySetup))]
     private byte[]? _qrCode;
 
     [ObservableProperty]
@@ -23,6 +25,9 @@ public partial class MfaViewModel(
     public bool NeedsSetup { get; } = !isConfigured;
 
     public bool CanEnterCode => !NeedsSetup || QrCode is not null;
+
+    /// <summary>La création de la clé a échoué : un bouton permet de recommencer.</summary>
+    public bool CanRetrySetup => NeedsSetup && QrCode is null && Error is not null;
 
     private string Digits => Code.Replace(" ", "");
 
@@ -44,4 +49,13 @@ public partial class MfaViewModel(
     });
 
     protected override void OnSessionEnded() => onSessionEnded();
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName == nameof(Error))
+        {
+            OnPropertyChanged(nameof(CanRetrySetup));
+        }
+    }
 }

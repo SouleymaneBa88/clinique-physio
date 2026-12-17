@@ -17,7 +17,7 @@ Livrer L1 : services, disponibilités et plages libres, trois clients branchés 
 | #37 | Contrat OpenAPI avec les routes prévues | Oui | Oui | #114 |
 | #33 | Web : inscription, connexion, double authentification | Oui | Oui | #115 |
 | #34 | Web : services, thérapeutes, plages libres | Oui | Oui | #116 |
-| #35 | Bureau : connexion et horaire du jour | Oui | Code fusionné, essai sous Windows à faire | #117 |
+| #35 | Bureau : connexion et horaire du jour | Oui | Code fusionné, puis passé à Avalonia (#123) ; essai à faire | #117 |
 | #36 | Mobile : connexion et rendez-vous à venir | Oui | Code fusionné, essai sur un téléphone à faire | #118 |
 | #38 | Gestion de projet : gabarits, rapports, heures, risques | Oui | Non : en cours | #119 |
 | #39 | Recette en ligne, `v0.1.0`, présentation | Oui | Non : documents prêts, essais en ligne à faire | #120 |

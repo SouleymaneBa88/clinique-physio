@@ -58,9 +58,9 @@ describe('connexion', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(en.errors.invalid_credentials);
   });
 
-  test('le personnel configure la vérification en deux étapes avant tout accès', async () => {
+  test('le personnel voit le code QR dès la connexion, avant tout accès', async () => {
     let account = THERAPIST;
-    stubApi({
+    const calls = stubApi({
       'POST /auth/login': [200, TOKENS],
       'GET /auth/me': () => [200, account],
       'POST /auth/mfa/setup': [200, SETUP],
@@ -75,8 +75,11 @@ describe('connexion', () => {
 
     await title(fr.mfa.title);
     expect(screen.queryByRole('link', { name: fr.nav.account })).not.toBeInTheDocument();
-    await userEvent.click(button(fr.mfa.start));
     expect(await screen.findByText('ABCD EFGH')).toBeInTheDocument();
+    expect(screen.getByTitle(fr.mfa.qrTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Configurer' })).not.toBeInTheDocument();
+    // Une seule clé : le code QR affiché est celui que l'API attend.
+    expect(calls.filter((call) => call.route === 'POST /auth/mfa/setup')).toHaveLength(1);
     await enterCode('000000');
     expect(await screen.findByRole('alert')).toHaveTextContent(fr.errors.invalid_code);
     await userEvent.clear(screen.getByLabelText(fr.mfa.code));
@@ -85,6 +88,22 @@ describe('connexion', () => {
     await title(fr.account.title);
     expect(screen.getByText(fr.account.mfaMandatory)).toBeInTheDocument();
   });
+});
+
+test('la configuration se relance après une panne', async () => {
+  let fail = true;
+  localStorage.setItem('session', '1');
+  stubApi({
+    'POST /auth/refresh': [200, { ...TOKENS, mfa_required: true }],
+    'GET /auth/me': [200, THERAPIST],
+    'POST /auth/mfa/setup': () => (fail ? [503, failure('unavailable')] : [200, SETUP]),
+  });
+  renderApp('/connexion');
+  expect(await screen.findByRole('alert')).toHaveTextContent(fr.errors.unknown);
+
+  fail = false;
+  await userEvent.click(button(fr.common.retry));
+  expect(await screen.findByText('ABCD EFGH')).toBeInTheDocument();
 });
 
 describe('session', () => {
@@ -243,7 +262,6 @@ test('un patient active puis désactive la vérification en deux étapes', async
   });
   renderApp('/compte');
   await userEvent.click(await screen.findByRole('button', { name: fr.account.mfaEnable }));
-  await userEvent.click(button(fr.mfa.start));
   await screen.findByText('ABCD EFGH');
   await enterCode('123456');
 

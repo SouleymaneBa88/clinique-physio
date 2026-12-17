@@ -17,7 +17,7 @@ Part des risques du cahier (section 12), adaptés à un projet réalisé seul. R
 | R9 | Fuite d'un secret dans un dépôt public | Moyenne | Élevé | Détection de secrets et protection à la poussée activées, `.env` ignoré par Git, remplacer tout de suite une clé exposée | Réduit |
 | R10 | L'API en ligne utilise encore un compte PostgreSQL trop puissant | Moyenne | Élevé | Rôle restreint créé par migration (#103) ; `scripts.setup_online` crée le compte et vérifie ses droits (#120). Exécuté le 2026-12-17 : l'API en ligne utilise `clinique_app` (#96). | Réduit |
 | R11 | Courriels non configurés en ligne : un patient ne peut pas confirmer son compte | Élevée | Élevé | Variables déclarées dans `render.yaml` (#120) ; Brevo configuré dans Render ; inscription et mot de passe oublié vérifiés en ligne le 2026-12-17. Envoi depuis une adresse Gmail : courriels parfois classés indésirables. | Réduit |
-| R12 | Bureau jamais ouvert sous Windows, mobile jamais essayé sur un téléphone | Moyenne | Élevé | Essais avant la recette (#12, #35, #36, #39) ; repli : Expo Go et CI Windows | Ouvert |
+| R12 | Bureau jamais ouvert, mobile jamais essayé sur un téléphone | Moyenne | Élevé | Bureau passé à Avalonia, qui s'ouvre aussi sous Linux (#122) ; essais avant la recette (#12, #35, #36, #39) ; repli : Expo Go | Ouvert |
 | R13 | Double réservation en cas de demandes simultanées | Moyenne | Élevé | Contrainte d'exclusion et essai de 30 demandes ([défi B-D1](../challenges.md)) | Réduit |
 | R14 | Vrais renseignements de santé saisis dans la démonstration | Faible | Élevé | Données fictives seulement, courriels en `example.com` | Réduit |
 | R15 | Gestion de projet en retard : feuille de temps vide, aucun compte rendu de rencontre, rapports de sprint en brouillon | Élevée | Moyen | Remplir avant la remise de L1 (#38, #121) ; à partir du sprint 4, noter les heures chaque jour et un compte rendu après chaque rencontre | Ouvert |
@@ -32,6 +32,7 @@ Part des risques du cahier (section 12), adaptés à un projet réalisé seul. R
 
 ## Changements de cette revue
 
+- R12 : bureau passé à Avalonia (#122, #123), qui s'ouvre aussi sous Linux.
 - R10 et R11 passés à « Réduit » après la préparation de la base en ligne et l'essai des courriels.
 
 - Ajoutés : R15 à R20.
