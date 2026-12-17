@@ -19,7 +19,7 @@ flowchart TB
 
   stripe[Stripe, mode test]
   courriel[Service de courriel]
-  llm[Fournisseur de modèle de langage]
+  llm[Fournisseur de modèle de langage : Gemini]
 
   visiteur -->|consulte, pose des questions| systeme
   patient -->|réserve, paie, suit ses exercices| systeme
@@ -127,7 +127,9 @@ sequenceDiagram
 
 L'agent répond seulement à partir de documents publics ou internes approuvés. Il n'a accès ni aux rendez-vous, ni aux dossiers, ni aux notes.
 
-Ce choix est volontaire : une consigne donnée au modèle peut être contournée, alors qu'une donnée absente ne peut pas fuiter. Il évite aussi d'envoyer des renseignements de santé à un fournisseur externe. Les messages sont masqués avant d'être enregistrés, puis supprimés après 30 jours.
+Ce choix est volontaire : une consigne donnée au modèle peut être contournée, alors qu'une donnée absente ne peut pas fuiter. Il évite aussi d'envoyer des renseignements de santé à un fournisseur externe. Les messages sont masqués avant d'être envoyés au modèle et avant d'être enregistrés, puis supprimés après 30 jours.
+
+La base de connaissances (`rag/sources`) ne contient donc jamais de renseignement sur un patient ; un test le vérifie à chaque PR. Le fournisseur (Gemini), les embeddings, le découpage et les garde-fous sont décrits dans l'[ADR 0010](adr/0010-assistant-rag.md).
 
 ## Décisions
 
@@ -141,4 +143,5 @@ Ce choix est volontaire : une consigne donnée au modèle peut être contournée
 | [0008](adr/0008-bureau-avalonia.md) | Construire le bureau avec Avalonia (Windows, macOS, Linux) | Proposée (#122) |
 | [0006](adr/0006-hebergement.md) | Héberger sur Vercel, Render et Neon | Acceptée |
 | [0009](adr/0009-machine-etats.md) | Faire garder la machine à états du rendez-vous par PostgreSQL | Acceptée |
+| [0010](adr/0010-assistant-rag.md) | Construire l'assistant avec Gemini, pgvector et des garde-fous avant le modèle | Acceptée |
 | [0007](adr/0007-postgresql-18.md) | Utiliser PostgreSQL 18 | En attente de l'enseignant |
