@@ -25,5 +25,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - name: Compilation du code de l'application
         run: npx expo export --platform android

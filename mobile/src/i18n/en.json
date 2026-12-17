@@ -1,10 +1,51 @@
 {
   "clinic": "Clinique Physio Mont-Royal",
-  "status": {
-    "label": "Online service",
-    "loading": "Checking",
-    "ok": "Available",
-    "error": "Unavailable at the moment"
+  "common": {
+    "loading": "Loading",
+    "waking": "The service is starting. This can take a minute.",
+    "retry": "Try again",
+    "logout": "Sign out"
   },
-  "retry": "Try again"
+  "fields": {
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "help": "To create an account or change your password, use the clinic's website."
+  },
+  "mfa": {
+    "title": "Two-step verification",
+    "hint": "Enter the code shown by your authenticator app.",
+    "code": "6-digit code",
+    "submit": "Verify"
+  },
+  "appointments": {
+    "title": "My appointments",
+    "empty": "No upcoming appointments.",
+    "with": "with {{name}}",
+    "price": "Price: {{price}}",
+    "more": "Only the next {{count}} appointments are shown.",
+    "timezone": "Montréal time. Pull down to refresh.",
+    "status": {
+      "confirmed": "Confirmed",
+      "checked_in": "Checked in",
+      "completed": "Completed",
+      "cancelled_by_patient": "Cancelled by you",
+      "cancelled_by_clinic": "Cancelled by the clinic",
+      "no_show": "Missed"
+    }
+  },
+  "errors": {
+    "network": "The service is not responding. Check your connection, then try again.",
+    "unknown": "Something went wrong. Try again in a moment.",
+    "invalid_input": "Some information needs to be corrected.",
+    "invalid_credentials": "Incorrect email or password. After several failures, sign-in is blocked for a few minutes.",
+    "email_not_verified": "First confirm your address with the link you received by email.",
+    "not_authenticated": "Your session has ended. Sign in again.",
+    "too_many_requests": "Too many attempts. Try again a little later.",
+    "invalid_code": "Incorrect or already used code. Wait for the next one.",
+    "wrong_role": "This app is for patients only."
+  }
 }
