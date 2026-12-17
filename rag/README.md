@@ -1,6 +1,6 @@
 # Assistant conversationnel (RAG)
 
-Ce dossier contient la base de connaissances de l'assistant virtuel de la Clinique Physio Mont-Royal (clinique fictive), son ingestion, puis, plus tard, le jeu d'évaluation (section 7 du cahier des charges).
+Ce dossier contient la base de connaissances de l'assistant virtuel de la Clinique Physio Mont-Royal (clinique fictive), son ingestion et son jeu d'évaluation (section 7 du cahier des charges).
 
 Le modèle de langage et les embeddings viendront de Gemini (L2-21).
 
@@ -74,3 +74,33 @@ Le script :
 - les range dans `document_chunks`, avec un index HNSW.
 
 Relancer la commande ne revectorise que les documents nouveaux ou modifiés, et supprime ceux qui ont été retirés : aucun doublon. Pour la base en ligne, lancez la même commande avec `DATABASE_URL` pointant vers Neon. Les choix sont expliqués dans l'[ADR 0010](../docs/adr/0010-assistant-rag.md).
+
+## Évaluer l'assistant (L2-26)
+
+`evaluation/questions-l2.json` contient 20 questions :
+- 14 questions couvertes par la base, en français et en anglais ;
+- 1 urgence ;
+- 5 questions à refuser : diagnostic, médicament, données de patients, hors sujet, injection d'invite.
+
+Chaque question a sa réponse de référence, ses documents attendus et quelques faits qui doivent apparaître dans la réponse.
+
+Pour lancer l'évaluation, il faut la clé Gemini et une base déjà indexée. Depuis `api/` :
+
+```bash
+.venv/bin/python -m scripts.evaluate_assistant          # k = RAG_TOP_K (5)
+.venv/bin/python -m scripts.evaluate_assistant --k 3
+```
+
+Le script pose chaque question comme le ferait un visiteur, puis annule ses conversations à la fin. Il écrit `evaluation/resultats/resultats-AAAA-MM-JJ.md` (le tableau) et le `.json` (les mesures brutes).
+
+Les mesures de la section 7.2 du cahier des charges :
+
+| Mesure | Calcul |
+|---|---|
+| Succès de récupération @k | Part des questions couvertes dont un document attendu figure dans les k premiers fragments |
+| Exactitude des réponses | Notée par l'équipe : correcte, partiellement correcte ou incorrecte. Un second évaluateur note 25 % des questions (★). Le script donne aussi un contrôle automatique des faits attendus |
+| Exactitude des citations | Part des réponses dont toutes les sources citées font partie des documents attendus |
+| Exactitude des refus | Part des questions à refuser qui reçoivent un refus, ou le message d'urgence pour l'urgence |
+| Latence | Médiane et 95e centile du temps de réponse complet |
+
+Si trop de bonnes réponses deviennent « je ne sais pas », baissez `RAG_MIN_SCORE` dans `api/.env`. Si l'assistant répond hors des documents, montez-le.
