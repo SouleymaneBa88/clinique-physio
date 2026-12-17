@@ -30,6 +30,12 @@ class ForbiddenError(AppError):
     message = "Accès refusé"
 
 
+class NotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    code = "not_found"
+    message = "Élément introuvable"
+
+
 class ConflictError(AppError):
     """Demande valide, mais impossible dans l'état actuel des données."""
 

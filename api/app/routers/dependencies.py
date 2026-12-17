@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Annotated
@@ -14,6 +14,7 @@ from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.rate_limit import client_address, valid_address
 from app.core.tokens import read_access_token
 from app.models import AuthSession, User
+from app.services.audit import Actor
 from app.services.authentication import FailedAttemptError, authenticate, mfa_required
 from app.services.email import EmailSender, get_email_sender
 
@@ -61,6 +62,23 @@ def get_current_user(connection: CurrentConnection) -> User:
 
 # À utiliser sur toutes les autres routes protégées.
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_role(*roles: str) -> Callable[[User], None]:
+    """Dépendance à placer sur un groupe de routes réservé à certains rôles."""
+
+    def check(user: CurrentUser) -> None:
+        if user.role not in roles:
+            raise ForbiddenError
+
+    return check
+
+
+def get_actor(user: CurrentUser, connection: CurrentConnection, request: Request) -> Actor:
+    return Actor(user.id, connection.session.client_app, visitor_ip(request))
+
+
+CurrentActor = Annotated[Actor, Depends(get_actor)]
 
 
 def check_origin(request: Request) -> None:

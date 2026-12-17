@@ -1,0 +1,37 @@
+import uuid
+from dataclasses import dataclass
+
+from sqlalchemy.orm import Session
+
+from app.models import AuditLog
+
+
+@dataclass(frozen=True)
+class Actor:
+    """Auteur d'une action : qui, depuis quelle application et quelle adresse."""
+
+    user_id: uuid.UUID
+    client_app: str
+    ip: str | None
+
+
+def record_access(
+    session: Session,
+    actor: Actor,
+    action: str,
+    patient_id: uuid.UUID,
+    resource_type: str | None = None,
+    resource_id: uuid.UUID | None = None,
+) -> None:
+    """Ajoute une ligne au journal, enregistrée par le commit de l'appelant."""
+    session.add(
+        AuditLog(
+            actor_id=actor.user_id,
+            client_app=actor.client_app,
+            ip=actor.ip,
+            action=action,
+            patient_id=patient_id,
+            resource_type=resource_type,
+            resource_id=str(resource_id) if resource_id else None,
+        )
+    )
