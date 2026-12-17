@@ -345,12 +345,16 @@ Index sur `(patient_id, created_at)` et `(actor_id, created_at)`. Aucun contenu 
 
 | Table.champ | Type | Description |
 |---|---|---|
+| kb_documents.source_id | text, unique | Identifiant de l'en-tête du document (`politique-annulation-fr`) |
 | kb_documents.title, language, category, version | text | Métadonnées du document |
-| kb_documents.content_hash | text, unique | Évite de réindexer un document inchangé |
+| kb_documents.published_on | date | Date de l'en-tête |
+| kb_documents.content_hash | text | Texte, modèle, dimension et découpage : évite de réindexer un document inchangé |
 | kb_documents.updated_at | timestamptz | Mise à jour |
-| document_chunks.document_id | uuid, FK kb_documents | Document d'origine |
-| document_chunks.position | integer | Ordre dans le document |
-| document_chunks.content | text | Fragment |
+| document_chunks.document_id | uuid, FK kb_documents, suppression en cascade | Document d'origine |
+| document_chunks.position | integer, unique avec document_id | Ordre dans le document |
+| document_chunks.heading | text | Titres des sections couvertes |
+| document_chunks.content | text | Fragment de 300 à 800 jetons |
+| document_chunks.tokens | integer | Estimation du nombre de jetons |
 | document_chunks.embedding | vector(768) | `gemini-embedding-001`, normalisé ; index HNSW cosinus ([ADR 0010](adr/0010-assistant-rag.md)) |
 | chat_sessions.created_at | timestamptz | Suppression après 30 jours |
 | chat_messages.session_id | uuid, FK chat_sessions | Conversation |

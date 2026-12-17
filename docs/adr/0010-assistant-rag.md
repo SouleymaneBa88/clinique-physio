@@ -45,16 +45,24 @@ Les deux modèles d'embeddings Gemini ont des espaces incompatibles. Pour cette 
 
 ### Découpage (L2-23)
 
-- Le découpage suit d'abord les titres Markdown (`##`, `###`) : un fragment ne mélange pas deux sujets.
-- Une section trop longue est coupée entre paragraphes. Les fragments visent **300 à 800 jetons**, environ 500, avec un **chevauchement d'environ 60 jetons**, soit le dernier paragraphe repris.
-- Les jetons sont estimés à 1,3 par mot, sans appel au fournisseur. Les documents sont courts : la marge suffit.
-- Chaque fragment est précédé du titre du document et de sa section, ce qui améliore la recherche sur des fragments courts.
+- Un document est d'abord découpé en blocs : paragraphes, listes et tableaux, chacun rattaché au titre de sa section (`##`, `###`).
+- Les blocs sont regroupés en fragments de taille semblable, entre **300 et 800 jetons**. Le nombre de fragments dépend de la longueur du document, et chaque coupure tombe entre deux blocs.
+- Un bloc plus long qu'un fragment est coupé entre phrases.
+- Chaque fragment reprend les dernières phrases du précédent, environ **60 jetons de chevauchement**.
+- Les jetons sont estimés à 1,3 par mot, sans appel au fournisseur.
+- Chaque fragment garde les titres de ses sections, et le titre du document est ajouté au texte vectorisé : cela améliore la recherche sur des fragments courts.
+- Sur la base actuelle, on obtient 50 fragments, de 322 à 706 jetons.
 
 ### Stockage et réingestion (L2-23)
 
-- `kb_documents` garde l'identifiant du document, son titre, sa langue, sa catégorie, sa version, sa date et l'empreinte SHA-256 de son contenu.
-- `document_chunks` garde la position, le texte, l'empreinte du fragment et l'`embedding vector(768)`, avec un index HNSW en `vector_cosine_ops`.
-- La réingestion compare les empreintes. Un document inchangé ne coûte aucun appel. Un document modifié voit ses fragments remplacés. Un document retiré de `rag/sources` est supprimé de la base. Deux ingestions de suite ne créent donc aucun doublon.
+- `kb_documents` garde l'identifiant du document, son titre, sa langue, sa catégorie, sa version, sa date et une empreinte SHA-256. L'empreinte couvre le texte, le modèle d'embeddings, la dimension et la version du découpage.
+- `document_chunks` garde la position, les titres de section, le texte, le nombre de jetons et l'`embedding vector(768)`, avec un index HNSW en `vector_cosine_ops`.
+- La réingestion compare les empreintes :
+  - un document inchangé ne coûte aucun appel ;
+  - un document modifié voit ses fragments remplacés ;
+  - un document retiré de `rag/sources` est supprimé de la base.
+
+  Deux ingestions de suite ne créent donc aucun doublon. Chaque document est enregistré à part : après une panne du fournisseur, la reprise saute les documents déjà faits.
 
 ### Récupération et réponse (L2-24)
 
