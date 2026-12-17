@@ -22,6 +22,7 @@ from sqlalchemy import create_engine, make_url, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.database import get_engine, get_session  # noqa: E402
+from app.core.rate_limit import storage  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.email import Email, get_email_sender  # noqa: E402
 
@@ -64,6 +65,7 @@ def session():
 
 @pytest.fixture
 def client():
+    storage.reset()
     # HTTPS, sinon le témoin « Secure » ne serait jamais renvoyé.
     with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
