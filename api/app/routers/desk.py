@@ -1,11 +1,19 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 
 from app.routers.dependencies import CurrentActor, DbSession, require_role
 from app.schemas.fields import IsoDate
-from app.schemas.schedule import DeskAppointment, DeskSchedule
+from app.schemas.pages import Page, Paging
+from app.schemas.schedule import (
+    CancelRequest,
+    DeskAppointment,
+    DeskBookingRequest,
+    DeskPatient,
+    DeskSchedule,
+    RescheduleRequest,
+)
 from app.services import desk, schedule
 
 router = APIRouter(
@@ -24,6 +32,74 @@ def read_schedule(
         date=day,
         appointments=[desk_body(*row) for row in schedule.desk_schedule(session, actor, day)],
     )
+
+
+@router.get("/patients", summary="Chercher un patient")
+def search_patients(
+    session: DbSession,
+    actor: CurrentActor,
+    page: Paging,
+    q: Annotated[
+        str,
+        Query(
+            min_length=2,
+            max_length=100,
+            description="Nom, téléphone ou date de naissance (AAAA-MM-JJ)",
+        ),
+    ],
+) -> Page[DeskPatient]:
+    rows, total = desk.search_patients(session, actor, q, page.limit, page.offset)
+    return Page[DeskPatient](
+        items=[
+            DeskPatient(
+                id=patient.id,
+                first_name=patient.first_name,
+                last_name=patient.last_name,
+                date_of_birth=patient.date_of_birth,
+                phone=patient.phone,
+                email=email,
+            )
+            for patient, email in rows
+        ],
+        total=total,
+        **page.model_dump(),
+    )
+
+
+@router.post(
+    "/appointments",
+    status_code=status.HTTP_201_CREATED,
+    summary="Réserver pour un patient au téléphone",
+)
+def book(session: DbSession, actor: CurrentActor, request: DeskBookingRequest) -> DeskAppointment:
+    """Confirmé tout de suite ; le dépôt se paie à l'arrivée (RA-B-02).
+
+    Mêmes règles que la réservation en ligne : plage libre selon /availability,
+    au plus 60 jours à l'avance, 3 rendez-vous à venir, évaluation initiale d'abord.
+    """
+    return desk_body(*desk.book(session, actor, request))
+
+
+@router.post("/appointments/{appointment_id}/reschedule", summary="Reporter un rendez-vous")
+def reschedule(
+    appointment_id: uuid.UUID,
+    session: DbSession,
+    actor: CurrentActor,
+    request: RescheduleRequest,
+) -> DeskAppointment:
+    """Un rendez-vous confirmé, pas encore commencé, vers une plage libre."""
+    return desk_body(*desk.reschedule(session, actor, appointment_id, request))
+
+
+@router.post("/appointments/{appointment_id}/cancel", summary="Annuler un rendez-vous")
+def cancel(
+    appointment_id: uuid.UUID,
+    session: DbSession,
+    actor: CurrentActor,
+    request: CancelRequest,
+) -> DeskAppointment:
+    """Avant le début du rendez-vous ; ensuite, c'est une arrivée ou une absence."""
+    return desk_body(*desk.cancel(session, actor, appointment_id, request))
 
 
 @router.post("/appointments/{appointment_id}/check-in", summary="Enregistrer une arrivée")
@@ -55,4 +131,8 @@ def desk_body(appointment, patient, therapist, service, room) -> DeskAppointment
         service_name_fr=service.name_fr,
         service_name_en=service.name_en,
         room=room.name if room else None,
+        deposit_cents=appointment.deposit_cents,
+        deposit_due_at_arrival=(
+            appointment.created_by != patient.user_id and appointment.deposit_cents > 0
+        ),
     )

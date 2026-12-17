@@ -1,16 +1,28 @@
-"""Actions de l'accueil sur un rendez-vous : arrivée et absence (B-FRD-03)."""
+"""Actions de l'accueil : recherche de patient, réservation au téléphone, report,
+annulation (B-FRD-02), arrivée et absence (B-FRD-03)."""
 
+import re
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import Row, select
+from sqlalchemy import ColumnElement, Row, and_, func, or_, select
+from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session
 
 from app.core.clinic_time import clinic_today
 from app.core.errors import ConflictError, NotFoundError
-from app.models import Appointment, Patient, Room, Service, Therapist
-from app.services.appointment_status import change_status
+from app.models import Appointment, Patient, Room, Service, Therapist, User
+from app.schemas.schedule import CancelRequest, DeskBookingRequest, RescheduleRequest
+from app.services import catalogue
+from app.services.appointment_status import change_status, check_creation
+from app.services.appointments import (
+    check_evaluation_order,
+    check_not_too_far,
+    check_patient_rules,
+    first_free,
+)
 from app.services.audit import Actor, record_access
+from app.services.booking import expire_stale_holds, hold_slot, lock_therapist, slot_guard
 from app.services.schedule import whole_day
 
 # Délai avant de pouvoir déclarer le patient absent (B-FRD-03).
@@ -30,6 +42,143 @@ class NotTodayError(ConflictError):
 class TooEarlyForNoShowError(ConflictError):
     code = "too_early_for_no_show"
     message = "Le patient ne peut être déclaré absent que 15 minutes après l'heure prévue"
+
+
+class PatientNotFoundError(NotFoundError):
+    code = "patient_not_found"
+    message = "Patient introuvable"
+
+
+class AlreadyStartedError(ConflictError):
+    code = "appointment_started"
+    message = "Ce rendez-vous a déjà commencé : enregistrez l'arrivée ou l'absence"
+
+
+class NotReschedulableError(ConflictError):
+    code = "not_reschedulable"
+    message = "Seul un rendez-vous confirmé peut être reporté"
+
+
+def search_patients(
+    session: Session, actor: Actor, query: str, limit: int, offset: int
+) -> tuple[list[Row], int]:
+    """Par nom, téléphone (chiffres seulement) ou date de naissance (AAAA-MM-JJ).
+
+    Le texte cherché n'est pas journalisé : c'est souvent un renseignement personnel.
+    """
+    condition = patient_match(query)
+    total = session.scalar(select(func.count()).select_from(Patient).where(condition))
+    rows = session.execute(
+        select(Patient, User.email)
+        .join(User, User.id == Patient.user_id)
+        .where(condition)
+        .order_by(Patient.last_name, Patient.first_name, Patient.id)
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    record_access(session, actor, "desk.patient_search", None, "patient")
+    session.commit()
+    return list(rows), total
+
+
+def patient_match(query: str) -> ColumnElement[bool]:
+    query = query.strip()
+    try:
+        return Patient.date_of_birth == date.fromisoformat(query)
+    except ValueError:
+        pass
+    digits = re.sub(r"\D", "", query)
+    if re.fullmatch(r"[\d\s().+-]+", query) and len(digits) >= 3:
+        phone_digits = func.regexp_replace(Patient.phone, r"\D", "", "g")
+        return phone_digits.contains(digits, autoescape=True)
+    # Chaque mot doit se trouver dans le prénom ou le nom : « anne fict » trouve Anne Fictive.
+    return and_(
+        *(
+            or_(
+                Patient.first_name.icontains(word, autoescape=True),
+                Patient.last_name.icontains(word, autoescape=True),
+            )
+            for word in query.split()
+        )
+    )
+
+
+def book(session: Session, actor: Actor, data: DeskBookingRequest) -> Row:
+    """Réservation au téléphone : confirmée tout de suite, dépôt payé à l'arrivée (RA-B-02).
+
+    Mêmes règles que pour le patient : plage libre, au plus 60 jours à l'avance,
+    3 rendez-vous à venir au plus, évaluation initiale d'abord.
+    """
+    check_creation("confirmed", "receptionist")
+    service = catalogue.get_service(session, data.service_id)
+    check_not_too_far(data.start)
+    expire_stale_holds(session, datetime.now(UTC))
+    session.commit()
+    patient = session.scalar(select(Patient).where(Patient.id == data.patient_id).with_for_update())
+    if patient is None:
+        raise PatientNotFoundError
+    check_patient_rules(session, patient.id, service, data.start, datetime.now(UTC))
+
+    therapist_id = data.therapist_id or first_free(session, service, None, data.start)
+    lock_therapist(session, therapist_id)
+    first_free(session, service, therapist_id, data.start)
+    appointment = hold_slot(
+        session,
+        patient_id=patient.id,
+        therapist_id=therapist_id,
+        service=service,
+        start=data.start,
+        created_by=actor.user_id,
+        status="confirmed",
+    )
+    return finish(session, actor, appointment, "appointment.book")
+
+
+def reschedule(
+    session: Session, actor: Actor, appointment_id: uuid.UUID, data: RescheduleRequest
+) -> Row:
+    """Déplace un rendez-vous confirmé, à la demande du patient au téléphone.
+
+    La salle est libérée : elle se réattribue pour la nouvelle heure.
+    """
+    appointment = locked(session, appointment_id)
+    now = datetime.now(UTC)
+    if appointment.status != "confirmed":
+        raise NotReschedulableError
+    if appointment.during.lower <= now:
+        raise AlreadyStartedError
+    check_not_too_far(data.start)
+    # Même ordre de verrous qu'une réservation : patient, puis thérapeute.
+    session.execute(
+        select(Patient.id).where(Patient.id == appointment.patient_id).with_for_update()
+    )
+    service = session.get_one(Service, appointment.service_id)
+    therapist_id = data.therapist_id or appointment.therapist_id
+    lock_therapist(session, therapist_id)
+    first_free(session, service, therapist_id, data.start, ignore=appointment.id)
+
+    # Dans le point de sauvegarde : un report refusé laisse le rendez-vous à sa place.
+    with slot_guard(session):
+        appointment.therapist_id = therapist_id
+        appointment.room_id = None
+        length = appointment.during.upper - appointment.during.lower
+        appointment.during = Range(data.start, data.start + length, bounds="[)")
+        session.flush()
+        check_evaluation_order(session, appointment.patient_id, now)
+    return finish(session, actor, appointment, "appointment.reschedule")
+
+
+def cancel(session: Session, actor: Actor, appointment_id: uuid.UUID, data: CancelRequest) -> Row:
+    """Annule à la demande du patient ou de la clinique, avant le début du rendez-vous.
+
+    Le remboursement du dépôt (RA-B-03) viendra avec les paiements.
+    """
+    appointment = locked(session, appointment_id)
+    if appointment.during.lower <= datetime.now(UTC):
+        raise AlreadyStartedError
+    new_status = f"cancelled_by_{data.requested_by}"
+    change_status(session, appointment, new_status, actor=actor.user_id, role="receptionist")
+    return finish(session, actor, appointment, "appointment.cancel")
 
 
 def check_in(session: Session, actor: Actor, appointment_id: uuid.UUID) -> Row:
@@ -63,11 +212,15 @@ def locked(session: Session, appointment_id: uuid.UUID) -> Appointment:
 def finish(session: Session, actor: Actor, appointment: Appointment, action: str) -> Row:
     record_access(session, actor, action, appointment.patient_id, "appointment", appointment.id)
     session.commit()
+    return desk_row(session, appointment.id)
+
+
+def desk_row(session: Session, appointment_id: uuid.UUID) -> Row:
     return session.execute(
         select(Appointment, Patient, Therapist, Service, Room)
         .join(Patient, Patient.id == Appointment.patient_id)
         .join(Therapist, Therapist.id == Appointment.therapist_id)
         .join(Service, Service.id == Appointment.service_id)
         .outerjoin(Room, Room.id == Appointment.room_id)
-        .where(Appointment.id == appointment.id)
+        .where(Appointment.id == appointment_id)
     ).one()

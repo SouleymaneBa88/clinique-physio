@@ -1924,6 +1924,246 @@
         }
       }
     },
+    "/api/v1/desk/patients": {
+      "get": {
+        "tags": [
+          "Accueil"
+        ],
+        "summary": "Chercher un patient",
+        "operationId": "search_patients_api_v1_desk_patients_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100,
+              "description": "Nom, téléphone ou date de naissance (AAAA-MM-JJ)",
+              "title": "Q"
+            },
+            "description": "Nom, téléphone ou date de naissance (AAAA-MM-JJ)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DeskPatient_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/desk/appointments": {
+      "post": {
+        "tags": [
+          "Accueil"
+        ],
+        "summary": "Réserver pour un patient au téléphone",
+        "description": "Confirmé tout de suite ; le dépôt se paie à l'arrivée (RA-B-02).\n\nMêmes règles que la réservation en ligne : plage libre selon /availability,\nau plus 60 jours à l'avance, 3 rendez-vous à venir, évaluation initiale d'abord.",
+        "operationId": "book_api_v1_desk_appointments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskBookingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskAppointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/desk/appointments/{appointment_id}/reschedule": {
+      "post": {
+        "tags": [
+          "Accueil"
+        ],
+        "summary": "Reporter un rendez-vous",
+        "description": "Un rendez-vous confirmé, pas encore commencé, vers une plage libre.",
+        "operationId": "reschedule_api_v1_desk_appointments__appointment_id__reschedule_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskAppointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/desk/appointments/{appointment_id}/cancel": {
+      "post": {
+        "tags": [
+          "Accueil"
+        ],
+        "summary": "Annuler un rendez-vous",
+        "description": "Avant le début du rendez-vous ; ensuite, c'est une arrivée ou une absence.",
+        "operationId": "cancel_api_v1_desk_appointments__appointment_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskAppointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/desk/appointments/{appointment_id}/check-in": {
       "post": {
         "tags": [
@@ -2238,21 +2478,6 @@
         ]
       }
     },
-    "/api/v1/desk/appointments": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Réserver pour un patient au téléphone",
-        "description": "Prévu pour L2. Accès : Accueil.",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        }
-      }
-    },
     "/api/v1/desk/sync": {
       "post": {
         "tags": [
@@ -2500,6 +2725,25 @@
         ],
         "title": "AvailabilityResponse"
       },
+      "CancelRequest": {
+        "properties": {
+          "requested_by": {
+            "type": "string",
+            "enum": [
+              "patient",
+              "clinic"
+            ],
+            "title": "Requested By",
+            "description": "Le patient a appelé pour annuler, ou la clinique annule"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requested_by"
+        ],
+        "title": "CancelRequest"
+      },
       "CarePatient": {
         "properties": {
           "id": {
@@ -2661,6 +2905,15 @@
               }
             ],
             "title": "Room"
+          },
+          "deposit_cents": {
+            "type": "integer",
+            "title": "Deposit Cents"
+          },
+          "deposit_due_at_arrival": {
+            "type": "boolean",
+            "title": "Deposit Due At Arrival",
+            "description": "Réservé par l'accueil : le dépôt se paie à l'arrivée (RA-B-02)"
           }
         },
         "type": "object",
@@ -2676,10 +2929,94 @@
           "therapist_name",
           "service_name_fr",
           "service_name_en",
-          "room"
+          "room",
+          "deposit_cents",
+          "deposit_due_at_arrival"
         ],
         "title": "DeskAppointment",
         "description": "Ligne de l'horaire de l'accueil : aucune information clinique."
+      },
+      "DeskBookingRequest": {
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "therapist_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Therapist Id",
+            "description": "Vide : premier thérapeute disponible à cette heure"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start",
+            "description": "Début d'une plage donnée par /availability"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "service_id",
+          "start",
+          "patient_id"
+        ],
+        "title": "DeskBookingRequest"
+      },
+      "DeskPatient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Of Birth"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "date_of_birth",
+          "phone",
+          "email"
+        ],
+        "title": "DeskPatient",
+        "description": "Fiche administrative : aucune information clinique."
       },
       "DeskSchedule": {
         "properties": {
@@ -3220,6 +3557,37 @@
           "offset"
         ],
         "title": "Page[CarePatient]"
+      },
+      "Page_DeskPatient_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeskPatient"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[DeskPatient]"
       },
       "Page_Exercise_": {
         "properties": {
@@ -4010,6 +4378,35 @@
           "accept_privacy_policy"
         ],
         "title": "RegisterRequest"
+      },
+      "RescheduleRequest": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start",
+            "description": "Début d'une plage donnée par /availability"
+          },
+          "therapist_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Therapist Id",
+            "description": "Vide : le même thérapeute"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start"
+        ],
+        "title": "RescheduleRequest"
       },
       "ResetPasswordRequest": {
         "properties": {

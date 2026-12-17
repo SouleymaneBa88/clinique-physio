@@ -1,4 +1,6 @@
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import Select, select, update
@@ -29,9 +31,11 @@ def hold_slot(
     service: Service,
     start: datetime,
     created_by: uuid.UUID,
+    status: str = "held",
 ) -> Appointment:
     """Retient une plage pendant 10 minutes, ou lève SlotUnavailableError.
 
+    L'accueil réserve directement en `confirmed`, sans délai d'expiration.
     Rien n'est enregistré : l'appelant fait le commit. La contrainte d'exclusion
     garantit qu'aucune autre demande n'obtient la même plage (défi B-D1).
     """
@@ -42,8 +46,8 @@ def hold_slot(
         therapist_id=therapist_id,
         service_id=service.id,
         during=during,
-        status="held",
-        hold_expires_at=now + HOLD_DURATION,
+        status=status,
+        hold_expires_at=now + HOLD_DURATION if status == "held" else None,
         price_cents=service.price_cents,
         deposit_cents=service.deposit_cents,
         created_by=created_by,
@@ -52,16 +56,23 @@ def hold_slot(
     expire_old_holds(session, therapist_id, during, now)
     # L'historique est écrit par PostgreSQL, avec cet auteur (migration 0006).
     set_actor(session, created_by)
+    with slot_guard(session):
+        session.add(appointment)
+    return appointment
+
+
+@contextmanager
+def slot_guard(session: Session) -> Iterator[None]:
+    """Écrit dans un point de sauvegarde : une plage prise lève SlotUnavailableError
+    sans annuler le reste de la transaction."""
     try:
-        # Point de sauvegarde : un refus n'annule pas le reste de la transaction.
         with session.begin_nested():
-            session.add(appointment)
+            yield
             session.flush()
     except IntegrityError as error:
         if error.orig.diag.constraint_name in SLOT_CONSTRAINTS:
             raise SlotUnavailableError from error
         raise
-    return appointment
 
 
 def lock_therapist(session: Session, therapist_id: uuid.UUID) -> None:
