@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Clinique.Core.ViewModels;assembly=Clinique.Core"
+             xmlns:text="clr-namespace:Clinique.Core.Resources;assembly=Clinique.Core"
+             x:Class="Clinique.Desktop.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+    <StackPanel Width="340" HorizontalAlignment="Left" IsEnabled="{Binding IsReady}">
+        <TextBlock Classes="title" Text="{x:Static text:Strings.LoginTitle}" />
+        <TextBlock Classes="error" Text="{Binding Error}"
+                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Label Content="{x:Static text:Strings.Email}" Target="EmailBox" Padding="0" />
+        <TextBox x:Name="EmailBox" Text="{Binding Email}" />
+        <Label Content="{x:Static text:Strings.Password}" Target="PasswordBox" Padding="0" />
+        <TextBox x:Name="PasswordBox" Text="{Binding Password}" PasswordChar="•" />
+        <Button Content="{x:Static text:Strings.LogIn}" Command="{Binding LogInCommand}"
+                IsDefault="True" HorizontalAlignment="Left" />
+    </StackPanel>
+</UserControl>

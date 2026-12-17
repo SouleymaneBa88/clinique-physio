@@ -71,7 +71,13 @@ public partial class MainViewModel : ObservableObject
 
         if (tokens.MfaRequired)
         {
-            Screen = new MfaViewModel(_api, tokens.MfaConfigured, ShowScheduleAsync, EndSession);
+            var mfa = new MfaViewModel(_api, tokens.MfaConfigured, ShowScheduleAsync, EndSession);
+            Screen = mfa;
+            if (mfa.NeedsSetup)
+            {
+                // Première connexion : le code QR s'affiche tout de suite, sans bouton à cliquer.
+                await mfa.SetUpCommand.ExecuteAsync(null);
+            }
         }
         else
         {

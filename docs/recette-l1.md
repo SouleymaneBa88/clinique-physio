@@ -45,7 +45,7 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 
 ### Personnel
 - [ ] Première connexion : code QR, puis code à 6 chiffres
-- [ ] Bureau sous Windows : connexion, horaire du jour, fermeture après 15 minutes sans activité (#35)
+- [ ] Bureau (Windows, macOS ou Linux) : connexion, horaire du jour, fermeture après 15 minutes sans activité (#35)
 
 ### Patient, sur un téléphone
 - [ ] Expo Go : connexion, rendez-vous à venir (#12, #36)

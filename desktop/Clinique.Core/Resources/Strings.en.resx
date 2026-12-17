@@ -17,7 +17,7 @@
   <data name="Locked" xml:space="preserve"><value>Session closed after 15 minutes without activity.</value></data>
   <data name="MfaTitle" xml:space="preserve"><value>Two-step verification</value></data>
   <data name="MfaIntro" xml:space="preserve"><value>Link an authenticator app, such as Google Authenticator, to your account.</value></data>
-  <data name="MfaStart" xml:space="preserve"><value>Set up</value></data>
+  <data name="MfaRetry" xml:space="preserve"><value>Try again</value></data>
   <data name="MfaScan" xml:space="preserve"><value>Scan this QR code with the app, or enter the key.</value></data>
   <data name="MfaCode" xml:space="preserve"><value>6-digit code</value></data>
   <data name="MfaVerify" xml:space="preserve"><value>Verify</value></data>
