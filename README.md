@@ -7,7 +7,7 @@ Toutes les données sont fictives.
 - Site : https://clinique-physio-tawny.vercel.app
 - API : https://clinique-api-v4m1.onrender.com/api/docs (environ une minute de réveil après une pause)
 
-État : socle technique en place, conception de L1 en cours. Voir le [plan](docs/plan.md) et le [carnet de produit](docs/backlog.md).
+État : fonctions de L1 écrites, recette à faire. Voir le [plan](docs/plan.md), le [carnet de produit](docs/backlog.md) et la [gestion de projet](docs/gestion/README.md).
 
 ## Architecture
 
