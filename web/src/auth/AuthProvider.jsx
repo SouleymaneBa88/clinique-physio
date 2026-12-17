@@ -1,0 +1,64 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { api, refresh, setAccessToken } from '../api/client.js';
+import { AuthContext } from './context.js';
+
+// Simple indice, sans donnée personnelle : évite un appel inutile aux visiteurs.
+const HINT = 'session';
+
+export default function AuthProvider({ children }) {
+  const queryClient = useQueryClient();
+  const [account, setAccount] = useState(null);
+  const [restoring, setRestoring] = useState(() => localStorage.getItem(HINT) !== null);
+
+  const reload = useCallback(async () => {
+    const current = await api('/auth/me');
+    setAccount(current);
+    return current;
+  }, []);
+
+  const forget = useCallback(() => {
+    setAccessToken(null);
+    localStorage.removeItem(HINT);
+    setAccount(null);
+    queryClient.clear();
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!restoring) return;
+    refresh()
+      .then((tokens) => (tokens ? reload() : forget()))
+      // API injoignable : l'indice reste, la session reviendra au prochain chargement.
+      .catch(() => {})
+      .finally(() => setRestoring(false));
+  }, [restoring, reload, forget]);
+
+  const logIn = useCallback(
+    async (email, password) => {
+      const tokens = await api('/auth/login', {
+        method: 'POST',
+        body: { email, password, client_app: 'web' },
+      });
+      setAccessToken(tokens.access_token);
+      localStorage.setItem(HINT, '1');
+      return reload();
+    },
+    [reload],
+  );
+
+  const logOut = useCallback(async () => {
+    // Même si l'API ne répond pas, cette page oublie la session.
+    await api('/auth/logout', { method: 'POST' }).catch(() => {});
+    forget();
+  }, [forget]);
+
+  const value = useMemo(() => {
+    let status = 'anonymous';
+    if (restoring) status = 'loading';
+    else if (account) status = account.mfa_required ? 'mfa' : 'ready';
+    return { status, account, logIn, logOut, reload };
+  }, [restoring, account, logIn, logOut, reload]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
