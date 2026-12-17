@@ -6,7 +6,8 @@ numéros d'assurance maladie, codes postaux et noms annoncés (« je m'appelle�
 
 import re
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# Répétitions bornées : un texte piégé (« ++++… ») ne peut pas ralentir la recherche.
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}")
 # 514 555-0123, (514) 555 0123, +1 514.555.0123, 5145550123
 PHONE = re.compile(r"(?<!\w)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?!\w)")
 # Carte d'assurance maladie du Québec : 4 lettres et 8 chiffres.

@@ -111,3 +111,12 @@ def test_own_appointment_questions_are_not_refused(text):
 )
 def test_language_is_detected(text, default, expected):
     assert detect_language(text, default) == expected
+
+
+def test_crafted_text_is_masked_quickly():
+    import time
+
+    started = time.perf_counter()
+    redact("+" * 1000 + "a" * 1000 + "-1" * 500)
+
+    assert time.perf_counter() - started < 0.5
