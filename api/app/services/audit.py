@@ -1,5 +1,6 @@
 import uuid
 from dataclasses import dataclass
+from datetime import date
 
 from sqlalchemy.orm import Session
 
@@ -21,7 +22,7 @@ def record_access(
     action: str,
     patient_id: uuid.UUID | None,
     resource_type: str | None = None,
-    resource_id: uuid.UUID | None = None,
+    resource_id: uuid.UUID | date | None = None,
 ) -> None:
     """Ajoute une ligne au journal, enregistrée par le commit de l'appelant."""
     session.add(
