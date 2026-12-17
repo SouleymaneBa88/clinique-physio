@@ -1,5 +1,6 @@
 import base64
 import os
+from datetime import UTC, datetime, timedelta
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://clinique:clinique@127.0.0.1:5435/clinique_test"
@@ -25,8 +26,11 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.database import get_engine, get_session  # noqa: E402
 from app.core.rate_limit import storage  # noqa: E402
+from app.core.tokens import new_access_token  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models import AuthSession  # noqa: E402
 from app.services.email import Email, get_email_sender  # noqa: E402
+from tests.factories import add  # noqa: E402
 
 
 def create_test_database() -> None:
@@ -87,3 +91,22 @@ def api(client, session, outbox) -> TestClient:
     """Client HTTP relié à la session annulée en fin de test."""
     app.dependency_overrides[get_session] = lambda: session
     return client
+
+
+@pytest.fixture
+def connect(session):
+    """En-tête d'une connexion complète, second facteur compris."""
+
+    def headers(user, mfa_verified=True):
+        auth_session = add(
+            session,
+            AuthSession(
+                user_id=user.id,
+                client_app="desktop",
+                mfa_verified=mfa_verified,
+                expires_at=datetime.now(UTC) + timedelta(hours=1),
+            ),
+        )
+        return {"Authorization": f"Bearer {new_access_token(user.id, auth_session.id)}"}
+
+    return headers

@@ -6,9 +6,8 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import Range
 
-from app.core.tokens import new_access_token
 from app.main import app
-from app.models import Appointment, AuditLog, AuthSession
+from app.models import Appointment, AuditLog
 from app.models.schedule import APPOINTMENT_STATUSES
 from app.schemas.auth import EmergencyContact
 from app.services import care
@@ -19,25 +18,6 @@ API = "/api/v1"
 NOW = datetime.now(UTC)
 # Groupe de routes -> seul rôle autorisé.
 GROUPS = {"/therapist/": "therapist", "/admin/": "admin"}
-
-
-@pytest.fixture
-def connect(session):
-    """En-tête d'une connexion complète, second facteur compris."""
-
-    def headers(user, mfa_verified=True):
-        auth_session = add(
-            session,
-            AuthSession(
-                user_id=user.id,
-                client_app="desktop",
-                mfa_verified=mfa_verified,
-                expires_at=NOW + timedelta(hours=1),
-            ),
-        )
-        return {"Authorization": f"Bearer {new_access_token(user.id, auth_session.id)}"}
-
-    return headers
 
 
 @pytest.fixture

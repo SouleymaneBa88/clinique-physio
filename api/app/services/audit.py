@@ -19,7 +19,7 @@ def record_access(
     session: Session,
     actor: Actor,
     action: str,
-    patient_id: uuid.UUID,
+    patient_id: uuid.UUID | None,
     resource_type: str | None = None,
     resource_id: uuid.UUID | None = None,
 ) -> None:
