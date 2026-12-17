@@ -1,4 +1,6 @@
 import base64
+import uuid
+from datetime import UTC, datetime
 
 import pytest
 from cryptography.exceptions import InvalidTag
@@ -8,11 +10,13 @@ from sqlalchemy import LargeBinary, select
 from app.core.config import Settings, get_settings
 from app.core.database import Base
 from app.core.encryption import decrypt, encrypt, reencrypt
-from app.models import AuditLog
+from app.models import AuditLog, ClinicalNote
 from app.schemas.auth import EmergencyContact
+from app.schemas.clinical import SoapContent
+from app.services.clinical_notes import read_content, seal
 from app.services.patients import encrypt_emergency_contact, read_emergency_contact
 from scripts.rotate_encryption_key import FIELDS, rotate
-from tests.factories import add_patient, add_user
+from tests.factories import add, add_appointment, add_patient, add_service, add_therapist, add_user
 
 OLD = base64.b64encode(bytes(32)).decode()
 NEW = base64.b64encode(bytes(range(32))).decode()
@@ -98,6 +102,40 @@ def test_rotation_rewrites_every_field_then_the_old_key_can_go(session, keys):
     assert decrypt(user.mfa_secret_encrypted, f"users.mfa_secret:{user.id}") == "JBSWY3DPEHPK3PXP"
     assert read_emergency_contact(patient) == contact
     assert session.scalar(select(AuditLog).where(AuditLog.action == "encryption.key_rotated"))
+
+
+def test_rotation_rewrites_signed_clinical_notes(session, keys):
+    """Une note signée ne change plus, sauf pour ce rechiffrement au contenu identique."""
+    keys(OLD)
+    patient = add_patient(session, add_user(session))
+    therapist = add_therapist(session)
+    appointment = add_appointment(
+        session,
+        patient=patient,
+        therapist=therapist,
+        service=add_service(session),
+        start=datetime(2026, 11, 2, 15, tzinfo=UTC),
+        status="completed",
+    )
+    note = ClinicalNote(
+        id=uuid.uuid4(),
+        appointment_id=appointment.id,
+        therapist_id=therapist.id,
+        signed_at=datetime.now(UTC),
+    )
+    content = SoapContent(subjective="S", objective="O", assessment="A", plan="P")
+    seal(note, content)
+    add(session, note)
+    before = note.content_encrypted
+
+    keys(NEW, previous=OLD)
+    report = rotate(session)
+
+    assert not report.unreadable
+    session.refresh(note)
+    assert note.content_encrypted != before
+    keys(NEW)
+    assert read_content(note) == content
 
 
 def test_check_mode_writes_nothing(session, keys):

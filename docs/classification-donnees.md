@@ -95,7 +95,6 @@ Le champ `id` de chaque table est **interne** : il est impossible à deviner, ma
 |---|---|---|---|
 | clinical_notes | content_encrypted | Santé | CHIFFRÉ, SOIN, AUDIT, MASQUÉ, FIGÉ après signature |
 | clinical_notes | appointment_id, therapist_id, version, amends_note_id, signed_at, created_at | Santé | SOIN, AUDIT, FIGÉ après signature |
-| clinical_notes | key_version | Interne | JAMAIS |
 | exercises | name_fr, name_en, description_fr, description_en, instructions_fr, instructions_en, image_url, default_sets, default_reps, is_active | Interne | RÔLE ; le patient voit ceux de son programme |
 | programs | notes_encrypted | Santé | CHIFFRÉ, PROPRIO, SOIN, AUDIT, MASQUÉ |
 | programs | patient_id, therapist_id, start_date, weeks, created_at | Santé | PROPRIO, SOIN, AUDIT |
@@ -125,9 +124,11 @@ Le champ `id` de chaque table est **interne** : il est impossible à deviner, ma
 1. **Un rendez-vous est une donnée de santé.** Le seul fait de consulter un physiothérapeute renseigne sur l'état d'une personne.
 2. **L'accueil voit les rendez-vous, mais pas les notes.** Le niveau Santé n'interdit pas tout accès : il exige une raison liée au travail.
 3. **Tout n'est pas chiffré par l'API.** Un champ chiffré ne peut plus servir à chercher ni à trier. Le nom, le téléphone et la date de naissance doivent rester cherchables pour l'accueil. Le chiffrement est donc réservé aux textes libres et aux secrets.
-4. **Les messages de l'agent sont classés Santé.** Un visiteur peut y décrire ses symptômes, même si on ne le lui demande pas.
+4. **Une note clinique n'est jamais supprimée (RA-B-07).** Un déclencheur refuse toute suppression, pour tous les comptes. Conservation : 5 ans après la dernière visite du patient (valeur fictive pour ce projet). À l'échéance, la note est archivée hors ligne par le responsable, jamais effacée par l'API.
+5. **Les messages de l'agent sont classés Santé.** Un visiteur peut y décrire ses symptômes, même si on ne le lui demande pas.
 
 ## Risques restants
 
 - Une personne ayant accès à la base lirait les champs non chiffrés, dont les rendez-vous et les niveaux de douleur. L'accès à Neon doit donc rester limité au responsable du projet et être protégé par MFA.
+- Une note signée ne change plus, sauf quand le script de rotation de clé la rechiffre. Il l'annonce par le réglage `clinique.key_rotation`, que le compte de l'API pourrait aussi poser : la base ne peut pas vérifier que le contenu déchiffré reste le même. Le code de l'API ne pose jamais ce réglage, et chaque rotation est inscrite au journal d'audit.
 - Le masquage automatique des messages peut manquer un nom inhabituel. La suppression après 30 jours limite la portée de cet oubli.

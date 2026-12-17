@@ -8,7 +8,14 @@ from sqlalchemy.exc import ProgrammingError
 
 from app.core.config import Settings
 from app.core.database import Base
-from app.models import Appointment, AppointmentStatusHistory, AuditLog, Patient, User
+from app.models import (
+    Appointment,
+    AppointmentStatusHistory,
+    AuditLog,
+    ClinicalNote,
+    Patient,
+    User,
+)
 from app.services.booking import hold_slot
 from tests.factories import add, add_patient, add_service, add_therapist, add_user
 
@@ -61,6 +68,8 @@ def test_api_can_add_an_audit_line(api_session):
         update(AppointmentStatusHistory).values(to_status="held"),
         delete(AppointmentStatusHistory),
         delete(Appointment),
+        delete(ClinicalNote),
+        text("ALTER TABLE clinical_notes DISABLE TRIGGER clinical_notes_signed_are_final"),
         delete(Patient),
         delete(User),
         text("ALTER TABLE audit_logs DISABLE TRIGGER audit_logs_append_only"),
