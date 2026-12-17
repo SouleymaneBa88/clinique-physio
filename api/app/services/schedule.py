@@ -31,10 +31,6 @@ class NoPatientProfileError(ForbiddenError):
 
 def desk_schedule(session: Session, actor: Actor, day: date) -> list[Row]:
     """Tous les rendez-vous d'une journée. La consultation est journalisée."""
-    if abs(day - clinic_today()) > MAX_DISTANCE:
-        raise InvalidDayError
-    start = clinic_datetime(day, time())
-    end = clinic_datetime(day + timedelta(days=1), time())
     rows = session.execute(
         select(Appointment, Patient, Therapist, Service, Room)
         .join(Patient, Patient.id == Appointment.patient_id)
@@ -43,13 +39,43 @@ def desk_schedule(session: Session, actor: Actor, day: date) -> list[Row]:
         .outerjoin(Room, Room.id == Appointment.room_id)
         .where(
             Appointment.status.not_in(UNCONFIRMED_STATUSES),
-            Appointment.during.overlaps(Range(start, end, bounds="[)")),
+            Appointment.during.overlaps(whole_day(day)),
         )
         .order_by(func.lower(Appointment.during), Therapist.last_name, Appointment.id)
     ).all()
     record_access(session, actor, "desk.schedule_read", None, "day", day)
     session.commit()
     return list(rows)
+
+
+def therapist_schedule(
+    session: Session, actor: Actor, therapist_id: uuid.UUID, day: date
+) -> list[Row]:
+    """Ses propres rendez-vous d'une journée, sans ceux de ses collègues."""
+    rows = session.execute(
+        select(Appointment, Patient, Service, Room)
+        .join(Patient, Patient.id == Appointment.patient_id)
+        .join(Service, Service.id == Appointment.service_id)
+        .outerjoin(Room, Room.id == Appointment.room_id)
+        .where(
+            Appointment.therapist_id == therapist_id,
+            Appointment.status.not_in(UNCONFIRMED_STATUSES),
+            Appointment.during.overlaps(whole_day(day)),
+        )
+        .order_by(func.lower(Appointment.during), Appointment.id)
+    ).all()
+    record_access(session, actor, "therapist.schedule_read", None, "day", day)
+    session.commit()
+    return list(rows)
+
+
+def whole_day(day: date) -> Range[datetime]:
+    """Journée à la clinique ; 23 ou 25 heures les jours de changement d'heure."""
+    if abs(day - clinic_today()) > MAX_DISTANCE:
+        raise InvalidDayError
+    start = clinic_datetime(day, time())
+    end = clinic_datetime(day + timedelta(days=1), time())
+    return Range(start, end, bounds="[)")
 
 
 def patient_appointments(

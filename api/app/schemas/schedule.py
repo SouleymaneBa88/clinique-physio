@@ -59,3 +59,35 @@ class HeldAppointment(BaseModel):
     service_id: uuid.UUID
     price_cents: int
     deposit_cents: int
+
+
+class TherapistAppointment(BaseModel):
+    """Ligne de son propre horaire."""
+
+    id: uuid.UUID
+    start: ClinicDatetime
+    end: ClinicDatetime
+    status: str
+    patient_id: uuid.UUID
+    patient_name: str
+    service_name_fr: str
+    service_name_en: str
+    room: str | None
+
+
+class TherapistSchedule(BaseModel):
+    date: date
+    appointments: list[TherapistAppointment]
+
+
+class PatientVisit(BaseModel):
+    """Rendez-vous de l'historique d'un patient, avec n'importe quel thérapeute."""
+
+    id: uuid.UUID
+    start: ClinicDatetime
+    end: ClinicDatetime
+    status: str
+    therapist_id: uuid.UUID
+    therapist_name: str
+    service_name_fr: str
+    service_name_en: str
