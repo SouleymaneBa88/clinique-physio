@@ -1,0 +1,67 @@
+"""Champs communs à toutes les requêtes : une seule règle de validation par type de donnée."""
+
+import re
+import unicodedata
+from datetime import date
+from typing import Annotated, Any
+
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    EmailStr,
+    SecretStr,
+    StringConstraints,
+)
+
+
+class StrictModel(BaseModel):
+    # Un champ inconnu, comme « role », est refusé au lieu d'être ignoré.
+    model_config = ConfigDict(extra="forbid")
+
+
+def check_name(value: str) -> str:
+    value = unicodedata.normalize("NFC", value)
+    # Lettres de toutes les langues et leurs accents, espace, apostrophes, tiret et point.
+    # Écarte aussi les caractères invisibles et le caractère nul, refusé par PostgreSQL.
+    allowed = all(unicodedata.category(c)[0] in "LM" or c in " '’-." for c in value)
+    if not allowed or not any(c.isalpha() for c in value):
+        raise ValueError("Ce nom contient des caractères non autorisés")
+    return value
+
+
+def check_phone(value: str) -> str:
+    digits = re.sub(r"[ ().-]", "", value)
+    if not re.fullmatch(r"\+?\d{10,15}", digits, re.ASCII):
+        raise ValueError("Numéro de téléphone invalide")
+    return digits
+
+
+def check_date_format(value: Any) -> Any:
+    # Pydantic accepterait aussi un nombre de secondes.
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value, re.ASCII):
+        raise ValueError("La date doit être au format AAAA-MM-JJ")
+    return value
+
+
+Email = Annotated[EmailStr, AfterValidator(str.lower)]
+Name = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
+    AfterValidator(check_name),
+]
+Phone = Annotated[str, StringConstraints(max_length=30), AfterValidator(check_phone)]
+IsoDate = Annotated[date, BeforeValidator(check_date_format)]
+# Les jetons créés par new_token() ont toujours cette forme.
+Token = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{43}$")]
+
+
+def check_secret_length(value: SecretStr) -> SecretStr:
+    if not 1 <= len(value.get_secret_value()) <= 256:
+        raise ValueError("Longueur invalide")
+    return value
+
+
+# À la connexion, la politique n'est pas vérifiée : seule la taille est bornée.
+CurrentPassword = Annotated[SecretStr, AfterValidator(check_secret_length)]

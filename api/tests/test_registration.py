@@ -65,6 +65,16 @@ def test_electronic_communications_stay_optional(api, session):
         {"email": "pas-une-adresse"},
         {"phone": "12345"},
         {"first_name": "   "},
+        {"first_name": "Nadia\0"},
+        {"first_name": "Na\u202edia"},
+        {"first_name": "<script>alert(1)</script>"},
+        {"last_name": "12345"},
+        {"last_name": "x" * 101},
+        {"phone": "5145550142" + " " * 100},
+        {"accept_privacy_policy": 1},
+        {"accept_electronic_communications": "yes"},
+        {"date_of_birth": 864000000},
+        {"language": "de"},
         {"password": "trop-court"},
         {"password": "aaaaaaaaaaaaaaaa"},
         {"password": "Password1234"},
@@ -81,6 +91,18 @@ def test_invalid_registration_is_refused(api, session, outbox, change):
     assert response.status_code == 422
     assert session.scalar(select(func.count()).select_from(User)) == 0
     assert outbox == []
+
+
+@pytest.mark.parametrize("name", ["Zoé", "O'Brien", "N’Diaye", "St-Jean Jr.", "李", "अनिल"])
+def test_real_names_are_accepted(api, session, name):
+    assert api.post(URL, json=FORM | {"last_name": name}).status_code == 202
+    assert session.scalars(select(Patient.last_name)).one() == name
+
+
+def test_malformed_link_is_refused(api):
+    for token in ("court", "\0" * 43, "a" * 10_000):
+        response = api.post("/api/v1/auth/verify-email", json={"token": token})
+        assert response.status_code == 422
 
 
 def test_age_limit_is_exact(api):

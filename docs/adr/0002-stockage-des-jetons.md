@@ -24,7 +24,8 @@ L'API remet un jeton d'accès court et un jeton de rafraîchissement plus long. 
 
 - Le serveur conserve seulement l'empreinte du jeton de rafraîchissement.
 - Chaque utilisation le remplace. La réutilisation d'un ancien jeton révoque toute la session.
-- Pour le personnel, il expire après 15 minutes sans activité.
+- Pour le personnel, la session expire après 15 minutes sans activité et dure au plus 12 heures. Pour un patient, elle dure au plus 7 jours.
+- Le jeton d'accès est un JWT signé (HS256). Il ne contient ni rôle ni donnée personnelle : l'API relit le compte et la session dans la base à chaque requête.
 - Quand l'API reçoit le jeton par témoin, elle ne le renvoie jamais dans le corps de la réponse.
 
 ## Conséquences
@@ -32,4 +33,4 @@ L'API remet un jeton d'accès court et un jeton de rafraîchissement plus long. 
 - Un script injecté pourrait encore agir tant que la page est ouverte. La politique CSP et l'échappement de React restent donc nécessaires.
 - Un témoin est envoyé automatiquement par le navigateur. `SameSite=Strict` et la vérification de l'en-tête `Origin` protègent le rafraîchissement contre les requêtes venues d'un autre site.
 - Deux onglets peuvent rafraîchir en même temps et déclencher à tort la révocation. Le client devra n'envoyer qu'un rafraîchissement à la fois.
-- Un jeton d'accès déjà émis reste valable jusqu'à son expiration, soit 10 minutes au plus.
+- Une déconnexion, une désactivation de compte ou un changement de rôle s'applique dès la requête suivante, au prix d'une lecture dans la base par requête.

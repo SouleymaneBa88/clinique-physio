@@ -11,6 +11,20 @@ class AppError(Exception):
     message = "Demande refusée"
 
 
+class UnauthorizedError(AppError):
+    """L'appelant doit se connecter de nouveau."""
+
+    status_code = status.HTTP_401_UNAUTHORIZED
+    code = "not_authenticated"
+    message = "Connexion requise"
+
+
+class ForbiddenError(AppError):
+    status_code = status.HTTP_403_FORBIDDEN
+    code = "forbidden"
+    message = "Accès refusé"
+
+
 class ConflictError(AppError):
     """Demande valide, mais impossible dans l'état actuel des données."""
 
@@ -26,6 +40,7 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=error.status_code,
             content={"detail": {"code": error.code, "message": error.message}},
+            headers={"WWW-Authenticate": "Bearer"} if error.status_code == 401 else None,
         )
 
     @app.exception_handler(RequestValidationError)

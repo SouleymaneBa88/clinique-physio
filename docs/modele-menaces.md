@@ -82,6 +82,7 @@ flowchart LR
 | A8 | D | Bloquer volontairement le compte d'un autre | Faible | Blocage court et progressif, jamais définitif | B-AUTH-06 | L1 |
 | A9 | E | Utiliser un jeton sans MFA sur une route du personnel | Élevée | Indicateur de MFA exigé sur ces routes | B-AUTH-04 | L1 |
 | A10 | E | S'inscrire en s'attribuant le rôle administrateur | Élevée | L'inscription crée toujours un patient, champ de rôle refusé | B-AUTH-01, B-AUTH-05 | L1 |
+| A11 | D | Envoyer des corps énormes ou beaucoup de connexions à la fois | Moyenne | Corps limité à 64 Kio, deux calculs Argon2id à la fois ; limitation de débit à venir | B-AUTH-06 | L1 |
 
 ## Flux 2 : réservation et paiement
 
