@@ -65,6 +65,6 @@ Il s'exécute à chaque PR dans `api-ci`.
 
 ### Limites
 
-- Une retenue expirée bloque la plage jusqu'à la demande suivante, qui la libère avant d'enregistrer.
+- La contrainte ne connaît pas l'heure : une retenue de plus de 10 minutes reste `held` dans la base jusqu'à la prochaine demande de retenue. Celle-ci passe à `expired` les retenues dépassées (100 au plus par demande), puis libère celles qui gênent sa plage. La recherche de plages les ignore déjà.
 
 Code : `api/app/services/appointments.py` et `api/app/services/booking.py`. Raisonnement complet : [décision 0001](adr/0001-double-reservation.md).

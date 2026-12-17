@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import Select, select, update
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -11,6 +11,8 @@ from app.models import Appointment, AppointmentStatusHistory, Service, Therapist
 
 HOLD_DURATION = timedelta(minutes=10)
 SLOT_CONSTRAINTS = ("ex_appointments_therapist_during", "ex_appointments_room_during")
+# Au plus tant de retenues dépassées libérées par demande : la demande reste rapide.
+SWEEP_BATCH = 100
 
 
 class SlotUnavailableError(ConflictError):
@@ -80,14 +82,39 @@ def expire_old_holds(
     session: Session, therapist_id: uuid.UUID, during: Range[datetime], now: datetime
 ) -> None:
     """Libère les retenues de plus de 10 minutes qui bloquent encore cette plage."""
-    expired = session.scalars(
-        update(Appointment)
-        .where(
+    mark_expired(
+        session,
+        select(Appointment.id).where(
             Appointment.therapist_id == therapist_id,
             Appointment.during.overlaps(during),
             Appointment.status == "held",
             Appointment.hold_expires_at <= now,
-        )
+        ),
+    )
+
+
+def expire_stale_holds(session: Session, now: datetime) -> int:
+    """Passe à « expired » les retenues dépassées, toutes plages confondues (B-BKG-03).
+
+    Aucune tâche planifiée ne s'en charge : l'API gratuite s'endort. Chaque demande de
+    retenue fait donc le ménage. Les lignes déjà prises par une autre demande sont
+    sautées : deux ménages simultanés ne s'attendent jamais.
+    """
+    return mark_expired(
+        session,
+        select(Appointment.id)
+        .where(Appointment.status == "held", Appointment.hold_expires_at <= now)
+        .order_by(Appointment.hold_expires_at)
+        .limit(SWEEP_BATCH)
+        .with_for_update(skip_locked=True),
+    )
+
+
+def mark_expired(session: Session, ids: Select) -> int:
+    """Expiration faite par le système : l'historique n'a pas d'auteur."""
+    expired = session.scalars(
+        update(Appointment)
+        .where(Appointment.id.in_(ids), Appointment.status == "held")
         .values(status="expired")
         .returning(Appointment.id)
     ).all()
@@ -95,3 +122,5 @@ def expire_old_holds(
         AppointmentStatusHistory(appointment_id=id_, from_status="held", to_status="expired")
         for id_ in expired
     )
+    session.flush()
+    return len(expired)

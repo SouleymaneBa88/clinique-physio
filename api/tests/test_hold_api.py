@@ -280,3 +280,56 @@ def test_holding_in_a_loop_is_slowed_down(ask, clinic):
     statuses = [ask(at(9 + n // 4, 15 * (n % 4))).status_code for n in range(11)]
 
     assert statuses[-1] == 429
+
+
+def test_abandoned_hold_frees_the_slot_again(api, ask, clinic, anne, session, connect):
+    """L2-02 : une plage retenue puis abandonnée redevient libre, sans tâche planifiée."""
+
+    def paul_starts():
+        query = {
+            "service": clinic.evaluation.id,
+            "from": DAY,
+            "to": DAY,
+            "therapist": clinic.paul.id,
+        }
+        slots = api.get("/api/v1/availability", params=query).json()["slots"]
+        return {datetime.fromisoformat(slot["start"]) for slot in slots}
+
+    held = session.get(Appointment, uuid.UUID(ask(at(10), therapist=clinic.paul).json()["id"]))
+    assert at(10) not in paul_starts()
+
+    # Dix minutes plus tard, sans paiement.
+    held.hold_expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    session.flush()
+    assert at(10) in paul_starts()
+
+    bob = add_user(session, "bob@example.com")
+    add_patient(session, bob)
+    assert ask(at(10), therapist=clinic.paul, headers=connect(bob)).status_code == 201
+
+    session.refresh(held)
+    assert held.status == "expired"
+    history = session.scalars(
+        select(AppointmentStatusHistory).where(AppointmentStatusHistory.appointment_id == held.id)
+    ).all()
+    assert [(h.from_status, h.to_status, h.actor_id) for h in history] == [
+        (None, "held", anne.user_id),
+        ("held", "expired", None),
+    ]
+
+
+def test_any_hold_request_expires_stale_holds(ask, clinic, existing, session):
+    """Même refusée, une demande libère les retenues dépassées des autres plages."""
+    past = datetime.now(UTC) - timedelta(seconds=1)
+    stale = existing(at(9, day=DAY + timedelta(days=3)), status="held", hold_expires_at=past)
+    running = existing(
+        at(9, day=DAY + timedelta(days=4)),
+        status="held",
+        hold_expires_at=datetime.now(UTC) + timedelta(minutes=5),
+    )
+
+    assert refusal(ask(at(10), service=clinic.follow_up)) == (409, "initial_evaluation_required")
+
+    session.refresh(stale)
+    session.refresh(running)
+    assert (stale.status, running.status) == ("expired", "held")
