@@ -1,13 +1,27 @@
 import uuid
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from app.core.clinic_time import CLINIC_TIMEZONE, clinic_today
+from app.core.errors import AppError
 from app.core.rate_limit import RateLimit
 from app.routers.dependencies import DbSession
+from app.schemas.availability import Slot, SlotsResponse
 from app.schemas.catalogue import ServiceItem, TherapistItem
+from app.schemas.fields import IsoDate
 from app.schemas.pages import Page, Paging
-from app.services import catalogue
+from app.services import availability, catalogue
+
+MAX_DAYS = 14
+
+
+class InvalidPeriodError(AppError):
+    status_code = 422
+    code = "invalid_period"
+    message = f"Demandez de 1 à {MAX_DAYS} jours, dans l'ordre"
+
 
 router = APIRouter(
     tags=["Information publique"],
@@ -35,3 +49,28 @@ def list_therapists(
         total=total,
         **page.model_dump(),
     )
+
+
+@router.get("/availability", summary="Lister les plages libres")
+def list_slots(
+    session: DbSession,
+    service: uuid.UUID,
+    from_day: Annotated[IsoDate, Query(alias="from", description="Premier jour, inclus")],
+    to_day: Annotated[IsoDate, Query(alias="to", description="Dernier jour, inclus")],
+    therapist: Annotated[uuid.UUID | None, Query(description="Vide : premier disponible")] = None,
+) -> SlotsResponse:
+    """Au plus 14 jours par demande et 60 jours à l'avance. Heures de Montréal."""
+    if not 0 <= (to_day - from_day).days < MAX_DAYS:
+        raise InvalidPeriodError
+    found = availability.find_slots(
+        session, catalogue.get_service(session, service), therapist, earliest(from_day), to_day
+    )
+    return SlotsResponse(
+        service_id=service,
+        timezone=CLINIC_TIMEZONE.key,
+        slots=[Slot(start=s.start, end=s.end, therapist_id=id_) for id_, s in found],
+    )
+
+
+def earliest(day: date) -> date:
+    return max(day, clinic_today())
