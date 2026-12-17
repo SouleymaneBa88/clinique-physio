@@ -4,20 +4,36 @@ Le thérapeute vient toujours du jeton de connexion, jamais de la requête.
 """
 
 import uuid
-from datetime import UTC, datetime
+from collections import defaultdict
+from collections.abc import Iterable
+from datetime import UTC, date, datetime, time, timedelta
+from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session
 
+from app.core.clinic_time import clinic_datetime, clinic_today
 from app.core.errors import ConflictError, NotFoundError
-from app.models import Appointment, AvailabilityException, AvailabilityRule
+from app.models import (
+    Appointment,
+    AvailabilityException,
+    AvailabilityRule,
+    Service,
+    Therapist,
+    TherapistService,
+    User,
+)
+from app.models.schedule import RELEASED_STATUSES
 from app.schemas.availability import AbsenceRequest, WeeklyPeriod
 from app.services.audit import Actor, record_access
 from app.services.booking import lock_therapist
 from app.services.care import get_therapist
+from app.services.slots import MARGIN, Period, free_slots
 
 MAX_ABSENCES = 100
+# Réservation au plus 60 jours à l'avance (RA-B-05).
+BOOKING_DAYS = 60
 UPCOMING_STATUSES = ("pending_payment", "confirmed", "checked_in")
 
 
@@ -114,3 +130,85 @@ def remove_absence(session: Session, actor: Actor, absence_id: uuid.UUID) -> Non
         raise AbsenceNotFoundError
     record_access(session, actor, "availability.remove_absence", None, "absence", absence_id)
     session.commit()
+
+
+def find_slots(
+    session: Session,
+    service: Service,
+    therapist_id: uuid.UUID | None,
+    first_day: date,
+    last_day: date,
+) -> list[tuple[uuid.UUID, Period]]:
+    """Plages libres d'un thérapeute, ou de tous ceux qui offrent le service."""
+    now = datetime.now(UTC)
+    last_day = min(last_day, clinic_today() + timedelta(days=BOOKING_DAYS))
+    therapist_ids = offering_therapists(session, service.id, therapist_id)
+    if not therapist_ids or last_day < first_day:
+        return []
+
+    window = Range(
+        clinic_datetime(first_day, time()) - MARGIN,
+        clinic_datetime(last_day + timedelta(days=1), time()) + MARGIN,
+        bounds="[)",
+    )
+    rules = group(
+        session.execute(
+            select(AvailabilityRule.therapist_id, AvailabilityRule).where(
+                AvailabilityRule.therapist_id.in_(therapist_ids)
+            )
+        )
+    )
+    absences = group(
+        session.execute(
+            select(AvailabilityException.therapist_id, AvailabilityException.during).where(
+                AvailabilityException.therapist_id.in_(therapist_ids),
+                AvailabilityException.during.overlaps(window),
+            )
+        )
+    )
+    appointments = group(
+        session.execute(
+            select(Appointment.therapist_id, Appointment.during).where(
+                Appointment.therapist_id.in_(therapist_ids),
+                Appointment.during.overlaps(window),
+                Appointment.status.not_in(RELEASED_STATUSES),
+                # Une retenue de plus de 10 minutes ne bloque plus la plage.
+                or_(Appointment.status != "held", Appointment.hold_expires_at > now),
+            )
+        )
+    )
+    slots = [
+        (id_, slot)
+        for id_ in therapist_ids
+        for slot in free_slots(
+            rules=rules[id_],
+            appointments=[Period(r.lower, r.upper) for r in appointments[id_]],
+            absences=[Period(r.lower, r.upper) for r in absences[id_]],
+            duration=timedelta(minutes=service.duration_min),
+            first_day=first_day,
+            last_day=last_day,
+            now=now,
+        )
+    ]
+    return sorted(slots, key=lambda item: (item[1].start, item[0]))
+
+
+def offering_therapists(
+    session: Session, service_id: uuid.UUID, therapist_id: uuid.UUID | None
+) -> list[uuid.UUID]:
+    query = (
+        select(Therapist.id)
+        .join(User, User.id == Therapist.user_id)
+        .join(TherapistService, TherapistService.therapist_id == Therapist.id)
+        .where(User.is_active, TherapistService.service_id == service_id)
+    )
+    if therapist_id:
+        query = query.where(Therapist.id == therapist_id)
+    return list(session.scalars(query))
+
+
+def group(rows: Iterable[tuple[uuid.UUID, Any]]) -> dict[uuid.UUID, list[Any]]:
+    grouped = defaultdict(list)
+    for key, value in rows:
+        grouped[key].append(value)
+    return grouped

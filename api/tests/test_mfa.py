@@ -107,6 +107,7 @@ def test_every_route_is_protected_unless_listed():
     """Oublier la protection d'une nouvelle route fait échouer ce test."""
     public = {
         "/api/v1/health",
+        "/api/v1/availability",
         "/api/v1/services",
         "/api/v1/therapists",
         *(

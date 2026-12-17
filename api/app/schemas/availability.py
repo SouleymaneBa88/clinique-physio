@@ -129,3 +129,17 @@ class CreatedAbsence(Absence):
 class AvailabilityResponse(BaseModel):
     periods: list[WeeklyPeriod]
     absences: list[Absence]
+
+
+class Slot(BaseModel):
+    """Plage libre. Rien n'indique pourquoi les autres heures sont prises (R7)."""
+
+    start: ClinicDatetime
+    end: ClinicDatetime
+    therapist_id: uuid.UUID
+
+
+class SlotsResponse(BaseModel):
+    service_id: uuid.UUID
+    timezone: str
+    slots: list[Slot]
