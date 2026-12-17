@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.models import AvailabilityException
+from app.models import AvailabilityException, ClinicalNote, Therapist
 from app.routers.dependencies import CurrentActor, DbSession, require_role
 from app.schemas.availability import (
     Absence,
@@ -13,11 +13,12 @@ from app.schemas.availability import (
     WeeklyPeriod,
     WeeklySchedule,
 )
+from app.schemas.clinical import Note, NoteRequest, NoteSummary, NoteUpdate
 from app.schemas.fields import IsoDate
 from app.schemas.pages import Page, Paging
 from app.schemas.patients import CarePatient, PatientRecord
 from app.schemas.schedule import PatientVisit, TherapistAppointment, TherapistSchedule
-from app.services import availability, care, patients, schedule
+from app.services import availability, care, clinical_notes, patients, schedule
 
 # Le rôle est exigé pour tout le groupe : une nouvelle route ne peut pas l'oublier.
 router = APIRouter(
@@ -151,6 +152,83 @@ def add_absence(data: AbsenceRequest, session: DbSession, actor: CurrentActor) -
 )
 def remove_absence(absence_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> None:
     availability.remove_absence(session, actor, absence_id)
+
+
+@router.post(
+    "/appointments/{appointment_id}/complete",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Terminer un de ses rendez-vous",
+)
+def complete_appointment(
+    appointment_id: uuid.UUID, session: DbSession, actor: CurrentActor
+) -> None:
+    """Seulement après l'arrivée du patient. La note peut ensuite s'écrire."""
+    clinical_notes.complete_appointment(session, actor, appointment_id)
+
+
+@router.post(
+    "/appointments/{appointment_id}/notes",
+    status_code=status.HTTP_201_CREATED,
+    summary="Rédiger une note",
+)
+def write_note(
+    appointment_id: uuid.UUID, data: NoteRequest, session: DbSession, actor: CurrentActor
+) -> Note:
+    """Sur un de ses rendez-vous terminés. Si la dernière note est signée, crée un addenda."""
+    note = clinical_notes.write_note(session, actor, appointment_id, data.content, data.sign)
+    return note_body(note, care.get_therapist(session, actor.user_id), data.content)
+
+
+@router.get("/appointments/{appointment_id}/notes", summary="Lister les notes d'un rendez-vous")
+def list_notes(
+    appointment_id: uuid.UUID, session: DbSession, actor: CurrentActor
+) -> list[NoteSummary]:
+    """Versions sans contenu, pour un patient suivi. Les brouillons des collègues sont cachés."""
+    return [
+        NoteSummary(**summary_fields(note, author))
+        for note, author, _ in clinical_notes.list_notes(session, actor, appointment_id)
+    ]
+
+
+@router.get("/notes/{note_id}", summary="Lire une note")
+def read_note(note_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> Note:
+    """Pour un patient suivi. Chaque lecture, même refusée, est journalisée."""
+    note, author, _ = clinical_notes.read_note(session, actor, note_id)
+    return note_body(note, author, clinical_notes.read_content(note))
+
+
+@router.put("/notes/{note_id}", summary="Modifier son brouillon")
+def update_note(
+    note_id: uuid.UUID, data: NoteUpdate, session: DbSession, actor: CurrentActor
+) -> Note:
+    note = clinical_notes.update_draft(session, actor, note_id, data.content)
+    return note_body(note, care.get_therapist(session, actor.user_id), data.content)
+
+
+@router.post("/notes/{note_id}/sign", summary="Signer son brouillon")
+def sign_note(note_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> Note:
+    """La note ne change plus ensuite ; une correction sera un addenda."""
+    note = clinical_notes.sign_note(session, actor, note_id)
+    return note_body(
+        note, care.get_therapist(session, actor.user_id), clinical_notes.read_content(note)
+    )
+
+
+def summary_fields(note: ClinicalNote, author: Therapist) -> dict:
+    return {
+        "id": note.id,
+        "appointment_id": note.appointment_id,
+        "version": note.version,
+        "amends_note_id": note.amends_note_id,
+        "therapist_id": author.id,
+        "therapist_name": f"{author.first_name} {author.last_name}",
+        "signed_at": note.signed_at,
+        "created_at": note.created_at,
+    }
+
+
+def note_body(note: ClinicalNote, author: Therapist, content) -> Note:
+    return Note(**summary_fields(note, author), content=content)
 
 
 def absence_fields(absence: AvailabilityException) -> dict:

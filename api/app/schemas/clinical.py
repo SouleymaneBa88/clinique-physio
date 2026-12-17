@@ -1,7 +1,10 @@
-from typing import Annotated
+import uuid
+from datetime import datetime
+from typing import Annotated, Self
 
-from pydantic import StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
+from app.schemas.availability import ClinicDatetime
 from app.schemas.fields import StrictModel
 
 # Assez pour une séance détaillée, sans laisser grossir la base sans limite.
@@ -15,3 +18,35 @@ class SoapContent(StrictModel):
     objective: SoapPart
     assessment: SoapPart
     plan: SoapPart
+
+    @model_validator(mode="after")
+    def not_empty(self) -> Self:
+        if not any((self.subjective, self.objective, self.assessment, self.plan)):
+            raise ValueError("Au moins une partie de la note doit être remplie")
+        return self
+
+
+class NoteRequest(StrictModel):
+    content: SoapContent
+    sign: bool = Field(default=False, description="Signer tout de suite : la note ne change plus")
+
+
+class NoteUpdate(StrictModel):
+    content: SoapContent
+
+
+class NoteSummary(BaseModel):
+    """Version d'une note, sans son contenu."""
+
+    id: uuid.UUID
+    appointment_id: uuid.UUID
+    version: int
+    amends_note_id: uuid.UUID | None
+    therapist_id: uuid.UUID
+    therapist_name: str
+    signed_at: ClinicDatetime | None
+    created_at: datetime
+
+
+class Note(NoteSummary):
+    content: SoapContent
