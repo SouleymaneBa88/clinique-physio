@@ -31,7 +31,7 @@ L'API traduit l'erreur de PostgreSQL en réponse 409 « plage non disponible ».
 ## Conséquences
 
 - L'intervalle est de forme `[début, fin)` : un rendez-vous peut commencer à l'heure exacte où un autre finit.
-- La condition d'une contrainte ne peut pas dépendre de l'heure courante. Une retenue de plus de 10 minutes bloque donc la plage tant que son statut n'a pas changé. Avant d'insérer, la même transaction passe à `expired` les retenues dépassées de cette plage.
+- La condition d'une contrainte ne peut pas dépendre de l'heure courante. Une retenue de plus de 10 minutes bloque donc la plage tant que son statut n'a pas changé. Avant d'insérer, la même transaction passe à `expired` les retenues dépassées de cette plage. Chaque demande de retenue fait aussi le ménage des autres retenues dépassées, sans tâche planifiée : l'hébergement gratuit de l'API s'endort.
 - L'état `expired` s'ajoute à ceux du cahier des charges. Il est à faire valider par l'enseignant.
 - La marge de 5 minutes est appliquée au calcul des plages, pas par la contrainte. Deux demandes simultanées sur des plages voisines peuvent donc la réduire, sans jamais se chevaucher.
 - Sans le verrou, les demandes simultanées s'attendent mutuellement et PostgreSQL doit les interrompre une à une. Mesuré sur 30 demandes : 29 secondes sans verrou, 0,13 seconde avec.

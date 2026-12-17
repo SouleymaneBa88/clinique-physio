@@ -11,7 +11,12 @@ from app.core.errors import AppError, ConflictError
 from app.models import Appointment, Patient, Service
 from app.services.audit import Actor, record_access
 from app.services.availability import BOOKING_DAYS, find_slots
-from app.services.booking import SlotUnavailableError, hold_slot, lock_therapist
+from app.services.booking import (
+    SlotUnavailableError,
+    expire_stale_holds,
+    hold_slot,
+    lock_therapist,
+)
 from app.services.schedule import NoPatientProfileError
 
 MAX_UPCOMING = 3
@@ -51,6 +56,9 @@ def hold(
     day = start.astimezone(CLINIC_TIMEZONE).date()
     if day > clinic_today() + timedelta(days=BOOKING_DAYS):
         raise TooFarAheadError
+    # Enregistré à part : le ménage tient même si cette demande est refusée ensuite.
+    expire_stale_holds(session, datetime.now(UTC))
+    session.commit()
     # Les demandes d'un même patient passent l'une après l'autre : sinon deux demandes
     # simultanées verraient chacune 2 rendez-vous à venir, et il en aurait 4.
     patient = session.scalar(
