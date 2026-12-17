@@ -209,3 +209,63 @@ fieldset {
 .secret {
   overflow-wrap: anywhere;
 }
+
+.rows {
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.rows h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.rows p {
+  margin: 0 0 0.5rem;
+}
+
+.filter {
+  max-width: 20rem;
+}
+
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.week h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.times li {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.times time {
+  font-weight: 600;
+}
+
+.times span {
+  font-size: 0.875rem;
+}

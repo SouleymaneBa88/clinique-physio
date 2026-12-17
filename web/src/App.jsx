@@ -9,6 +9,9 @@ import NewPasswordPage from './pages/NewPasswordPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import ServicesPage from './pages/ServicesPage.jsx';
+import SlotsPage from './pages/SlotsPage.jsx';
+import TherapistsPage from './pages/TherapistsPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 
 export default function App() {
@@ -16,6 +19,9 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
+        <Route path="services" element={<ServicesPage />} />
+        <Route path="therapeutes" element={<TherapistsPage />} />
+        <Route path="plages/:serviceId" element={<SlotsPage />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
         <Route path="verifier-courriel" element={<VerifyEmailPage />} />
