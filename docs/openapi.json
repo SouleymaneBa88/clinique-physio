@@ -2363,6 +2363,83 @@
         }
       }
     },
+    "/api/v1/chat/messages": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Poser une question à l'assistant",
+        "description": "Réponse tirée des documents de la clinique, avec leurs titres ; « je ne sais pas »\nsinon. Aucun accès aux dossiers. Une urgence reçoit d'abord le 911.\n\nLe message est masqué (noms, téléphones, courriels, assurance maladie) avant l'envoi\nau modèle et avant l'enregistrement ; la conversation est supprimée après 30 jours.\n503 `assistant_unavailable` si le fournisseur ne répond pas.",
+        "operationId": "ask_api_v1_chat_messages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatReply"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/feedback": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Noter une réponse de l'assistant",
+        "description": "Utile ou pas utile. Un second avis sur la même réponse remplace le premier.",
+        "operationId": "feedback_api_v1_chat_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments/{id}/pay": {
       "post": {
         "tags": [
@@ -2561,36 +2638,6 @@
             }
           }
         ]
-      }
-    },
-    "/api/v1/chat/messages": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Poser une question à l'assistant",
-        "description": "Prévu pour L2. Accès : Public (débit limité).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        }
-      }
-    },
-    "/api/v1/chat/feedback": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Noter une réponse de l'assistant",
-        "description": "Prévu pour L2. Accès : Public (débit limité).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        }
       }
     }
   },
@@ -2800,6 +2847,130 @@
         ],
         "title": "CarePatient",
         "description": "Ligne de la liste des patients d'un thérapeute : ni téléphone ni contact d'urgence."
+      },
+      "ChatReply": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Message Id",
+            "description": "À renvoyer avec la rétroaction"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "unknown",
+              "refusal",
+              "emergency"
+            ],
+            "title": "Kind"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "title": "Language"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ChatSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "description": "Rappel : assistant automatisé (Loi 25)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "message_id",
+          "kind",
+          "language",
+          "answer",
+          "sources",
+          "notice"
+        ],
+        "title": "ChatReply"
+      },
+      "ChatRequest": {
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "description": "Vide : nouvelle conversation, conservée 30 jours"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fr",
+                  "en"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language",
+            "description": "Langue de l'interface, si celle du message est incertaine"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatSource": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id",
+            "description": "Identifiant du document dans rag/sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "document_id"
+        ],
+        "title": "ChatSource"
       },
       "CreatedAbsence": {
         "properties": {
@@ -3142,6 +3313,26 @@
           "default_reps"
         ],
         "title": "Exercise"
+      },
+      "FeedbackRequest": {
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Message Id"
+          },
+          "helpful": {
+            "type": "boolean",
+            "title": "Helpful"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message_id",
+          "helpful"
+        ],
+        "title": "FeedbackRequest"
       },
       "HTTPValidationError": {
         "properties": {

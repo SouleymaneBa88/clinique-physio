@@ -1,5 +1,6 @@
 """Tous les modèles sont importés ici pour qu'Alembic connaisse leurs tables."""
 
+from app.models.chat import ChatFeedback, ChatMessage, ChatSession
 from app.models.clinical import ClinicalNote
 from app.models.exercises import Exercise, ExerciseLog, Program, ProgramItem
 from app.models.knowledge import DocumentChunk, KbDocument
@@ -25,6 +26,9 @@ __all__ = [
     "AvailabilityException",
     "AvailabilityRule",
     "CareAssignment",
+    "ChatFeedback",
+    "ChatMessage",
+    "ChatSession",
     "ClinicalNote",
     "DocumentChunk",
     "Consent",

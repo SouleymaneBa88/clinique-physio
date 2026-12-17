@@ -3,6 +3,7 @@
 Une petite classe, remplaçable dans les tests : la CI n'a jamais besoin de la clé.
 """
 
+import json
 import math
 from collections.abc import Sequence
 from typing import Literal, Protocol
@@ -14,6 +15,23 @@ from app.core.errors import AppError
 from app.models.knowledge import EMBEDDING_DIMENSIONS
 
 TIMEOUT_SECONDS = 30
+# Une question attend au plus ces délais : la première réponse vise moins de 8 secondes.
+QUERY_TIMEOUT_SECONDS = 4
+GENERATE_TIMEOUT_SECONDS = 12
+# La réflexion du modèle compte dans cette limite.
+MAX_OUTPUT_TOKENS = 2048
+# Réponse en JSON : texte, sources citées et statut.
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "status": {"type": "string", "enum": ["answered", "unknown", "refused"]},
+        "answer": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["status", "answer", "sources"],
+}
+# Contenu bloqué par les filtres de Google : traité comme un refus.
+BLOCKED = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"}
 # Taille d'un lot d'embeddings par appel.
 BATCH_SIZE = 100
 
@@ -32,6 +50,10 @@ class Embedder(Protocol):
     def embed(self, texts: Sequence[str], task: EmbeddingTask) -> list[list[float]]: ...
 
 
+class Generator(Protocol):
+    def generate(self, system: str, contents: list[dict]) -> dict: ...
+
+
 class GeminiClient:
     def __init__(self, api_key: str, base_url: str, embedding_model: str, chat_model: str):
         self.api_key = api_key
@@ -39,7 +61,9 @@ class GeminiClient:
         self.model = embedding_model
         self.chat_model = chat_model
 
-    def embed(self, texts: Sequence[str], task: EmbeddingTask) -> list[list[float]]:
+    def embed(
+        self, texts: Sequence[str], task: EmbeddingTask, timeout: float = TIMEOUT_SECONDS
+    ) -> list[list[float]]:
         """Vecteurs de 768 dimensions, normalisés, dans l'ordre des textes."""
         vectors = []
         for start in range(0, len(texts), BATCH_SIZE):
@@ -57,20 +81,56 @@ class GeminiClient:
                     for text in batch
                 ]
             }
-            data = self.post(f"models/{self.model}:batchEmbedContents", body)
+            data = self.post(f"models/{self.model}:batchEmbedContents", body, timeout)
             embeddings = data.get("embeddings", [])
             if len(embeddings) != len(batch):
                 raise AssistantUnavailableError
             vectors += [normalize(item.get("values", [])) for item in embeddings]
         return vectors
 
-    def post(self, path: str, body: dict) -> dict:
+    def generate(self, system: str, contents: list[dict]) -> dict:
+        """Réponse JSON {status, answer, sources} ; un contenu bloqué devient un refus."""
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": contents,
+            "generationConfig": {
+                "maxOutputTokens": MAX_OUTPUT_TOKENS,
+                "responseMimeType": "application/json",
+                "responseJsonSchema": ANSWER_SCHEMA,
+                # Gemini 3 : peu de réflexion, pour répondre vite.
+                "thinkingConfig": {"thinkingLevel": "LOW"},
+            },
+        }
+        data = self.post(
+            f"models/{self.chat_model}:generateContent", body, GENERATE_TIMEOUT_SECONDS
+        )
+        if data.get("promptFeedback", {}).get("blockReason"):
+            return {"status": "refused", "answer": "", "sources": []}
+        candidates = data.get("candidates") or []
+        if not candidates:
+            raise AssistantUnavailableError
+        candidate = candidates[0]
+        if candidate.get("finishReason") in BLOCKED:
+            return {"status": "refused", "answer": "", "sources": []}
+        if candidate.get("finishReason") not in (None, "STOP"):
+            raise AssistantUnavailableError
+        parts = candidate.get("content", {}).get("parts", [])
+        text = "".join(part.get("text", "") for part in parts if not part.get("thought"))
+        try:
+            answer = json.loads(text)
+        except ValueError as error:
+            raise AssistantUnavailableError from error
+        if not isinstance(answer, dict):
+            raise AssistantUnavailableError
+        return answer
+
+    def post(self, path: str, body: dict, timeout: float) -> dict:
         try:
             response = httpx.post(
                 f"{self.base_url}/{path}",
                 headers={"x-goog-api-key": self.api_key},
                 json=body,
-                timeout=TIMEOUT_SECONDS,
+                timeout=timeout,
             )
             response.raise_for_status()
             return response.json()

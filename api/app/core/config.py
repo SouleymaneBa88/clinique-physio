@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     gemini_chat_model: str = "gemini-3.8-flash"
     gemini_embedding_model: str = "gemini-embedding-001"
+    # Fragments donnés au modèle, et similarité cosinus minimale pour répondre.
+    rag_top_k: int = Field(default=5, ge=1, le=20)
+    rag_min_score: float = Field(default=0.55, ge=0, le=1)
 
     @field_validator("gemini_api_key")
     @classmethod

@@ -357,13 +357,17 @@ Index sur `(patient_id, created_at)` et `(actor_id, created_at)`. Aucun contenu 
 | document_chunks.tokens | integer | Estimation du nombre de jetons |
 | document_chunks.embedding | vector(768) | `gemini-embedding-001`, normalisé ; index HNSW cosinus ([ADR 0010](adr/0010-assistant-rag.md)) |
 | chat_sessions.created_at | timestamptz | Suppression après 30 jours |
-| chat_messages.session_id | uuid, FK chat_sessions | Conversation |
+| chat_sessions.last_message_at | timestamptz | Dernier message |
+| chat_messages.session_id | uuid, FK chat_sessions, suppression en cascade | Conversation |
 | chat_messages.role | text | `user` ou `assistant` |
-| chat_messages.content | text | Texte déjà masqué |
-| chat_messages.sources | jsonb, facultatif | Documents cités |
+| chat_messages.content | text | Texte déjà masqué (noms, téléphones, courriels, assurance maladie, codes postaux) |
+| chat_messages.language | text | `fr` ou `en` |
+| chat_messages.kind | text, facultatif | Pour une réponse : `answer`, `unknown`, `refusal` ou `emergency` |
+| chat_messages.sources | jsonb, facultatif | Documents cités : titre et identifiant |
+| chat_messages.latency_ms | integer, facultatif | Temps de réponse |
 | chat_messages.created_at | timestamptz | Moment |
-| chat_feedback.message_id | uuid, FK chat_messages, unique | Réponse évaluée |
-| chat_feedback.is_helpful | boolean | Utile ou non |
+| chat_feedback.message_id | uuid, clé primaire, FK chat_messages | Réponse évaluée ; un second avis remplace le premier |
+| chat_feedback.helpful | boolean | Utile ou non |
 
 ## Choix à retenir
 

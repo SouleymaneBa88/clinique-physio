@@ -32,7 +32,7 @@ Les modèles se règlent par variables d'environnement :
 
 Changer de modèle de conversation ne demande aucune migration. La clé `GEMINI_API_KEY` n'existe que dans `api/.env` et dans Render, jamais dans le dépôt. Sans clé, l'assistant répond 503 `assistant_unavailable` et le reste de l'API fonctionne.
 
-La température est basse (0,2) et la réponse est limitée à environ 500 jetons.
+La réponse est demandée en JSON (`status`, `answer`, `sources`), avec peu de réflexion (`thinkingLevel: LOW`) pour répondre vite. Gemini 3.6 Flash et les modèles plus récents ignorent la température : la fidélité aux documents vient de l'invite et du contrôle des citations.
 
 ### Embeddings
 

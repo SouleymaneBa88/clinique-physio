@@ -35,3 +35,20 @@ def vector(text: str) -> list[float]:
         values[slot] += 1.0
     norm = math.sqrt(sum(v * v for v in values)) or 1.0
     return [v / norm for v in values]
+
+
+class FakeAssistant(FakeEmbedder):
+    """Faux Gemini complet : embeddings déterministes et réponse choisie par le test."""
+
+    def __init__(self, reply=None):
+        super().__init__()
+        self.reply = reply or {"status": "unknown", "answer": "", "sources": []}
+        self.prompts: list[tuple[str, list]] = []
+
+    def generate(self, system, contents):
+        self.prompts.append((system, contents))
+        return self.reply
+
+    @property
+    def last_prompt(self) -> str:
+        return self.prompts[-1][1][-1]["parts"][0]["text"]
