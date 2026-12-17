@@ -15,10 +15,11 @@ from app.schemas.auth import (
     MessageResponse,
     RefreshRequest,
     RegisterRequest,
+    ResetPasswordRequest,
     TokenResponse,
     VerifyEmailRequest,
 )
-from app.services import authentication, registration
+from app.services import authentication, password_reset, registration
 from app.services.authentication import InvalidCredentialsError, Tokens
 from app.services.email import EmailSender, get_email_sender
 
@@ -78,6 +79,43 @@ def resend_verification(
 
 
 @router.post(
+    "/forgot-password",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Demander un nouveau mot de passe",
+    dependencies=[Depends(RateLimit("forgot", "20/hour", "100/hour"))],
+)
+def forgot_password(
+    data: EmailRequest, request: Request, session: DbSession, send: Sender, tasks: BackgroundTasks
+) -> MessageResponse:
+    """La réponse est la même si l'adresse n'a pas de compte."""
+    limit_emails(data.email)
+    message = password_reset.request_reset(session, data.email, visitor_ip(request))
+    if message:
+        tasks.add_task(send, message)
+    return CHECK_INBOX
+
+
+@router.post(
+    "/reset-password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Choisir un nouveau mot de passe",
+    dependencies=[Depends(RateLimit("reset", "20/hour", "100/hour"))],
+)
+def reset_password(
+    data: ResetPasswordRequest,
+    request: Request,
+    session: DbSession,
+    send: Sender,
+    tasks: BackgroundTasks,
+) -> None:
+    """Ferme toutes les sessions du compte. Il faut ensuite se connecter de nouveau."""
+    notice = password_reset.reset_password(
+        session, data.token, data.password.get_secret_value(), visitor_ip(request)
+    )
+    tasks.add_task(send, notice)
+
+
+@router.post(
     "/login",
     response_model_exclude_none=True,
     summary="Se connecter",
@@ -99,7 +137,7 @@ def login(
             data.email,
             data.password.get_secret_value(),
             data.client_app,
-            ip=valid_address(client_address(request)),
+            ip=visitor_ip(request),
         )
     except InvalidCredentialsError as error:
         if error.notice:
@@ -152,6 +190,10 @@ def me(connection: CurrentConnection) -> AccountResponse:
         language=user.language,
         mfa_required=connection.mfa_required,
     )
+
+
+def visitor_ip(request: Request) -> str | None:
+    return valid_address(client_address(request))
 
 
 def read_refresh_token(

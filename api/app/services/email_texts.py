@@ -46,6 +46,33 @@ ACCOUNT_LOCKED = {
     ),
 }
 
+RESET_PASSWORD = {
+    "fr": (
+        "Choisissez un nouveau mot de passe",
+        "Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien dans les 30 minutes :\n"
+        "{link}\n\nSi vous n'avez rien demandé, ignorez ce message : votre mot de passe reste le "
+        "même.\n\n",
+    ),
+    "en": (
+        "Choose a new password",
+        "Hello,\n\nTo choose a new password, open this link within 30 minutes:\n{link}\n\n"
+        "If you did not request this, ignore this message: your password stays the same.\n\n",
+    ),
+}
+PASSWORD_CHANGED = {
+    "fr": (
+        "Votre mot de passe a été modifié",
+        "Bonjour,\n\nLe mot de passe de votre compte vient d'être modifié, et tous vos appareils "
+        "ont été déconnectés.\n\nSi ce n'est pas vous, choisissez tout de suite un nouveau mot de "
+        "passe : {link}\n\n",
+    ),
+    "en": (
+        "Your password was changed",
+        "Hello,\n\nThe password of your account was just changed, and all your devices were signed "
+        "out.\n\nIf this was not you, choose a new password right away: {link}\n\n",
+    ),
+}
+
 
 def build(texts: dict[str, tuple[str, str]], to: str, language: str, path: str) -> Email:
     subject, body = texts[language]
@@ -64,3 +91,11 @@ def already_registered_email(to: str, language: str) -> Email:
 
 def account_locked_email(to: str, language: str) -> Email:
     return build(ACCOUNT_LOCKED, to, language, "/connexion")
+
+
+def reset_password_email(to: str, language: str, token: str) -> Email:
+    return build(RESET_PASSWORD, to, language, f"/nouveau-mot-de-passe#jeton={token}")
+
+
+def password_changed_email(to: str, language: str) -> Email:
+    return build(PASSWORD_CHANGED, to, language, "/mot-de-passe-oublie")

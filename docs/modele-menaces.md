@@ -83,6 +83,7 @@ flowchart LR
 | A9 | E | Utiliser un jeton sans MFA sur une route du personnel | Élevée | Indicateur de MFA exigé sur ces routes | B-AUTH-04 | L1 |
 | A10 | E | S'inscrire en s'attribuant le rôle administrateur | Élevée | L'inscription crée toujours un patient, champ de rôle refusé | B-AUTH-01, B-AUTH-05 | L1 |
 | A11 | D | Envoyer des corps énormes ou beaucoup de connexions à la fois | Moyenne | Corps limité à 64 Kio, deux calculs Argon2id à la fois, limitation de débit | B-AUTH-06 | L1 |
+| A12 | S | Prendre un compte par le lien « mot de passe oublié » | Élevée | Lien de 30 minutes à usage unique, sessions fermées, titulaire averti, MFA toujours exigée du personnel | B-AUTH-03 | L1 |
 
 ## Flux 2 : réservation et paiement
 
