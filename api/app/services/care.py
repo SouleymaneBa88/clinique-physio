@@ -65,9 +65,12 @@ def open_record(session: Session, actor: Actor, patient_id: uuid.UUID) -> Patien
     return patient
 
 
-def check_care(session: Session, actor: Actor, patient_id: uuid.UUID, action: str) -> Patient:
+def check_care(
+    session: Session, actor: Actor, patient_id: uuid.UUID, action: str, record: bool = True
+) -> Patient:
     """Patient suivi par ce thérapeute, ou 404. Ajoute l'accès au journal ; l'appelant
-    fait le commit. Un refus est enregistré tout de suite.
+    fait le commit. Un refus est enregistré tout de suite. Sans `record`, l'appelant
+    inscrit lui-même une ligne plus précise.
     """
     therapist = get_therapist(session, actor.user_id)
     patient = session.scalar(
@@ -79,7 +82,8 @@ def check_care(session: Session, actor: Actor, patient_id: uuid.UUID, action: st
             session.commit()
         # Même réponse pour un patient inconnu et pour celui d'un collègue.
         raise PatientNotFoundError
-    record_access(session, actor, action, patient_id)
+    if record:
+        record_access(session, actor, action, patient_id)
     return patient
 
 

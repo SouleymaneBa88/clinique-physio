@@ -18,7 +18,6 @@ PLANNED_ROUTES = [
     ("get", "/me/program", "Lire son programme d'exercices", PATIENT, "L2"),
     ("post", "/me/program/logs", "Noter une séance d'exercices", PATIENT, "L2"),
     ("get", "/me/receipts/{id}.pdf", "Télécharger un reçu", PATIENT, "L3"),
-    ("post", "/therapist/patients/{id}/programs", "Attribuer un programme", THERAPIST, "L2"),
     ("post", "/desk/appointments", "Réserver pour un patient au téléphone", DESK, "L2"),
     ("post", "/desk/appointments/{id}/check-in", "Enregistrer une arrivée", DESK, "L2"),
     ("post", "/desk/sync", "Envoyer les actions faites hors ligne", DESK, "L3"),

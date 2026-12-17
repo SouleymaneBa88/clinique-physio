@@ -1,9 +1,11 @@
 import uuid
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
 from app.models import AvailabilityException, ClinicalNote, Therapist
+from app.models import Program as ProgramRecord
 from app.routers.dependencies import CurrentActor, DbSession, require_role
 from app.schemas.availability import (
     Absence,
@@ -17,8 +19,9 @@ from app.schemas.clinical import Note, NoteRequest, NoteSummary, NoteUpdate
 from app.schemas.fields import IsoDate
 from app.schemas.pages import Page, Paging
 from app.schemas.patients import CarePatient, PatientRecord
+from app.schemas.programs import Exercise, Program, ProgramItem, ProgramRequest
 from app.schemas.schedule import PatientVisit, TherapistAppointment, TherapistSchedule
-from app.services import availability, care, clinical_notes, patients, schedule
+from app.services import availability, care, clinical_notes, patients, programs, schedule
 
 # Le rôle est exigé pour tout le groupe : une nouvelle route ne peut pas l'oublier.
 router = APIRouter(
@@ -211,6 +214,68 @@ def sign_note(note_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> No
     note = clinical_notes.sign_note(session, actor, note_id)
     return note_body(
         note, care.get_therapist(session, actor.user_id), clinical_notes.read_content(note)
+    )
+
+
+@router.get("/exercises", summary="Lire la bibliothèque d'exercices")
+def list_exercises(session: DbSession, page: Paging) -> Page[Exercise]:
+    """Exercices proposés, par nom ; ceux retirés de la bibliothèque n'y sont plus."""
+    items, total = programs.list_exercises(session, page.limit, page.offset)
+    return Page[Exercise](
+        items=[Exercise.model_validate(item, from_attributes=True) for item in items],
+        total=total,
+        **page.model_dump(),
+    )
+
+
+@router.post(
+    "/patients/{patient_id}/programs",
+    status_code=status.HTTP_201_CREATED,
+    summary="Attribuer un programme",
+)
+def assign_program(
+    patient_id: uuid.UUID, data: ProgramRequest, session: DbSession, actor: CurrentActor
+) -> Program:
+    """Seulement à un de ses patients. Sans dose, celle de l'exercice s'applique."""
+    program = programs.assign_program(session, actor, patient_id, data)
+    return program_bodies(session, [(program, care.get_therapist(session, actor.user_id))])[0]
+
+
+@router.get("/patients/{patient_id}/programs", summary="Lister les programmes d'un patient")
+def list_programs(patient_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> list[Program]:
+    """Pour un patient suivi, le plus récent d'abord. Chaque lecture est journalisée."""
+    return program_bodies(session, programs.patient_programs(session, actor, patient_id))
+
+
+def program_bodies(session, rows) -> list[Program]:
+    items = programs.program_items(session, [program.id for program, _ in rows])
+    return [program_body(program, author, items[program.id]) for program, author in rows]
+
+
+def program_body(program: ProgramRecord, author: Therapist, items: list) -> Program:
+    return Program(
+        id=program.id,
+        patient_id=program.patient_id,
+        therapist_id=author.id,
+        therapist_name=f"{author.first_name} {author.last_name}",
+        start_date=program.start_date,
+        end_date=program.start_date + timedelta(weeks=program.weeks, days=-1),
+        weeks=program.weeks,
+        notes=programs.read_notes(program),
+        created_at=program.created_at,
+        items=[
+            ProgramItem(
+                id=item.id,
+                exercise_id=exercise.id,
+                name_fr=exercise.name_fr,
+                name_en=exercise.name_en,
+                sets=item.sets,
+                reps=item.reps,
+                frequency=item.frequency,
+                position=item.position,
+            )
+            for item, exercise in items
+        ],
     )
 
 
