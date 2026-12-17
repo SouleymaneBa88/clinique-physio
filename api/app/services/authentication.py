@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import ForbiddenError, UnauthorizedError
+from app.core.errors import AppError, ForbiddenError, UnauthorizedError
 from app.core.passwords import verify_password
 from app.core.tokens import hash_token, new_access_token, new_token
 from app.models import AuditLog, AuthSession, RefreshToken, User
@@ -24,13 +24,17 @@ MAX_LOCK = timedelta(minutes=15)
 FAILURE_MEMORY = timedelta(hours=24)
 
 
-class InvalidCredentialsError(UnauthorizedError):
-    code = "invalid_credentials"
-    message = "Courriel ou mot de passe incorrect"
+class FailedAttemptError(AppError):
+    """Mot de passe ou code refusé."""
 
     def __init__(self, notice: Email | None = None) -> None:
         # Avis au titulaire, quand cet échec vient de bloquer le compte.
         self.notice = notice
+
+
+class InvalidCredentialsError(FailedAttemptError, UnauthorizedError):
+    code = "invalid_credentials"
+    message = "Courriel ou mot de passe incorrect"
 
 
 class EmailNotVerifiedError(ForbiddenError):
@@ -45,6 +49,7 @@ class Tokens:
     client_app: str
     expires_at: datetime
     mfa_required: bool
+    mfa_configured: bool
 
 
 @dataclass(frozen=True)
@@ -53,6 +58,8 @@ class Attempt:
     allowed: bool
     first_lock: bool
     password_hash: str | None
+    previous_lock: datetime | None
+    new_lock: datetime | None
 
 
 def log_in(
@@ -79,8 +86,14 @@ def log_in(
             notice = account_locked_email(user.email, user.language)
         session.commit()
         raise InvalidCredentialsError(notice)
-    user.failed_login_count = 0
-    user.locked_until = None
+    if user.mfa_enabled_at:
+        # Seul le second facteur efface les échecs. Sinon, connaître le mot de passe
+        # suffirait pour remettre le compteur à zéro et essayer des codes sans fin.
+        user.failed_login_count = max(0, user.failed_login_count - 1)
+        if user.locked_until == attempt.new_lock:
+            user.locked_until = attempt.previous_lock
+    else:
+        clear_failures(user)
     if user.email_verified_at is None:
         session.commit()
         # Dit seulement à la personne qui connaît le mot de passe.
@@ -109,22 +122,38 @@ def start_attempt(session: Session, email: str) -> Attempt:
     Des essais simultanés ne peuvent donc pas dépasser la limite. Une connexion réussie
     remet le compteur à zéro.
     """
-    now = datetime.now(UTC)
     user = session.scalar(select(User).where(func.lower(User.email) == email).with_for_update())
     first_lock = False
-    allowed = bool(user and user.is_active and not (user.locked_until and user.locked_until > now))
+    allowed = bool(user and user.is_active and not is_locked(user))
+    previous_lock = user.locked_until if user else None
     if allowed:
-        if user.locked_until and now - user.locked_until > FAILURE_MEMORY:
-            user.failed_login_count = 0
-        user.failed_login_count += 1
-        user.locked_until = None
-        if user.failed_login_count >= MAX_FAILURES:
-            first_lock = user.failed_login_count == MAX_FAILURES
-            user.locked_until = now + lock_duration(user.failed_login_count)
+        first_lock = add_failure(user)
     password_hash = user.password_hash if user else None
+    new_lock = user.locked_until if user else None
     # Libère le compte et la connexion à la base pendant le calcul, volontairement lent.
     session.commit()
-    return Attempt(user, allowed, first_lock, password_hash)
+    return Attempt(user, allowed, first_lock, password_hash, previous_lock, new_lock)
+
+
+def is_locked(user: User) -> bool:
+    return user.locked_until is not None and user.locked_until > datetime.now(UTC)
+
+
+def add_failure(user: User) -> bool:
+    """Compte un échec et bloque au besoin. Vrai si le compte vient d'être bloqué."""
+    now = datetime.now(UTC)
+    if user.locked_until and now - user.locked_until > FAILURE_MEMORY:
+        user.failed_login_count = 0
+    user.failed_login_count += 1
+    user.locked_until = None
+    if user.failed_login_count >= MAX_FAILURES:
+        user.locked_until = now + lock_duration(user.failed_login_count)
+    return user.failed_login_count == MAX_FAILURES
+
+
+def clear_failures(user: User) -> None:
+    user.failed_login_count = 0
+    user.locked_until = None
 
 
 def lock_duration(failures: int) -> timedelta:
@@ -210,7 +239,8 @@ def is_staff(user: User) -> bool:
 
 
 def mfa_required(user: User, auth_session: AuthSession) -> bool:
-    return is_staff(user) and not auth_session.mfa_verified
+    """Obligatoire pour le personnel ; pour un patient, seulement s'il l'a activée."""
+    return (is_staff(user) or user.mfa_enabled_at is not None) and not auth_session.mfa_verified
 
 
 def issue_tokens(session: Session, user: User, auth_session: AuthSession) -> Tokens:
@@ -222,6 +252,7 @@ def issue_tokens(session: Session, user: User, auth_session: AuthSession) -> Tok
         client_app=auth_session.client_app,
         expires_at=auth_session.expires_at,
         mfa_required=mfa_required(user, auth_session),
+        mfa_configured=user.mfa_enabled_at is not None,
     )
 
 

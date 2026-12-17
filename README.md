@@ -45,6 +45,7 @@ API, sur http://localhost:8010 (documentation : http://localhost:8010/api/docs) 
 ```bash
 cd api
 cp .env.example .env
+sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=$(openssl rand -base64 32)|" .env
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/alembic upgrade head
@@ -59,6 +60,12 @@ read -rs SEED_PASSWORD && export SEED_PASSWORD
 ```
 
 Le script se relance sans créer de doublon. Sur une base distante, il exige l'option `--remote`. Comptes : `admin@example.com`, `accueil@example.com`, `therapeute1@example.com` à `therapeute6@example.com`, `patient01@example.com` à `patient50@example.com`.
+
+Le personnel configure la vérification en deux étapes à sa première connexion. Si un téléphone est perdu, après avoir vérifié l'identité de la personne :
+
+```bash
+.venv/bin/python -m scripts.reset_mfa therapeute1@example.com
+```
 
 Les courriels envoyés en local arrivent dans Mailpit, sur http://localhost:8025.
 

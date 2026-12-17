@@ -1,3 +1,4 @@
+import base64
 import os
 
 TEST_DATABASE_URL = os.environ.get(
@@ -11,6 +12,7 @@ os.environ["CORS_ORIGINS"] = '["http://localhost:5175"]'
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["MIGRATION_DATABASE_URL"] = TEST_DATABASE_URL
 # Aucun test ne doit envoyer de vrai courriel.
+os.environ["ENCRYPTION_KEY"] = base64.b64encode(bytes(32)).decode()
 os.environ["SMTP_HOST"] = ""
 os.environ["BREVO_API_KEY"] = ""
 

@@ -73,6 +73,34 @@ PASSWORD_CHANGED = {
     ),
 }
 
+MFA_ENABLED = {
+    "fr": (
+        "Vérification en deux étapes activée",
+        "Bonjour,\n\nLa vérification en deux étapes vient d'être activée sur votre compte : un "
+        "code sera demandé à chaque connexion.\n\nSi ce n'est pas vous, changez votre mot de passe "
+        "et avertissez la clinique : {link}\n\n",
+    ),
+    "en": (
+        "Two-step verification turned on",
+        "Hello,\n\nTwo-step verification was just turned on for your account: a code will be "
+        "required at each sign-in.\n\nIf this was not you, change your password and tell the "
+        "clinic: {link}\n\n",
+    ),
+}
+MFA_DISABLED = {
+    "fr": (
+        "Vérification en deux étapes désactivée",
+        "Bonjour,\n\nLa vérification en deux étapes vient d'être désactivée sur votre "
+        "compte.\n\n"
+        "Si ce n'est pas vous, changez votre mot de passe : {link}\n\n",
+    ),
+    "en": (
+        "Two-step verification turned off",
+        "Hello,\n\nTwo-step verification was just turned off for your account.\n\n"
+        "If this was not you, change your password: {link}\n\n",
+    ),
+}
+
 
 def build(texts: dict[str, tuple[str, str]], to: str, language: str, path: str) -> Email:
     subject, body = texts[language]
@@ -99,3 +127,7 @@ def reset_password_email(to: str, language: str, token: str) -> Email:
 
 def password_changed_email(to: str, language: str) -> Email:
     return build(PASSWORD_CHANGED, to, language, "/mot-de-passe-oublie")
+
+
+def mfa_email(to: str, language: str, enabled: bool) -> Email:
+    return build(MFA_ENABLED if enabled else MFA_DISABLED, to, language, "/mot-de-passe-oublie")

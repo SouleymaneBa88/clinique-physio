@@ -1,7 +1,14 @@
 from datetime import date
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, SecretStr, StrictBool, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    SecretStr,
+    StrictBool,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 from pydantic.functional_validators import AfterValidator
 
 from app.core.clinic_time import clinic_today
@@ -18,6 +25,11 @@ def require_consent(value: bool) -> bool:
     return value
 
 
+class EmergencyContact(StrictModel):
+    name: Name
+    phone: Phone
+
+
 class RegisterRequest(StrictModel):
     email: Email
     password: SecretStr
@@ -26,6 +38,7 @@ class RegisterRequest(StrictModel):
     date_of_birth: IsoDate
     phone: Phone
     language: Literal["fr", "en"] = "fr"
+    emergency_contact: EmergencyContact | None = None
     accept_privacy_policy: Annotated[StrictBool, AfterValidator(require_consent)]
     accept_electronic_communications: StrictBool = False
 
@@ -76,8 +89,10 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"  # noqa: S105 - type de jeton, pas un secret
     expires_in: int
-    # Vrai pour un membre du personnel qui n'a pas encore fourni son second facteur.
+    # Vrai tant que le second facteur attendu n'a pas été fourni.
     mfa_required: bool
+    # Faux : l'application propose la configuration ; vrai : elle demande le code.
+    mfa_configured: bool
     # Absent pour le web, qui le reçoit dans un témoin illisible par JavaScript.
     refresh_token: str | None = None
 
@@ -87,6 +102,17 @@ class AccountResponse(BaseModel):
     role: str
     language: str
     mfa_required: bool
+    mfa_configured: bool
+
+
+class MfaCodeRequest(StrictModel):
+    code: Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
+
+
+class MfaSetupResponse(BaseModel):
+    # Montré une seule fois, pour l'application d'authentification.
+    secret: str
+    otpauth_uri: str
 
 
 class MessageResponse(BaseModel):
