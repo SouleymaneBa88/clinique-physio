@@ -193,10 +193,20 @@ def model_answer(
 
 
 def retrieve(
-    session: Session, embedder: Embedder, question: str, language: Language
+    session: Session,
+    embedder: Embedder,
+    question: str,
+    language: Language,
+    top_k: int | None = None,
+    min_score: float | None = None,
 ) -> list[Passage]:
-    """Les k fragments les plus proches, dans la langue de la question, au-dessus du seuil."""
+    """Les k fragments les plus proches, dans la langue de la question, au-dessus du seuil.
+
+    L'évaluation passe ses propres k et seuil pour mesurer la récupération seule.
+    """
     settings = get_settings()
+    top_k = settings.rag_top_k if top_k is None else top_k
+    min_score = settings.rag_min_score if min_score is None else min_score
     [vector] = embedder.embed([question], "RETRIEVAL_QUERY")
     distance = DocumentChunk.embedding.cosine_distance(vector)
     rows = session.execute(
@@ -204,12 +214,12 @@ def retrieve(
         .join(KbDocument, KbDocument.id == DocumentChunk.document_id)
         .where(KbDocument.language == language)
         .order_by(distance)
-        .limit(settings.rag_top_k)
+        .limit(top_k)
     ).all()
     return [
         Passage(source_id, title, content, 1 - gap)
         for source_id, title, content, gap in rows
-        if 1 - gap >= settings.rag_min_score
+        if 1 - gap >= min_score
     ]
 
 
