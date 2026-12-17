@@ -11,6 +11,8 @@ dependencies = [
     "psycopg[binary]>=3.3,<4",
     "pydantic-settings>=2.16,<3",
     "argon2-cffi>=25,<26",
+    "email-validator>=2.4,<3",
+    "httpx>=0.29,<1",
     "tzdata",
 ]
 
@@ -18,7 +20,6 @@ dependencies = [
 dev = [
     "pytest>=9,<10",
     "pytest-cov>=7,<8",
-    "httpx>=0.29,<1",
     "ruff>=0.17,<1",
     "bandit>=1.9,<2",
     "pip-audit>=2.10,<3",
@@ -30,6 +31,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["core/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

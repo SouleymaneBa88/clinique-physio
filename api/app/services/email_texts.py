@@ -1,0 +1,47 @@
+"""Textes des courriels. Aucun ne contient d'information clinique (RA-B-08)."""
+
+from app.core.config import get_settings
+from app.services.email import Email
+
+SIGNATURE = "Clinique Physio Mont-Royal"
+
+VERIFY = {
+    "fr": (
+        "Confirmez votre adresse courriel",
+        "Bonjour,\n\nPour activer votre compte, ouvrez ce lien dans les 24 heures :\n{link}\n\n"
+        "Si vous n'avez pas créé de compte, ignorez ce message.\n\n",
+    ),
+    "en": (
+        "Confirm your email address",
+        "Hello,\n\nTo activate your account, open this link within 24 hours:\n{link}\n\n"
+        "If you did not create an account, ignore this message.\n\n",
+    ),
+}
+ALREADY_REGISTERED = {
+    "fr": (
+        "Vous avez déjà un compte",
+        "Bonjour,\n\nUne inscription a été demandée avec votre adresse, mais vous avez déjà un "
+        "compte.\nPour vous connecter : {link}\n\n"
+        "Si cette demande ne vient pas de vous, aucune action n'est nécessaire.\n\n",
+    ),
+    "en": (
+        "You already have an account",
+        "Hello,\n\nSomeone tried to sign up with your address, but you already have an account.\n"
+        "To sign in: {link}\n\nIf this was not you, no action is needed.\n\n",
+    ),
+}
+
+
+def build(texts: dict[str, tuple[str, str]], to: str, language: str, path: str) -> Email:
+    subject, body = texts[language]
+    link = f"{get_settings().public_web_url.rstrip('/')}{path}"
+    return Email(to=to, subject=subject, body=body.format(link=link) + SIGNATURE)
+
+
+def verification_email(to: str, language: str, token: str) -> Email:
+    # Après « # », le jeton n'est envoyé à aucun serveur et n'apparaît dans aucun journal.
+    return build(VERIFY, to, language, f"/verifier-courriel#jeton={token}")
+
+
+def already_registered_email(to: str, language: str) -> Email:
+    return build(ALREADY_REGISTERED, to, language, "/connexion")

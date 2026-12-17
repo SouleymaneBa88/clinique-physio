@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,14 @@ class Settings(BaseSettings):
     migration_database_url: str | None = None
     cors_origins: list[str] = []
     log_level: str = "INFO"
+
+    # Adresse du site, utilisée dans les liens envoyés par courriel.
+    public_web_url: str = "http://localhost:5175"
+    email_from: str = "ne-pas-repondre@example.com"
+    # En ligne, Brevo envoie par HTTPS ; en local, Mailpit reçoit par SMTP.
+    brevo_api_key: SecretStr | None = None
+    smtp_host: str | None = None
+    smtp_port: int = 1025
 
     @field_validator("database_url", "migration_database_url")
     @classmethod

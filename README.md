@@ -60,6 +60,8 @@ read -rs SEED_PASSWORD && export SEED_PASSWORD
 
 Le script se relance sans créer de doublon. Sur une base distante, il exige l'option `--remote`. Comptes : `admin@example.com`, `accueil@example.com`, `therapeute1@example.com` à `therapeute6@example.com`, `patient01@example.com` à `patient50@example.com`.
 
+Les courriels envoyés en local arrivent dans Mailpit, sur http://localhost:8025.
+
 Web, sur http://localhost:5175 :
 
 ```bash
