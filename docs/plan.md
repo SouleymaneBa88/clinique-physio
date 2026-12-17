@@ -108,16 +108,101 @@ Chacune fera l'objet d'un ADR dans la tâche 09.
 | Bureau | WPF, avec les ViewModels dans un projet séparé sans interface | Recommandé par le cahier, et cette partie se teste sous Linux |
 | Hébergement | Vercel (web), Render (API), Neon (base) | Cités par le cahier, offres gratuites. La base gratuite de Render expire après 30 jours, pas celle de Neon |
 
-## 5. Suite du projet
+## 5. Découpage de L2
 
-**L2**
-1. Retenue de 10 min, paiement Stripe, webhook signé et idempotent (B-BKG-01, 03, 04)
-2. Machine à états, report, annulation et règle des 24 h (B-BKG-05 à 07, B-D2)
-3. Notes SOAP chiffrées et auditées (B-CLN-01, 02, 04, 05, B-D3)
-4. Exercices sur le web et le mobile (B-EXE-01 à 03)
-5. Accueil sur le bureau : réservation, arrivée, absence (B-FRD-01 à 03)
-6. RAG v1 : au moins 25 documents, citations, 20 questions d'évaluation
-7. Couverture de l'API d'au moins 60 %
+But (section 9.2 du cahier) : le cœur transactionnel reste correct sous pression, et l'assistant fonctionne sur un contenu fictif réaliste, avec une qualité mesurée. Étiquette `v0.2.0`, fin de la semaine 6.
+
+### Avant de commencer
+
+| Élément | État |
+|---|---|
+| `v0.1.0` publiée : aucun code de L2 dans `main` avant | À faire |
+| Approbation de #98 (PostgreSQL 18) et #122 (Avalonia) | Demandée |
+| Compte Stripe en mode test | À créer |
+| Clé du modèle de langage fournie par le cours | À demander |
+| API refusant de démarrer sans clé de chiffrement (#126) | PR #127 |
+| Rotation de la clé de chiffrement (#128) | PR #129 |
+
+### Lot 7 : réservation et paiement
+
+| N° | Tâche | Exigence | Dépend de | Taille | Terminé quand |
+|---|---|---|---|---|---|
+| 01 | Route de retenue d'une plage : évaluation initiale exigée d'un nouveau patient, 3 rendez-vous futurs et 60 jours au plus | B-BKG-01, 03, RA-B-04, RA-B-05 | | M | 30 demandes simultanées : 1 réussite, 29 refus 409 |
+| 02 | Libération des retenues après 10 min, sans tâche planifiée (l'API gratuite dort) | B-BKG-03 | 01 | P | Une plage retenue puis abandonnée redevient libre |
+| 03 | Paiements : tables `payments` et `payment_events`, Stripe Checkout en mode test, ADR | B-BKG-04 | 01 | G | Le patient arrive sur la page de paiement Stripe |
+| 04 | Webhook Stripe signé et idempotent : `pending_payment` → `confirmed` | B-BKG-04 | 03 | M | Signature fausse refusée ; même événement reçu deux fois traité une fois |
+| 05 | Machine à états unique, chaque transition journalisée avec son auteur | B-BKG-05 | 01 | M | Transition interdite refusée ; historique complet |
+| 06 | Report et annulation par le patient, règle des 24 h, remboursement test | B-BKG-06, RA-B-03 | 04, 05 | G | Règle testée à la limite des 24 h, y compris aux changements d'heure |
+| 07 | Défi B-D2 : heures stockées en UTC, affichées à Montréal | B-BKG-07, B-D2 | 06 | P | `challenges.md` : plages, affichage et règle des 24 h en mars et en novembre |
+
+### Lot 8 : réservation dans les clients
+
+| N° | Tâche | Exigence | Dépend de | Taille | Terminé quand |
+|---|---|---|---|---|---|
+| 08 | Web : assistant de réservation (service, thérapeute, date, plage, paiement) et « Mes rendez-vous » avec report et annulation | B-BKG-01, 06 | 04, 06 | G | Parcours complet en FR et en EN, frais annoncés avant d'annuler |
+| 09 | Mobile : réserver, reporter, annuler | B-BKG-01, 06 | 08 | M | Même parcours sur un téléphone |
+
+### Lot 9 : dossier clinique
+
+| N° | Tâche | Exigence | Dépend de | Taille | Terminé quand |
+|---|---|---|---|---|---|
+| 10 | Table `clinical_notes` : contenu chiffré, version, addenda, signature ; aucun droit DELETE ; champ ajouté au script de rotation | B-CLN-02, RA-B-07 | #128 | M | Suppression refusée par PostgreSQL ; test de rotation au vert |
+| 11 | Liste des patients du thérapeute et historique de leurs rendez-vous | B-CLN-01 | | P | Seulement les patients liés par une relation de soins |
+| 12 | Notes SOAP : écrire et lire, chaque accès dans le journal d'audit | B-CLN-02, 04 | 10, 11 | M | Contenu illisible dans la base ; qui, quoi, quand, IP et application journalisés |
+| 13 | Défi B-D3 : contrôle d'accès aux notes et aux reçus | B-CLN-05, B-D3 | 12 | M | Thérapeute A refusé sur les patients de B, accueil et admin refusés, patient refusé sur le reçu d'un autre : un test par cas |
+| 14 | Web : espace thérapeute (patients, dossier, éditeur SOAP) | B-CLN-01, 02 | 12 | G | Pages cliniques en « no-cache », rien dans le stockage du navigateur |
+
+### Lot 10 : programmes d'exercices
+
+| N° | Tâche | Exigence | Dépend de | Taille | Terminé quand |
+|---|---|---|---|---|---|
+| 15 | Tables des exercices, programmes et séances ; bibliothèque fictive FR/EN | B-EXE-01 | | M | Bibliothèque chargée par le script de données |
+| 16 | Le thérapeute attribue un programme (API et web) | B-EXE-02 | 11, 15 | M | Seulement à ses propres patients |
+| 17 | Le patient suit son programme (web et mobile) : séance cochée, douleur de 0 à 10 | B-EXE-03 | 16 | G | Fonctionne sur le mobile ; un patient ne voit que son programme |
+
+### Lot 11 : accueil sur le bureau
+
+| N° | Tâche | Exigence | Dépend de | Taille | Terminé quand |
+|---|---|---|---|---|---|
+| 18 | Horaire du jour en colonnes par thérapeute, couleurs selon le statut | B-FRD-01 | | M | Couleurs doublées d'un texte (accessibilité) |
+| 19 | Réserver, reporter ou annuler pour un patient ; recherche par nom, téléphone ou date de naissance | B-FRD-02 | 05, 06 | G | Réservation téléphonique confirmée avec dépôt à payer à l'arrivée (RA-B-02) |
+| 20 | Arrivée (`checked_in`) et absence (`no_show` 15 min après l'heure prévue) | B-FRD-03 | 05 | M | Absence refusée avant 15 min |
+
+### Lot 12 : assistant conversationnel (RAG v1)
+
+| N° | Tâche | Exigence | Dépend de | Taille | Terminé quand |
+|---|---|---|---|---|---|
+| 21 | ADR : modèle de langage, embeddings, découpage, garde-fous ; aucune donnée patient dans la base de connaissances | Section 7 | clé fournie | P | Décision écrite et justifiée |
+| 22 | Base de connaissances dans `/rag/sources` : politiques, assurances, information générale, services | B.9.1, section 7.1 | | G | ≥ 25 documents FR et EN, ≥ 15 000 mots, métadonnées |
+| 23 | Ingestion : fragments de 300 à 800 jetons avec chevauchement, table `document_chunks` (pgvector, index HNSW), réingestion idempotente | Section 7.1 | 21, 22 | M | Deux ingestions de suite ne créent aucun doublon |
+| 24 | Récupération et génération : citations, « je ne sais pas », refus du diagnostic, 911 et 811, injection d'invite neutralisée, débit limité, journaux masqués et conservés 30 jours | B.9.2, ENF-05, ENF-07 | 23 | G | Première réponse en moins de 8 s ; les 5 exemples de B.9.3 se comportent comme prévu |
+| 25 | Widget de clavardage sur le web, rétroaction utile / pas utile | Section 7.1 | 24 | M | Indique qu'il s'agit d'un assistant automatisé (Loi 25) |
+| 26 | Évaluation : 20 questions dont 5 refus, script des métriques | Section 7.2 | 24 | M | Tableau : succès @k, exactitude, citations, refus, latence médiane et 95e centile |
+
+### Lot 13 : qualité et remise
+
+| N° | Tâche | Dépend de | Taille | Terminé quand |
+|---|---|---|---|---|
+| 27 | Rapport de tests : couverture de l'API, tests critiques, tests de charge (Locust ou k6) et de concurrence | 06, 13 | M | Couverture ≥ 60 % ; temps médian < 300 ms en lecture (ENF-07) |
+| 28 | Documentation : modèle de données, ADR, OpenAPI, modèle de menaces (paiement, notes, RAG), README | toutes | M | Section 9.2, artefact 5 |
+| 29 | Gestion : rapports des sprints 4 à 6, vélocité, feuilles de temps, risques, rétrospectives | | M | Section 9.2, artefact 6 |
+| 30 | Recette en ligne, `v0.2.0`, démonstration de 25 min | toutes | M | Fonctions de L2 vérifiées en ligne sur les trois clients |
+
+### Répartition sur les semaines (section 10 du cahier)
+
+| Semaine | Contenu |
+|---|---|
+| 4 | Lot 7 (réservation, Stripe, webhook, machine à états) ; tâche 21 et début de la base de connaissances (22) |
+| 5 | Défis B-D2 et B-D3 ; lots 9, 10 et 11 ; ingestion et récupération (23, 24) ; lot 8 |
+| 6 | Widget et évaluation (25, 26) ; lot 13 ; recette et démonstration |
+
+**Chemin le plus long :** 01 → 03 → 04 → 06 → 08 → 30. Le RAG avance en parallèle dès que la clé du modèle de langage est disponible.
+
+### Hors de L2
+
+Rappels (B-BKG-08), reçus PDF (B-BKG-10), addenda signés (B-CLN-03), graphique d'adhésion (B-EXE-04) et autres Should : L3.
+
+## 6. Suite du projet
 
 **L3**
 1. Administration et journal d'audit (B-ADM-01, 03)
@@ -127,7 +212,7 @@ Chacune fera l'objet d'un ADR dans la tâche 09.
 5. Défis B-D4 et B-D7, audit OWASP, rapport ZAP, restauration testée
 6. Couverture d'au moins 70 %, guides, vidéo, présentation finale
 
-## 6. Risques propres à L1
+## 7. Risques propres à L1
 
 | Risque | Réponse |
 |---|---|
@@ -137,7 +222,7 @@ Chacune fera l'objet d'un ADR dans la tâche 09.
 | Envoi de courriels bloqué chez l'hébergeur | Utiliser un fournisseur avec une API HTTP, à valider dès la tâche 06 |
 | Protection de `main` ou CodeQL absents d'un dépôt privé gratuit | Dépôt public, ou plan fourni par l'organisation du cours |
 
-## 7. Règles de travail
+## 8. Règles de travail
 
 - Une tâche est terminée selon la section 11 du cahier : PR révisée, CI au vert, tests, FR et EN, déployée et vérifiée.
 - Chaque membre doit pouvoir expliquer chaque ligne qu'il soumet (section 13).
