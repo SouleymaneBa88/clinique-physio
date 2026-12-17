@@ -839,6 +839,193 @@
         ]
       }
     },
+    "/api/v1/therapist/schedule": {
+      "get": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Lire son horaire",
+        "description": "Seulement ses propres rendez-vous. Chaque consultation est journalisée.",
+        "operationId": "read_schedule_api_v1_therapist_schedule_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Jour à la clinique",
+              "title": "Date"
+            },
+            "description": "Jour à la clinique"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TherapistSchedule"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/therapist/patients": {
+      "get": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Lister ses patients",
+        "description": "Seulement les patients liés par une relation de soins, triés par nom.",
+        "operationId": "list_patients_api_v1_therapist_patients_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CarePatient_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/therapist/patients/{patient_id}/appointments": {
+      "get": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Lire l'historique des rendez-vous d'un patient",
+        "description": "Avec tous les thérapeutes, le plus récent d'abord. Répond 404 sans relation de soins.",
+        "operationId": "read_patient_history_api_v1_therapist_patients__patient_id__appointments_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PatientVisit_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/therapist/patients/{patient_id}": {
       "get": {
         "tags": [
@@ -1337,36 +1524,6 @@
         ]
       }
     },
-    "/api/v1/therapist/schedule": {
-      "get": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Lire son horaire",
-        "description": "Prévu pour L2. Accès : Thérapeute.",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        }
-      }
-    },
-    "/api/v1/therapist/patients": {
-      "get": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Lister ses patients",
-        "description": "Prévu pour L2. Accès : Thérapeute (relation de soins).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        }
-      }
-    },
     "/api/v1/therapist/appointments/{id}/notes": {
       "post": {
         "tags": [
@@ -1728,6 +1885,63 @@
           "absences"
         ],
         "title": "AvailabilityResponse"
+      },
+      "CarePatient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Of Birth"
+          },
+          "last_visit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Visit"
+          },
+          "next_visit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Visit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "date_of_birth",
+          "last_visit",
+          "next_visit"
+        ],
+        "title": "CarePatient",
+        "description": "Ligne de la liste des patients d'un thérapeute : ni téléphone ni contact d'urgence."
       },
       "CreatedAbsence": {
         "properties": {
@@ -2123,6 +2337,37 @@
         ],
         "title": "MfaSetupResponse"
       },
+      "Page_CarePatient_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CarePatient"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[CarePatient]"
+      },
       "Page_PatientAppointment_": {
         "properties": {
           "items": {
@@ -2153,6 +2398,37 @@
           "offset"
         ],
         "title": "Page[PatientAppointment]"
+      },
+      "Page_PatientVisit_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PatientVisit"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[PatientVisit]"
       },
       "Page_ServiceItem_": {
         "properties": {
@@ -2317,6 +2593,59 @@
           "emergency_contact"
         ],
         "title": "PatientRecord"
+      },
+      "PatientVisit": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "therapist_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Therapist Id"
+          },
+          "therapist_name": {
+            "type": "string",
+            "title": "Therapist Name"
+          },
+          "service_name_fr": {
+            "type": "string",
+            "title": "Service Name Fr"
+          },
+          "service_name_en": {
+            "type": "string",
+            "title": "Service Name En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "start",
+          "end",
+          "status",
+          "therapist_id",
+          "therapist_name",
+          "service_name_fr",
+          "service_name_en"
+        ],
+        "title": "PatientVisit",
+        "description": "Rendez-vous de l'historique d'un patient, avec n'importe quel thérapeute."
       },
       "RefreshRequest": {
         "properties": {
@@ -2541,6 +2870,71 @@
         ],
         "title": "SlotsResponse"
       },
+      "TherapistAppointment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "service_name_fr": {
+            "type": "string",
+            "title": "Service Name Fr"
+          },
+          "service_name_en": {
+            "type": "string",
+            "title": "Service Name En"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "start",
+          "end",
+          "status",
+          "patient_id",
+          "patient_name",
+          "service_name_fr",
+          "service_name_en",
+          "room"
+        ],
+        "title": "TherapistAppointment",
+        "description": "Ligne de son propre horaire."
+      },
       "TherapistItem": {
         "properties": {
           "id": {
@@ -2622,6 +3016,28 @@
         ],
         "title": "TherapistItem",
         "description": "Profil public : ni courriel, ni numéro de permis, ni identifiant de compte."
+      },
+      "TherapistSchedule": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/TherapistAppointment"
+            },
+            "type": "array",
+            "title": "Appointments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "appointments"
+        ],
+        "title": "TherapistSchedule"
       },
       "TokenResponse": {
         "properties": {

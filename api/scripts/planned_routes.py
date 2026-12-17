@@ -18,8 +18,6 @@ PLANNED_ROUTES = [
     ("get", "/me/program", "Lire son programme d'exercices", PATIENT, "L2"),
     ("post", "/me/program/logs", "Noter une séance d'exercices", PATIENT, "L2"),
     ("get", "/me/receipts/{id}.pdf", "Télécharger un reçu", PATIENT, "L3"),
-    ("get", "/therapist/schedule", "Lire son horaire", "Thérapeute", "L2"),
-    ("get", "/therapist/patients", "Lister ses patients", THERAPIST, "L2"),
     ("post", "/therapist/appointments/{id}/notes", "Rédiger une note", THERAPIST, "L2"),
     ("get", "/therapist/notes/{id}", "Lire une note", THERAPIST, "L2"),
     ("post", "/therapist/patients/{id}/programs", "Attribuer un programme", THERAPIST, "L2"),

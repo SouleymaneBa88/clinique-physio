@@ -21,6 +21,7 @@ GROUPS = {
     "/admin/": "admin",
     "/desk/": "receptionist",
     "/me/": "patient",
+    "/appointments/": "patient",
 }
 
 

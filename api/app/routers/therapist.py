@@ -1,6 +1,7 @@
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.models import AvailabilityException
 from app.routers.dependencies import CurrentActor, DbSession, require_role
@@ -12,13 +13,93 @@ from app.schemas.availability import (
     WeeklyPeriod,
     WeeklySchedule,
 )
-from app.schemas.patients import PatientRecord
-from app.services import availability, care, patients
+from app.schemas.fields import IsoDate
+from app.schemas.pages import Page, Paging
+from app.schemas.patients import CarePatient, PatientRecord
+from app.schemas.schedule import PatientVisit, TherapistAppointment, TherapistSchedule
+from app.services import availability, care, patients, schedule
 
 # Le rôle est exigé pour tout le groupe : une nouvelle route ne peut pas l'oublier.
 router = APIRouter(
     prefix="/therapist", tags=["Thérapeute"], dependencies=[Depends(require_role("therapist"))]
 )
+
+
+@router.get("/schedule", summary="Lire son horaire")
+def read_schedule(
+    session: DbSession,
+    actor: CurrentActor,
+    day: Annotated[IsoDate, Query(alias="date", description="Jour à la clinique")],
+) -> TherapistSchedule:
+    """Seulement ses propres rendez-vous. Chaque consultation est journalisée."""
+    therapist = care.get_therapist(session, actor.user_id)
+    return TherapistSchedule(
+        date=day,
+        appointments=[
+            TherapistAppointment(
+                id=appointment.id,
+                start=appointment.during.lower,
+                end=appointment.during.upper,
+                status=appointment.status,
+                patient_id=patient.id,
+                patient_name=f"{patient.first_name} {patient.last_name}",
+                service_name_fr=service.name_fr,
+                service_name_en=service.name_en,
+                room=room.name if room else None,
+            )
+            for appointment, patient, service, room in schedule.therapist_schedule(
+                session, actor, therapist.id, day
+            )
+        ],
+    )
+
+
+@router.get("/patients", summary="Lister ses patients")
+def list_patients(session: DbSession, actor: CurrentActor, page: Paging) -> Page[CarePatient]:
+    """Seulement les patients liés par une relation de soins, triés par nom."""
+    rows, total = care.list_patients(session, actor, page.limit, page.offset)
+    return Page[CarePatient](
+        items=[
+            CarePatient(
+                id=patient.id,
+                first_name=patient.first_name,
+                last_name=patient.last_name,
+                date_of_birth=patient.date_of_birth,
+                last_visit=last_visit,
+                next_visit=next_visit,
+            )
+            for patient, last_visit, next_visit in rows
+        ],
+        total=total,
+        **page.model_dump(),
+    )
+
+
+@router.get(
+    "/patients/{patient_id}/appointments", summary="Lire l'historique des rendez-vous d'un patient"
+)
+def read_patient_history(
+    patient_id: uuid.UUID, session: DbSession, actor: CurrentActor, page: Paging
+) -> Page[PatientVisit]:
+    """Avec tous les thérapeutes, le plus récent d'abord. Répond 404 sans relation de soins."""
+    rows, total = care.patient_history(session, actor, patient_id, page.limit, page.offset)
+    return Page[PatientVisit](
+        items=[
+            PatientVisit(
+                id=appointment.id,
+                start=appointment.during.lower,
+                end=appointment.during.upper,
+                status=appointment.status,
+                therapist_id=therapist.id,
+                therapist_name=f"{therapist.first_name} {therapist.last_name}",
+                service_name_fr=service.name_fr,
+                service_name_en=service.name_en,
+            )
+            for appointment, therapist, service in rows
+        ],
+        total=total,
+        **page.model_dump(),
+    )
 
 
 @router.get("/patients/{patient_id}", summary="Ouvrir le dossier d'un de ses patients")

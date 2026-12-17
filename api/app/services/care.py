@@ -1,17 +1,20 @@
 """Relation de soins : qui peut ouvrir le dossier d'un patient (B-AUTH-05, RA-B-06)."""
 
 import uuid
+from datetime import UTC, datetime
 
-from sqlalchemy import ColumnElement, delete, exists, or_, select
+from sqlalchemy import ColumnElement, Row, delete, exists, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.errors import ForbiddenError, NotFoundError
-from app.models import Appointment, CareAssignment, Patient, Therapist
+from app.models import Appointment, CareAssignment, Patient, Service, Therapist
 from app.services.audit import Actor, record_access
 
 # États autorisés plutôt qu'exclus : un futur état ne donnera aucun accès par oubli.
 VISIT_STATUSES = ("confirmed", "checked_in", "completed", "no_show")
+# Une plage retenue ou non payée n'est pas encore un rendez-vous ; une annulation, si.
+HISTORY_STATUSES = (*VISIT_STATUSES, "cancelled_by_patient", "cancelled_by_clinic")
 
 
 class PatientNotFoundError(NotFoundError):
@@ -52,20 +55,81 @@ def in_care_of(therapist_id: uuid.UUID) -> ColumnElement[bool]:
 
 def open_record(session: Session, actor: Actor, patient_id: uuid.UUID) -> Patient:
     """Dossier d'un patient suivi par ce thérapeute. Chaque accès est journalisé, même refusé."""
+    patient = check_care(session, actor, patient_id, "patient.read")
+    # Enregistré avant de répondre : sans trace, pas de dossier (D4).
+    session.commit()
+    return patient
+
+
+def check_care(session: Session, actor: Actor, patient_id: uuid.UUID, action: str) -> Patient:
+    """Patient suivi par ce thérapeute, ou 404. Ajoute l'accès au journal ; l'appelant
+    fait le commit. Un refus est enregistré tout de suite.
+    """
     therapist = get_therapist(session, actor.user_id)
     patient = session.scalar(
         select(Patient).where(Patient.id == patient_id, in_care_of(therapist.id))
     )
     if patient is None:
         if session.get(Patient, patient_id):
-            record_access(session, actor, "patient.read_denied", patient_id)
+            record_access(session, actor, f"{action}_denied", patient_id)
             session.commit()
         # Même réponse pour un patient inconnu et pour celui d'un collègue.
         raise PatientNotFoundError
-    record_access(session, actor, "patient.read", patient_id)
-    # Enregistré avant de répondre : sans trace, pas de dossier (D4).
-    session.commit()
+    record_access(session, actor, action, patient_id)
     return patient
+
+
+def list_patients(session: Session, actor: Actor, limit: int, offset: int) -> tuple[list[Row], int]:
+    """Patients suivis par ce thérapeute (B-CLN-01), avec leur dernière et prochaine visite."""
+    therapist = get_therapist(session, actor.user_id)
+    now = datetime.now(UTC)
+    start = func.lower(Appointment.during)
+    mine = (Appointment.patient_id == Patient.id, Appointment.therapist_id == therapist.id)
+    last_visit = (
+        select(func.max(start))
+        .where(*mine, Appointment.status.in_(("checked_in", "completed")), start <= now)
+        .scalar_subquery()
+    )
+    next_visit = (
+        select(func.min(start))
+        .where(*mine, Appointment.status == "confirmed", start > now)
+        .scalar_subquery()
+    )
+    query = select(Patient, last_visit, next_visit).where(in_care_of(therapist.id))
+    total = session.scalar(
+        select(func.count()).select_from(Patient).where(in_care_of(therapist.id))
+    )
+    rows = session.execute(
+        query.order_by(Patient.last_name, Patient.first_name, Patient.id)
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    record_access(session, actor, "therapist.patients_read", None)
+    session.commit()
+    return list(rows), total or 0
+
+
+def patient_history(
+    session: Session, actor: Actor, patient_id: uuid.UUID, limit: int, offset: int
+) -> tuple[list[Row], int]:
+    """Rendez-vous d'un patient suivi, avec tous les thérapeutes : le plus récent d'abord."""
+    check_care(session, actor, patient_id, "patient.history_read")
+    query = (
+        select(Appointment, Therapist, Service)
+        .join(Therapist, Therapist.id == Appointment.therapist_id)
+        .join(Service, Service.id == Appointment.service_id)
+        .where(Appointment.patient_id == patient_id, Appointment.status.in_(HISTORY_STATUSES))
+    )
+    total = session.scalar(
+        select(func.count()).select_from(query.with_only_columns(Appointment.id).subquery())
+    )
+    rows = session.execute(
+        query.order_by(func.lower(Appointment.during).desc(), Appointment.id)
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    session.commit()
+    return list(rows), total or 0
 
 
 def assign(session: Session, actor: Actor, therapist_id: uuid.UUID, patient_id: uuid.UUID) -> None:
