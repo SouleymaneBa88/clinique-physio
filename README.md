@@ -88,7 +88,7 @@ npm ci
 npm start
 ```
 
-Bureau, sous Windows (URL de l'API dans `Clinique.Desktop/appsettings.json`) :
+Bureau, sous Windows. L'application utilise l'API en ligne ; pour une API locale, mettre `http://127.0.0.1:8010` dans `Clinique.Desktop/appsettings.json` (hors du poste, seul `https://` est accepté) :
 
 ```bash
 cd desktop

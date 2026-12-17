@@ -3,11 +3,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:text="clr-namespace:Clinique.Core.Resources;assembly=Clinique.Core"
         Title="{x:Static text:Strings.AppTitle}"
-        Width="900" Height="600" FontSize="14">
-    <StackPanel Margin="24">
-        <TextBlock Text="{Binding ConnectionStatus}" Margin="0,0,0,16" />
-        <Button Content="{x:Static text:Strings.CheckConnection}"
-                Command="{Binding CheckConnectionCommand}"
-                HorizontalAlignment="Left" Padding="16,8" />
-    </StackPanel>
+        Width="1100" Height="700" MinWidth="640" MinHeight="480" FontSize="14">
+    <DockPanel Margin="24">
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Button DockPanel.Dock="Right" Content="{x:Static text:Strings.LogOut}" Command="{Binding LogOutCommand}"
+                    Visibility="{Binding IsLoggedIn, Converter={StaticResource VisibleIfTrue}}" />
+            <Button DockPanel.Dock="Right" Content="{x:Static text:Strings.CheckConnection}"
+                    Command="{Binding CheckConnectionCommand}" Margin="0,0,8,0" />
+            <TextBlock Text="{Binding ConnectionStatus}" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ContentControl Content="{Binding Screen}" Focusable="False" />
+        </ScrollViewer>
+    </DockPanel>
 </Window>
