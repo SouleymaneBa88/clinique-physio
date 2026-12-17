@@ -13,12 +13,13 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from cryptography.exceptions import InvalidTag
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_engine
 from app.core.encryption import reencrypt
-from app.models import AuditLog, Patient, User
+from app.models import AuditLog, ClinicalNote, Patient, User
+from app.services.clinical_notes import note_context
 from app.services.mfa import secret_context
 from app.services.patients import contact_context
 
@@ -36,6 +37,7 @@ class EncryptedField:
 FIELDS = [
     EncryptedField(User, "mfa_secret_encrypted", secret_context),
     EncryptedField(Patient, "emergency_contact_encrypted", contact_context),
+    EncryptedField(ClinicalNote, "content_encrypted", note_context),
 ]
 
 
@@ -55,6 +57,8 @@ def rotate(session: Session, write: bool = True) -> Report:
             query = select(item.model).where(column.is_not(None)).order_by(item.model.id)
             if last_id is not None:
                 query = query.where(item.model.id > last_id)
+            # Seul ce script peut rechiffrer une note signée : le contenu reste le même.
+            session.execute(select(func.set_config("clinique.key_rotation", "on", True)))
             # Verrou : une écriture de l'API pendant la rotation ne peut pas être écrasée.
             rows = session.scalars(query.limit(BATCH).with_for_update()).all()
             if not rows:

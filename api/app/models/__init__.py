@@ -1,5 +1,6 @@
 """Tous les modèles sont importés ici pour qu'Alembic connaisse leurs tables."""
 
+from app.models.clinical import ClinicalNote
 from app.models.people import CareAssignment, Patient, Therapist
 from app.models.privacy import AuditLog, Consent
 from app.models.schedule import (
@@ -22,6 +23,7 @@ __all__ = [
     "AvailabilityException",
     "AvailabilityRule",
     "CareAssignment",
+    "ClinicalNote",
     "Consent",
     "EmailToken",
     "Patient",

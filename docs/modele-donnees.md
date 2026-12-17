@@ -273,12 +273,13 @@ Une ligne `fee` indique qu'un dépôt déjà payé est conservé. Elle ne compte
 |---|---|---|
 | appointment_id | uuid, FK appointments | Rendez-vous terminé |
 | therapist_id | uuid, FK therapists | Auteur |
-| content_encrypted | bytea | Les quatre parties SOAP |
-| key_version | smallint | Clé utilisée, pour pouvoir la remplacer |
-| version | integer | 1 pour l'original, puis 2, 3… |
-| amends_note_id | uuid, FK clinical_notes, facultatif | Note d'origine corrigée |
+| content_encrypted | bytea | Les quatre parties SOAP, chiffrées ensemble (AES-256-GCM, liées à l'identifiant de la note) |
+| version | integer | 1 pour l'original, puis 2, 3… sur le même rendez-vous |
+| amends_note_id | uuid, FK clinical_notes, facultatif | Note corrigée, du même rendez-vous ; vide seulement pour la version 1 |
 | signed_at | timestamptz, facultatif | Signature ; la note ne change plus ensuite |
 | created_at | timestamptz | Création |
+
+**Contraintes :** une seule version 1 par rendez-vous ; un addenda corrige une note du même rendez-vous. Deux déclencheurs (migration 0007) refusent toute suppression et toute modification d'une note signée ; l'identité d'une note (rendez-vous, auteur, version) ne change jamais. Le compte de l'API n'a pas le droit `DELETE`. La clé utilisée se lit dans le premier octet de la valeur chiffrée : aucune colonne `key_version`.
 
 ### exercises, programs, program_items et exercise_logs (L2)
 
