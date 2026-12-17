@@ -5,7 +5,7 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 - Site : <https://clinique-physio-tawny.vercel.app>
 - API : <https://clinique-api-v4m1.onrender.com>
 
-**État au 17 décembre 2026 :** base en ligne préparée, inscription et mot de passe oublié vérifiés en ligne ; restent l'affichage du site en FR/EN, le personnel, le bureau et le mobile (section 3).
+**État au 17 décembre 2026 :** site, bureau et mobile vérifiés en ligne, en français et en anglais, avec la double authentification du personnel ; restent la fermeture du bureau après 15 minutes, la reprise de session et la déconnexion sur le mobile (section 3).
 
 ## 1. Artefacts
 
@@ -16,7 +16,7 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 | 3 | Modèle de données | [modele-donnees.md](modele-donnees.md), migrations 0001 à 0005 | Fait |
 | 4 | Modèle de menaces, classification | [modele-menaces.md](modele-menaces.md), [classification-donnees.md](classification-donnees.md) | Fait |
 | 5 | Contrat d'API | [openapi.json](openapi.json) | Fait |
-| 6 | Incrément fonctionnel en ligne | Sections 2 et 3 | À terminer |
+| 6 | Incrément fonctionnel en ligne | Sections 2 et 3 | Presque fait : 3 essais restants |
 | 7 | DevOps | CI par application, `main` protégée, CodeQL, Dependabot, [README](../README.md) | Fait |
 | 8 | Gestion de projet | [gestion](gestion/README.md) | À remplir : heures, rencontres, rapports de sprint |
 
@@ -41,17 +41,18 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 - [x] API relancée et disponible
 
 ### Patient, sur le site
-- [ ] Services, thérapeutes et plages libres affichés, en français et en anglais
+- [x] Services, thérapeutes et plages libres affichés, en français et en anglais
 - [x] Inscription, courriel reçu, adresse confirmée, connexion
 - [x] Mot de passe oublié : courriel reçu, nouveau mot de passe accepté, ancien refusé
 
 ### Personnel
 - [x] Première connexion : code QR affiché directement, sans bouton (#124)
-- [ ] Code à 6 chiffres accepté, puis accès à l'espace du personnel
-- [ ] Bureau (Windows, macOS ou Linux) : connexion, horaire du jour, fermeture après 15 minutes sans activité (#35)
+- [x] Code à 6 chiffres de Google Authenticator accepté, puis accès à l'espace du personnel
+- [x] Bureau sous Linux (Avalonia) : connexion avec code QR et code à 6 chiffres, horaire du jour, en français et en anglais (#35)
+- [ ] Bureau : fermeture après 15 minutes sans activité
 
 ### Patient, sur un téléphone
-- [ ] Expo Go : connexion, rendez-vous à venir (#12, #36)
+- [x] Expo Go : connexion, rendez-vous à venir, en français et en anglais (#12, #36)
 - [ ] Application fermée puis rouverte : la session est reprise
 - [ ] Déconnexion
 
