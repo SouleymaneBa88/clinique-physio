@@ -9,11 +9,14 @@
     "login": "Connexion",
     "account": "Mon compte",
     "logout": "Se déconnecter",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "services": "Services",
+    "therapists": "Thérapeutes"
   },
   "home": {
     "title": "Physiothérapie sur le Plateau-Mont-Royal",
-    "intro": "Évaluations initiales, traitements de suivi, réadaptation sportive et post-chirurgicale."
+    "intro": "Évaluations initiales, traitements de suivi, réadaptation sportive et post-chirurgicale.",
+    "start": "Voir les services et les plages libres"
   },
   "status": {
     "label": "Service en ligne",
@@ -29,7 +32,8 @@
     "sending": "Envoi en cours",
     "sendLink": "Envoyer le lien",
     "loading": "Chargement",
-    "waking": "Le service démarre. Cela peut prendre une minute."
+    "waking": "Le service démarre. Cela peut prendre une minute.",
+    "retry": "Réessayer"
   },
   "fields": {
     "email": "Courriel",
@@ -159,5 +163,39 @@
       "title": "Vos droits",
       "body": "Vous pouvez demander à consulter, à corriger ou à recevoir vos renseignements, ou retirer votre consentement aux communications, en vous adressant à l'accueil de la clinique."
     }
+  },
+  "services": {
+    "title": "Services et tarifs",
+    "intro": "Une évaluation initiale est nécessaire avant un premier suivi.",
+    "facts": "{{minutes}} minutes · {{price}}, dont un dépôt de {{deposit}} à la réservation",
+    "slots": "Voir les plages libres"
+  },
+  "therapists": {
+    "title": "Nos thérapeutes",
+    "specialties": "Spécialités",
+    "languages": "Langues parlées"
+  },
+  "professions": {
+    "physiotherapist": "Physiothérapeute",
+    "rehabilitation_therapist": "Thérapeute en réadaptation physique"
+  },
+  "specialties": {
+    "Réadaptation sportive": "Réadaptation sportive",
+    "Dos et cou": "Dos et cou",
+    "Réadaptation post-chirurgicale": "Réadaptation post-chirurgicale",
+    "Épaule et coude": "Épaule et coude",
+    "Genou et cheville": "Genou et cheville",
+    "Posture et ergonomie": "Posture et ergonomie"
+  },
+  "slots": {
+    "title": "Plages libres : {{service}}",
+    "timezone": "Les heures affichées sont celles de Montréal.",
+    "therapist": "Thérapeute",
+    "firstAvailable": "Premier disponible",
+    "previous": "Semaine précédente",
+    "next": "Semaine suivante",
+    "period": "Du {{from}} au {{to}}",
+    "none": "Aucune plage libre cette semaine. Essayez la semaine suivante ou un autre thérapeute.",
+    "soon": "La réservation en ligne arrivera bientôt. D'ici là, appelez la clinique avec l'heure choisie."
   }
 }

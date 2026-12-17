@@ -9,11 +9,14 @@
     "login": "Sign in",
     "account": "My account",
     "logout": "Sign out",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "services": "Services",
+    "therapists": "Therapists"
   },
   "home": {
     "title": "Physiotherapy in Plateau-Mont-Royal",
-    "intro": "Initial assessments, follow-up treatments, sports and post-surgical rehabilitation."
+    "intro": "Initial assessments, follow-up treatments, sports and post-surgical rehabilitation.",
+    "start": "See services and available times"
   },
   "status": {
     "label": "Online service",
@@ -29,7 +32,8 @@
     "sending": "Sending",
     "sendLink": "Send the link",
     "loading": "Loading",
-    "waking": "The service is starting. This can take a minute."
+    "waking": "The service is starting. This can take a minute.",
+    "retry": "Try again"
   },
   "fields": {
     "email": "Email",
@@ -159,5 +163,39 @@
       "title": "Your rights",
       "body": "You can ask to view, correct or receive your information, or withdraw your consent to communications, by contacting the clinic's front desk."
     }
+  },
+  "services": {
+    "title": "Services and prices",
+    "intro": "An initial assessment is required before a first follow-up.",
+    "facts": "{{minutes}} minutes · {{price}}, including a {{deposit}} deposit when booking",
+    "slots": "See available times"
+  },
+  "therapists": {
+    "title": "Our therapists",
+    "specialties": "Specialties",
+    "languages": "Languages spoken"
+  },
+  "professions": {
+    "physiotherapist": "Physiotherapist",
+    "rehabilitation_therapist": "Physical rehabilitation therapist"
+  },
+  "specialties": {
+    "Réadaptation sportive": "Sports rehabilitation",
+    "Dos et cou": "Back and neck",
+    "Réadaptation post-chirurgicale": "Post-surgical rehabilitation",
+    "Épaule et coude": "Shoulder and elbow",
+    "Genou et cheville": "Knee and ankle",
+    "Posture et ergonomie": "Posture and ergonomics"
+  },
+  "slots": {
+    "title": "Available times: {{service}}",
+    "timezone": "Times shown are Montreal times.",
+    "therapist": "Therapist",
+    "firstAvailable": "First available",
+    "previous": "Previous week",
+    "next": "Next week",
+    "period": "From {{from}} to {{to}}",
+    "none": "No time available this week. Try the next week or another therapist.",
+    "soon": "Online booking is coming soon. Until then, call the clinic with the time you chose."
   }
 }

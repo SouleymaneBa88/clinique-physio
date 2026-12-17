@@ -18,6 +18,8 @@ export default function Layout() {
           {t('clinic.name')}
         </Link>
         <nav aria-label={t('nav.main')}>
+          <NavLink to="/services">{t('nav.services')}</NavLink>
+          <NavLink to="/therapeutes">{t('nav.therapists')}</NavLink>
           {status === 'ready' ? (
             <>
               <NavLink to="/compte">{t('nav.account')}</NavLink>
