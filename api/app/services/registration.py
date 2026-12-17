@@ -1,24 +1,17 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppError
 from app.core.passwords import hash_password
-from app.core.tokens import hash_token, new_token
-from app.models import AuditLog, Consent, EmailToken, Patient, User
+from app.models import AuditLog, Consent, Patient, User
 from app.schemas.auth import RegisterRequest
 from app.services.email import Email
+from app.services.email_links import create_link_token, use_link
 from app.services.email_texts import already_registered_email, verification_email
 
 PRIVACY_POLICY_VERSION = "2026-12"
-VERIFICATION_LIFETIME = timedelta(hours=24)
-
-
-class InvalidLinkError(AppError):
-    code = "invalid_link"
-    message = "Lien invalide ou expiré"
 
 
 def register_patient(session: Session, data: RegisterRequest) -> Email:
@@ -124,49 +117,12 @@ def resend_verification(session: Session, email: str) -> Email | None:
 
 
 def new_verification(session: Session, user: User) -> Email:
-    """Prépare un nouveau lien et annule les précédents."""
-    now = datetime.now(UTC)
-    session.execute(
-        update(EmailToken)
-        .where(
-            EmailToken.user_id == user.id,
-            EmailToken.purpose == "verify_email",
-            EmailToken.used_at.is_(None),
-        )
-        .values(used_at=now)
-    )
-    token = new_token()
-    session.add(
-        EmailToken(
-            user_id=user.id,
-            purpose="verify_email",
-            token_hash=hash_token(token),
-            expires_at=now + VERIFICATION_LIFETIME,
-        )
-    )
+    token = create_link_token(session, user, "verify_email")
     return verification_email(user.email, user.language, token)
 
 
 def verify_email(session: Session, token: str) -> None:
-    now = datetime.now(UTC)
-    # Même ordre de verrouillage que l'inscription : le compte, puis ses liens.
-    owner = select(EmailToken.user_id).where(EmailToken.token_hash == hash_token(token))
-    session.execute(select(User.id).where(User.id == owner.scalar_subquery()).with_for_update())
-    # Une seule requête marque le lien comme utilisé : il ne peut pas servir deux fois.
-    user_id = session.scalar(
-        update(EmailToken)
-        .where(
-            EmailToken.token_hash == hash_token(token),
-            EmailToken.purpose == "verify_email",
-            EmailToken.used_at.is_(None),
-            EmailToken.expires_at > now,
-        )
-        .values(used_at=now)
-        .returning(EmailToken.user_id)
-    )
-    if user_id is None:
-        session.rollback()
-        raise InvalidLinkError
-    session.execute(update(User).where(User.id == user_id).values(email_verified_at=now))
-    session.add(AuditLog(actor_id=user_id, action="account.verify_email"))
+    user = use_link(session, token, "verify_email")
+    user.email_verified_at = datetime.now(UTC)
+    session.add(AuditLog(actor_id=user.id, action="account.verify_email"))
     session.commit()

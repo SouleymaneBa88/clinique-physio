@@ -6,7 +6,7 @@ from pydantic.functional_validators import AfterValidator
 
 from app.core.clinic_time import clinic_today
 from app.core.passwords import password_problem
-from app.schemas.fields import CurrentPassword, Email, IsoDate, Name, Phone, StrictModel, Token
+from app.schemas.fields import BoundedPassword, Email, IsoDate, Name, Phone, StrictModel, Token
 
 MIN_AGE = 14
 ClientApp = Literal["web", "mobile", "desktop"]
@@ -54,9 +54,15 @@ class VerifyEmailRequest(StrictModel):
     token: Token
 
 
+class ResetPasswordRequest(StrictModel):
+    token: Token
+    # La politique est vérifiée par le service, qui connaît l'adresse du compte.
+    password: BoundedPassword
+
+
 class LoginRequest(StrictModel):
     email: Email
-    password: CurrentPassword
+    password: BoundedPassword
     client_app: ClientApp
 
 

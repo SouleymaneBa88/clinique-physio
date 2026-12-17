@@ -63,5 +63,5 @@ def check_secret_length(value: SecretStr) -> SecretStr:
     return value
 
 
-# À la connexion, la politique n'est pas vérifiée : seule la taille est bornée.
-CurrentPassword = Annotated[SecretStr, AfterValidator(check_secret_length)]
+# Taille bornée seulement : la politique ne s'applique qu'au choix d'un mot de passe.
+BoundedPassword = Annotated[SecretStr, AfterValidator(check_secret_length)]

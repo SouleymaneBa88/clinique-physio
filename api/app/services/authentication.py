@@ -67,6 +67,10 @@ def log_in(
     user = attempt.user
     # Le mot de passe est toujours vérifié : la durée ne révèle ni compte ni blocage.
     valid = verify_password(password, attempt.password_hash)
+    if user and valid:
+        # Le mot de passe a pu être réinitialisé pendant le calcul : l'ancien ne vaut plus rien.
+        session.refresh(user, with_for_update=True)
+        valid = user.is_active and user.password_hash == attempt.password_hash
     if user is None or not valid or not attempt.allowed:
         record(session, "auth.login_failed", user.id if user else None, client_app, ip=ip)
         notice = None
