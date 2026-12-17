@@ -5,7 +5,7 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 - Site : <https://clinique-physio-tawny.vercel.app>
 - API : <https://clinique-api-v4m1.onrender.com>
 
-**État au 17 décembre 2026 :** contrôles automatiques réussis ; la version `v0.1.0` attend les essais de la section 3.
+**État au 17 décembre 2026 :** site, bureau et mobile vérifiés en ligne, en français et en anglais, avec la double authentification du personnel ; restent la fermeture du bureau après 15 minutes, la reprise de session et la déconnexion sur le mobile (section 3).
 
 ## 1. Artefacts
 
@@ -16,7 +16,7 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 | 3 | Modèle de données | [modele-donnees.md](modele-donnees.md), migrations 0001 à 0005 | Fait |
 | 4 | Modèle de menaces, classification | [modele-menaces.md](modele-menaces.md), [classification-donnees.md](classification-donnees.md) | Fait |
 | 5 | Contrat d'API | [openapi.json](openapi.json) | Fait |
-| 6 | Incrément fonctionnel en ligne | Sections 2 et 3 | À terminer |
+| 6 | Incrément fonctionnel en ligne | Sections 2 et 3 | Presque fait : 3 essais restants |
 | 7 | DevOps | CI par application, `main` protégée, CodeQL, Dependabot, [README](../README.md) | Fait |
 | 8 | Gestion de projet | [gestion](gestion/README.md) | À remplir : heures, rencontres, rapports de sprint |
 
@@ -26,7 +26,9 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 |---|---|
 | API et base disponibles, directement et par le relais du site | 200 |
 | `/auth/me`, `/desk/schedule`, `/me/appointments` sans jeton | 401 |
-| Services et thérapeutes publics | 200, mais listes vides : données à charger |
+| Services et thérapeutes publics | 200 : 5 services (FR et EN), 6 thérapeutes |
+| Plages libres sur 7 jours | 648 plages, 6 thérapeutes, heure de Montréal |
+| Courriel envoyé trois fois de suite à la même adresse | 4e demande refusée : 429 |
 | HTTP vers l'API | Redirigé vers HTTPS |
 | En-têtes du site : CSP, HSTS, `nosniff`, `Referrer-Policy` | Présents |
 | En-têtes de l'API : HSTS, `nosniff`, `X-Frame-Options` | Présents |
@@ -35,22 +37,34 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 ## 3. Essais à faire en ligne
 
 ### Préparation
-- [ ] Compte `clinique_app`, données de démonstration et variables de Render en place ([README, première mise en ligne](../README.md))
-- [ ] API relancée et disponible
+- [x] Compte `clinique_app`, données de démonstration et variables de Render en place ([README, première mise en ligne](../README.md))
+- [x] API relancée et disponible
 
 ### Patient, sur le site
-- [ ] Services, thérapeutes et plages libres affichés, en français et en anglais
-- [ ] Inscription, courriel reçu, adresse confirmée, connexion
-- [ ] Mot de passe oublié : courriel reçu, nouveau mot de passe accepté, ancien refusé
+- [x] Services, thérapeutes et plages libres affichés, en français et en anglais
+- [x] Inscription, courriel reçu, adresse confirmée, connexion
+- [x] Mot de passe oublié : courriel reçu, nouveau mot de passe accepté, ancien refusé
 
 ### Personnel
-- [ ] Première connexion : code QR, puis code à 6 chiffres
-- [ ] Bureau (Windows, macOS ou Linux) : connexion, horaire du jour, fermeture après 15 minutes sans activité (#35)
+- [x] Première connexion : code QR affiché directement, sans bouton (#124)
+- [x] Code à 6 chiffres de Google Authenticator accepté, puis accès à l'espace du personnel
+- [x] Bureau sous Linux (Avalonia) : connexion avec code QR et code à 6 chiffres, horaire du jour, en français et en anglais (#35)
+- [ ] Bureau : fermeture après 15 minutes sans activité
 
 ### Patient, sur un téléphone
-- [ ] Expo Go : connexion, rendez-vous à venir (#12, #36)
+- [x] Expo Go : connexion, rendez-vous à venir, en français et en anglais (#12, #36)
 - [ ] Application fermée puis rouverte : la session est reprise
 - [ ] Déconnexion
+
+## Incidents relevés pendant la recette
+
+| Incident | Cause | Correction |
+|---|---|---|
+| Aucun courriel reçu | Brevo refusait la clé (401) | Nouvelle clé d'API saisie dans Render |
+| Courriel accepté puis rejeté par Brevo | `EMAIL_FROM` ne correspondait pas à l'expéditeur validé (faute de frappe) | Expéditeur validé dans Brevo, `EMAIL_FROM` corrigé dans Render |
+| Code QR du personnel jamais affiché : erreur 503 à la création de la clé | `ENCRYPTION_KEY` absente dans Render : la clé de double authentification est chiffrée avant d'être enregistrée | Clé générée et saisie dans Render, copie gardée hors du dépôt |
+
+Les courriels partent d'une adresse Gmail : ils peuvent arriver dans les indésirables. Une vraie clinique utiliserait son propre domaine, authentifié (DKIM, DMARC).
 
 ## 4. Publier la version
 
