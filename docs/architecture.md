@@ -50,7 +50,7 @@ flowchart TB
 
   subgraph clients[Applications installées]
     mobile[Application mobile<br>Expo]
-    bureau[Application de bureau<br>WPF]
+    bureau[Application de bureau<br>Avalonia]
   end
 
   subgraph render[Render, Ohio]
@@ -137,6 +137,7 @@ Ce choix est volontaire : une consigne donnée au modèle peut être contournée
 | [0002](adr/0002-stockage-des-jetons.md) | Conserver les jetons selon le type de client | Acceptée |
 | [0003](adr/0003-relais-api.md) | Relayer l'API par le domaine du site | Acceptée |
 | [0004](adr/0004-mobile-expo.md) | Construire le mobile avec Expo | Acceptée |
-| [0005](adr/0005-bureau-wpf.md) | Construire le bureau avec WPF et isoler la logique | Acceptée |
+| [0005](adr/0005-bureau-wpf.md) | Construire le bureau avec WPF et isoler la logique | Remplacée par 0008 |
+| [0008](adr/0008-bureau-avalonia.md) | Construire le bureau avec Avalonia (Windows, macOS, Linux) | Proposée (#122) |
 | [0006](adr/0006-hebergement.md) | Héberger sur Vercel, Render et Neon | Acceptée |
 | [0007](adr/0007-postgresql-18.md) | Utiliser PostgreSQL 18 | En attente de l'enseignant |

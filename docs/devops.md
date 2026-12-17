@@ -91,7 +91,7 @@ Tourne sur Ubuntu avec un vrai PostgreSQL 18 + pgvector lancé à côté (bloc `
 
 ### `desktop-ci` : [desktop-ci.yml](../.github/workflows/desktop-ci.yml)
 
-Tourne sur **Windows**, car WPF n'existe que sous Windows. `dotnet restore` → `dotnet format --verify-no-changes` → `dotnet build` → `dotnet test` (xUnit).
+Tourne sur Ubuntu : l'application Avalonia se compile et s'exécute sur tous les systèmes ([ADR 0008](adr/0008-bureau-avalonia.md)). `dotnet restore` → `dotnet format --verify-no-changes` → `dotnet build` → `dotnet test` (xUnit).
 
 ### `security` : [security.yml](../.github/workflows/security.yml)
 

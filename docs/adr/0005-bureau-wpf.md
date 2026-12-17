@@ -1,6 +1,6 @@
 # 0005 : Construire le bureau avec WPF et isoler la logique
 
-**Statut :** acceptée · **Date :** 2026-12-16 · **Exigences :** B.8.3
+**Statut :** remplacée par [0008](0008-bureau-avalonia.md) · **Date :** 2026-12-16 · **Exigences :** B.8.3
 
 ## Contexte
 

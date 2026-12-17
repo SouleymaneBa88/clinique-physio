@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Clinique.Core.ViewModels;assembly=Clinique.Core"
+             xmlns:text="clr-namespace:Clinique.Core.Resources;assembly=Clinique.Core"
+             x:Class="Clinique.Desktop.Views.ScheduleView"
+             x:DataType="vm:ScheduleViewModel">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="title" Text="{Binding DayTitle}" />
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16" IsEnabled="{Binding IsReady}">
+            <Button Content="{x:Static text:Strings.PreviousDay}" Command="{Binding MoveCommand}"
+                    CommandParameter="-1" Margin="0,0,8,0" />
+            <Button Content="{x:Static text:Strings.Today}" Command="{Binding GoToTodayCommand}" Margin="0,0,8,0" />
+            <Button Content="{x:Static text:Strings.NextDay}" Command="{Binding MoveCommand}"
+                    CommandParameter="1" Margin="0,0,8,0" />
+            <Button Content="{x:Static text:Strings.Reload}" Command="{Binding LoadCommand}" />
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="error" Text="{Binding Error}"
+                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static text:Strings.NoAppointment}"
+                   IsVisible="{Binding IsEmpty}" Margin="0,0,0,16" />
+        <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
+                  HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single"
+                  AutomationProperties.Name="{Binding DayTitle}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{x:Static text:Strings.ColumnTime}" Binding="{Binding Time}"
+                                    x:DataType="vm:ScheduleRow" />
+                <DataGridTextColumn Header="{x:Static text:Strings.ColumnPatient}" Binding="{Binding Patient}"
+                                    Width="*" x:DataType="vm:ScheduleRow" />
+                <DataGridTextColumn Header="{x:Static text:Strings.ColumnPhone}" Binding="{Binding Phone}"
+                                    x:DataType="vm:ScheduleRow" />
+                <DataGridTextColumn Header="{x:Static text:Strings.ColumnTherapist}" Binding="{Binding Therapist}"
+                                    Width="*" x:DataType="vm:ScheduleRow" />
+                <DataGridTextColumn Header="{x:Static text:Strings.ColumnService}" Binding="{Binding Service}"
+                                    Width="*" x:DataType="vm:ScheduleRow" />
+                <DataGridTextColumn Header="{x:Static text:Strings.ColumnRoom}" Binding="{Binding Room}"
+                                    x:DataType="vm:ScheduleRow" />
+                <DataGridTextColumn Header="{x:Static text:Strings.ColumnStatus}" Binding="{Binding Status}"
+                                    x:DataType="vm:ScheduleRow" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

@@ -15,7 +15,7 @@ Part des risques du cahier (section 12), adaptés à un projet réalisé seul. R
 | R9 | Fuite d'un secret dans un dépôt public | Moyenne | Élevé | Détection de secrets en CI, `.env` ignoré par Git, remplacer tout de suite une clé exposée | Réduit |
 | R10 | L'API en ligne utilise encore un compte PostgreSQL trop puissant | Moyenne | Élevé | Créer le compte restreint dans Neon et l'utiliser dans Render (#96) | Ouvert |
 | R11 | Courriels non configurés en ligne : un patient ne peut pas confirmer son compte | Élevée | Élevé | Régler le fournisseur et l'adresse du site dans Render avant la recette (#39) | Ouvert |
-| R12 | Bureau jamais ouvert sous Windows, mobile jamais essayé sur un téléphone | Moyenne | Élevé | Essais avant la recette (#12, #39) ; repli : Expo Go et CI Windows | Ouvert |
+| R12 | Bureau jamais ouvert, mobile jamais essayé sur un téléphone | Moyenne | Élevé | Bureau passé à Avalonia, qui s'ouvre aussi sous Linux (#122) ; essais avant la recette (#12, #39) ; repli : Expo Go | Ouvert |
 | R13 | Double réservation en cas de demandes simultanées | Moyenne | Élevé | Contrainte d'exclusion et essai de 30 demandes ([défi B-D1](../challenges.md)) | Réduit |
 | R14 | Vrais renseignements de santé saisis dans la démonstration | Faible | Élevé | Données fictives seulement, courriels en `example.com` | Réduit |
 
