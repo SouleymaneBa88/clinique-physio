@@ -1227,6 +1227,312 @@
         }
       }
     },
+    "/api/v1/therapist/appointments/{appointment_id}/complete": {
+      "post": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Terminer un de ses rendez-vous",
+        "description": "Seulement après l'arrivée du patient. La note peut ensuite s'écrire.",
+        "operationId": "complete_appointment_api_v1_therapist_appointments__appointment_id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/therapist/appointments/{appointment_id}/notes": {
+      "post": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Rédiger une note",
+        "description": "Sur un de ses rendez-vous terminés. Si la dernière note est signée, crée un addenda.",
+        "operationId": "write_note_api_v1_therapist_appointments__appointment_id__notes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Lister les notes d'un rendez-vous",
+        "description": "Versions sans contenu, pour un patient suivi. Les brouillons des collègues sont cachés.",
+        "operationId": "list_notes_api_v1_therapist_appointments__appointment_id__notes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NoteSummary"
+                  },
+                  "title": "Response List Notes Api V1 Therapist Appointments  Appointment Id  Notes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/therapist/notes/{note_id}": {
+      "get": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Lire une note",
+        "description": "Pour un patient suivi. Chaque lecture, même refusée, est journalisée.",
+        "operationId": "read_note_api_v1_therapist_notes__note_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Note Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Modifier son brouillon",
+        "operationId": "update_note_api_v1_therapist_notes__note_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Note Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/therapist/notes/{note_id}/sign": {
+      "post": {
+        "tags": [
+          "Thérapeute"
+        ],
+        "summary": "Signer son brouillon",
+        "description": "La note ne change plus ensuite ; une correction sera un addenda.",
+        "operationId": "sign_note_api_v1_therapist_notes__note_id__sign_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Note Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/desk/schedule": {
       "get": {
         "tags": [
@@ -1506,56 +1812,6 @@
         ],
         "summary": "Télécharger un reçu",
         "description": "Prévu pour L3. Accès : Patient (propriétaire).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
-      }
-    },
-    "/api/v1/therapist/appointments/{id}/notes": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Rédiger une note",
-        "description": "Prévu pour L2. Accès : Thérapeute (relation de soins).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
-      }
-    },
-    "/api/v1/therapist/notes/{id}": {
-      "get": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Lire une note",
-        "description": "Prévu pour L2. Accès : Thérapeute (relation de soins).",
         "x-status": "planned",
         "responses": {
           "501": {
@@ -2337,6 +2593,179 @@
         ],
         "title": "MfaSetupResponse"
       },
+      "Note": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "appointment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Appointment Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "amends_note_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amends Note Id"
+          },
+          "therapist_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Therapist Id"
+          },
+          "therapist_name": {
+            "type": "string",
+            "title": "Therapist Name"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "content": {
+            "$ref": "#/components/schemas/SoapContent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "appointment_id",
+          "version",
+          "amends_note_id",
+          "therapist_id",
+          "therapist_name",
+          "signed_at",
+          "created_at",
+          "content"
+        ],
+        "title": "Note"
+      },
+      "NoteRequest": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/SoapContent"
+          },
+          "sign": {
+            "type": "boolean",
+            "title": "Sign",
+            "description": "Signer tout de suite : la note ne change plus",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "NoteRequest"
+      },
+      "NoteSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "appointment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Appointment Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "amends_note_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amends Note Id"
+          },
+          "therapist_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Therapist Id"
+          },
+          "therapist_name": {
+            "type": "string",
+            "title": "Therapist Name"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "appointment_id",
+          "version",
+          "amends_note_id",
+          "therapist_id",
+          "therapist_name",
+          "signed_at",
+          "created_at"
+        ],
+        "title": "NoteSummary",
+        "description": "Version d'une note, sans son contenu."
+      },
+      "NoteUpdate": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/SoapContent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "NoteUpdate"
+      },
       "Page_CarePatient_": {
         "properties": {
           "items": {
@@ -2869,6 +3298,40 @@
           "slots"
         ],
         "title": "SlotsResponse"
+      },
+      "SoapContent": {
+        "properties": {
+          "subjective": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Subjective"
+          },
+          "objective": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Objective"
+          },
+          "assessment": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Assessment"
+          },
+          "plan": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Plan"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subjective",
+          "objective",
+          "assessment",
+          "plan"
+        ],
+        "title": "SoapContent",
+        "description": "Note de séance : Subjectif, Objectif, Analyse, Plan."
       },
       "TherapistAppointment": {
         "properties": {

@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import ColumnElement, Row, delete, exists, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.core.errors import ForbiddenError, NotFoundError
 from app.models import Appointment, CareAssignment, Patient, Service, Therapist
@@ -40,12 +40,16 @@ def get_therapist(session: Session, user_id: uuid.UUID) -> Therapist:
 
 
 def in_care_of(therapist_id: uuid.UUID) -> ColumnElement[bool]:
-    """Condition SQL à ajouter à toute requête d'un thérapeute sur des patients."""
+    """Condition SQL à ajouter à toute requête d'un thérapeute sur des patients.
+
+    Alias propre : la requête qui l'utilise peut elle-même lire les rendez-vous.
+    """
+    visit = aliased(Appointment)
     return or_(
         exists().where(
-            Appointment.patient_id == Patient.id,
-            Appointment.therapist_id == therapist_id,
-            Appointment.status.in_(VISIT_STATUSES),
+            visit.patient_id == Patient.id,
+            visit.therapist_id == therapist_id,
+            visit.status.in_(VISIT_STATUSES),
         ),
         exists().where(
             CareAssignment.patient_id == Patient.id, CareAssignment.therapist_id == therapist_id
