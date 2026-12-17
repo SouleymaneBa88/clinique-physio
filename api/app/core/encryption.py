@@ -9,7 +9,7 @@ from app.core.config import get_settings, parse_key
 from app.core.errors import AppError
 
 NONCE_BYTES = 12
-# Premier octet de chaque valeur : permettra de reconnaître une future clé.
+# Premier octet de chaque valeur : le format, pour pouvoir le faire évoluer.
 KEY_VERSION = b"\x01"
 
 
@@ -20,22 +20,54 @@ class EncryptionUnavailableError(AppError):
 
 
 def encrypt(text: str, context: str) -> bytes:
-    """Chiffre un texte. Le contexte, par exemple « users.mfa_secret:<id> », est obligatoire
-    au déchiffrement : une valeur copiée vers une autre ligne devient donc illisible.
+    """Chiffre un texte avec la clé actuelle. Le contexte, par exemple
+    « users.mfa_secret:<id> », est obligatoire au déchiffrement : une valeur copiée vers
+    une autre ligne devient donc illisible.
     """
     nonce = secrets.token_bytes(NONCE_BYTES)
-    return KEY_VERSION + nonce + _cipher().encrypt(nonce, text.encode(), context.encode())
+    return KEY_VERSION + nonce + _ciphers()[0].encrypt(nonce, text.encode(), context.encode())
 
 
 def decrypt(value: bytes, context: str) -> str:
-    nonce, content = value[1 : 1 + NONCE_BYTES], value[1 + NONCE_BYTES :]
+    """Déchiffre avec la clé actuelle, puis avec l'ancienne pendant une rotation."""
+    for cipher in _ciphers():
+        try:
+            return _open(cipher, value, context)
+        except InvalidTag:
+            continue
+    raise InvalidTag
+
+
+def reencrypt(value: bytes, context: str) -> bytes | None:
+    """Nouvelle valeur si `value` a été chiffrée avec l'ancienne clé, None si elle est à jour.
+
+    Lève InvalidTag si aucune clé connue ne la déchiffre.
+    """
+    current, *older = _ciphers()
+    try:
+        _open(current, value, context)
+        return None
+    except InvalidTag:
+        pass
+    for cipher in older:
+        try:
+            return encrypt(_open(cipher, value, context), context)
+        except InvalidTag:
+            continue
+    raise InvalidTag
+
+
+def _open(cipher: AESGCM, value: bytes, context: str) -> str:
     if value[:1] != KEY_VERSION:
         raise InvalidTag
-    return _cipher().decrypt(nonce, content, context.encode()).decode()
+    nonce, content = value[1 : 1 + NONCE_BYTES], value[1 + NONCE_BYTES :]
+    return cipher.decrypt(nonce, content, context.encode()).decode()
 
 
-def _cipher() -> AESGCM:
-    key = get_settings().encryption_key
-    if key is None:
+def _ciphers() -> list[AESGCM]:
+    """La clé actuelle d'abord, puis l'ancienne s'il y en a une."""
+    settings = get_settings()
+    if settings.encryption_key is None:
         raise EncryptionUnavailableError
-    return AESGCM(parse_key(key.get_secret_value()))
+    keys = [settings.encryption_key, settings.encryption_key_previous]
+    return [AESGCM(parse_key(key.get_secret_value())) for key in keys if key is not None]
