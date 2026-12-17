@@ -17,7 +17,12 @@ from tests.factories import add, add_patient, add_service, add_therapist, add_us
 API = "/api/v1"
 NOW = datetime.now(UTC)
 # Groupe de routes -> seul rôle autorisé.
-GROUPS = {"/therapist/": "therapist", "/admin/": "admin"}
+GROUPS = {
+    "/therapist/": "therapist",
+    "/admin/": "admin",
+    "/desk/": "receptionist",
+    "/me/": "patient",
+}
 
 
 @pytest.fixture
@@ -138,7 +143,7 @@ def test_every_restricted_route_refuses_other_roles(api, session, connect):
                     assert response.status_code == 403, (method, path, role)
                     checked += 1
             assert api.request(method, url).status_code == 401, (method, path)
-    assert checked >= 9
+    assert checked >= 27
 
 
 def test_second_factor_is_required(api, session, clinic, connect):
