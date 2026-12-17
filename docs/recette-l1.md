@@ -5,7 +5,7 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 - Site : <https://clinique-physio-tawny.vercel.app>
 - API : <https://clinique-api-v4m1.onrender.com>
 
-**État au 17 décembre 2026 :** contrôles automatiques réussis ; la version `v0.1.0` attend les essais de la section 3.
+**État au 17 décembre 2026 :** base en ligne préparée, inscription et mot de passe oublié vérifiés en ligne ; restent l'affichage du site en FR/EN, le personnel, le bureau et le mobile (section 3).
 
 ## 1. Artefacts
 
@@ -26,7 +26,9 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 |---|---|
 | API et base disponibles, directement et par le relais du site | 200 |
 | `/auth/me`, `/desk/schedule`, `/me/appointments` sans jeton | 401 |
-| Services et thérapeutes publics | 200, mais listes vides : données à charger |
+| Services et thérapeutes publics | 200 : 5 services (FR et EN), 6 thérapeutes |
+| Plages libres sur 7 jours | 648 plages, 6 thérapeutes, heure de Montréal |
+| Courriel envoyé trois fois de suite à la même adresse | 4e demande refusée : 429 |
 | HTTP vers l'API | Redirigé vers HTTPS |
 | En-têtes du site : CSP, HSTS, `nosniff`, `Referrer-Policy` | Présents |
 | En-têtes de l'API : HSTS, `nosniff`, `X-Frame-Options` | Présents |
@@ -35,13 +37,13 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 ## 3. Essais à faire en ligne
 
 ### Préparation
-- [ ] Compte `clinique_app`, données de démonstration et variables de Render en place ([README, première mise en ligne](../README.md))
-- [ ] API relancée et disponible
+- [x] Compte `clinique_app`, données de démonstration et variables de Render en place ([README, première mise en ligne](../README.md))
+- [x] API relancée et disponible
 
 ### Patient, sur le site
 - [ ] Services, thérapeutes et plages libres affichés, en français et en anglais
-- [ ] Inscription, courriel reçu, adresse confirmée, connexion
-- [ ] Mot de passe oublié : courriel reçu, nouveau mot de passe accepté, ancien refusé
+- [x] Inscription, courriel reçu, adresse confirmée, connexion
+- [x] Mot de passe oublié : courriel reçu, nouveau mot de passe accepté, ancien refusé
 
 ### Personnel
 - [ ] Première connexion : code QR, puis code à 6 chiffres
@@ -51,6 +53,15 @@ Vérification des huit artefacts de la section 9.1 du cahier, sur la version en 
 - [ ] Expo Go : connexion, rendez-vous à venir (#12, #36)
 - [ ] Application fermée puis rouverte : la session est reprise
 - [ ] Déconnexion
+
+## Incidents relevés pendant la recette
+
+| Incident | Cause | Correction |
+|---|---|---|
+| Aucun courriel reçu | Brevo refusait la clé (401) | Nouvelle clé d'API saisie dans Render |
+| Courriel accepté puis rejeté par Brevo | `EMAIL_FROM` ne correspondait pas à l'expéditeur validé (faute de frappe) | Expéditeur validé dans Brevo, `EMAIL_FROM` corrigé dans Render |
+
+Les courriels partent d'une adresse Gmail : ils peuvent arriver dans les indésirables. Une vraie clinique utiliserait son propre domaine, authentifié (DKIM, DMARC).
 
 ## 4. Publier la version
 
