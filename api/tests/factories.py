@@ -1,8 +1,23 @@
 """Crée des données fictives pour les tests."""
 
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
-from app.models import Patient, Service, Therapist, User
+from sqlalchemy.dialects.postgresql import Range
+
+from app.models import Appointment, Patient, Service, Therapist, User
+
+# Chemin permis jusqu'à chaque état : PostgreSQL refuse de créer un rendez-vous déjà terminé.
+PATHS = {
+    "held": ["held"],
+    "pending_payment": ["held", "pending_payment"],
+    "expired": ["held", "expired"],
+    "confirmed": ["confirmed"],
+    "checked_in": ["confirmed", "checked_in"],
+    "completed": ["confirmed", "checked_in", "completed"],
+    "cancelled_by_patient": ["confirmed", "cancelled_by_patient"],
+    "cancelled_by_clinic": ["confirmed", "cancelled_by_clinic"],
+    "no_show": ["confirmed", "no_show"],
+}
 
 
 def add(session, record):
@@ -53,3 +68,38 @@ def add_service(session, **fields) -> Service:
         "deposit_cents": 2500,
     }
     return add(session, Service(**(values | fields)))
+
+
+def add_appointment(
+    session,
+    *,
+    patient: Patient,
+    therapist: Therapist,
+    service: Service,
+    start: datetime,
+    status: str = "confirmed",
+    hold_expires_at: datetime | None = None,
+    minutes: int | None = None,
+    **fields,
+) -> Appointment:
+    """Rendez-vous amené à l'état voulu par les transitions permises."""
+    first, *rest = PATHS[status]
+    if first == "held" and hold_expires_at is None:
+        hold_expires_at = datetime.now(UTC) + timedelta(minutes=10)
+    end = start + timedelta(minutes=minutes or service.duration_min)
+    values = {
+        "patient_id": patient.id,
+        "therapist_id": therapist.id,
+        "service_id": service.id,
+        "during": Range(start, end, bounds="[)"),
+        "status": first,
+        "hold_expires_at": hold_expires_at,
+        "price_cents": service.price_cents,
+        "deposit_cents": service.deposit_cents,
+        "created_by": patient.user_id,
+    }
+    appointment = add(session, Appointment(**(values | fields)))
+    for step in rest:
+        appointment.status = step
+        session.flush()
+    return appointment

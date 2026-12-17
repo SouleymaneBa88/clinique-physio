@@ -215,6 +215,26 @@ Assignation explicite d'un patient à un thérapeute. L'autre forme de relation 
 
 **Contraintes :** deux contraintes d'exclusion empêchent le chevauchement, l'une par thérapeute, l'autre par salle. Elles ignorent les rendez-vous annulés, absents ou expirés ([décision 0001](adr/0001-double-reservation.md)).
 
+**Transitions :** un déclencheur refuse toute transition hors de la machine à états et la création ailleurs que dans `held` ou `confirmed` ([décision 0009](adr/0009-machine-etats.md)).
+
+```mermaid
+stateDiagram-v2
+  [*] --> held : patient en ligne
+  [*] --> confirmed : accueil, dépôt à l'arrivée
+  held --> pending_payment
+  held --> expired
+  held --> cancelled_by_patient
+  pending_payment --> confirmed : paiement reçu
+  pending_payment --> expired
+  pending_payment --> cancelled_by_patient
+  pending_payment --> cancelled_by_clinic
+  confirmed --> checked_in
+  confirmed --> cancelled_by_patient
+  confirmed --> cancelled_by_clinic
+  confirmed --> no_show
+  checked_in --> completed
+```
+
 ### appointment_status_history (L1)
 
 | Champ | Type | Description |
@@ -224,6 +244,8 @@ Assignation explicite d'un patient à un thérapeute. L'autre forme de relation 
 | to_status | text | Nouvel état |
 | actor_id | uuid, FK users, facultatif | Vide si le système a agi |
 | created_at | timestamptz | Moment du changement |
+
+Écrite par le déclencheur des transitions, jamais par l'API : l'historique ne peut pas manquer un changement.
 
 ### payments et payment_events (L2)
 

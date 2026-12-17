@@ -6,13 +6,12 @@ from sqlalchemy.dialects.postgresql import Range
 
 from app.core.clinic_time import clinic_datetime, clinic_today
 from app.models import (
-    Appointment,
     AvailabilityException,
     AvailabilityRule,
     TherapistService,
     User,
 )
-from tests.factories import add, add_patient, add_service, add_therapist, add_user
+from tests.factories import add, add_appointment, add_patient, add_service, add_therapist, add_user
 
 URL = "/api/v1/availability"
 DAY = clinic_today() + timedelta(days=7)
@@ -38,19 +37,14 @@ def clinic(session):
         def book(self, therapist, status="confirmed", hold_expires_at=None):
             patient = add_patient(session, add_user(session))
             start = clinic_datetime(DAY, time(9))
-            add(
+            add_appointment(
                 session,
-                Appointment(
-                    patient_id=patient.id,
-                    therapist_id=therapist.id,
-                    service_id=self.service.id,
-                    during=Range(start, start + timedelta(minutes=30), bounds="[)"),
-                    status=status,
-                    hold_expires_at=hold_expires_at,
-                    price_cents=0,
-                    deposit_cents=0,
-                    created_by=patient.user_id,
-                ),
+                patient=patient,
+                therapist=therapist,
+                service=self.service,
+                start=start,
+                status=status,
+                hold_expires_at=hold_expires_at,
             )
 
     for therapist in (Clinic.paul, Clinic.lea):

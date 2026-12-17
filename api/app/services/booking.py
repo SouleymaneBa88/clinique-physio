@@ -7,7 +7,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError
-from app.models import Appointment, AppointmentStatusHistory, Service, Therapist
+from app.models import Appointment, Service, Therapist
+from app.services.appointment_status import set_actor
 
 HOLD_DURATION = timedelta(minutes=10)
 SLOT_CONSTRAINTS = ("ex_appointments_therapist_during", "ex_appointments_room_during")
@@ -49,6 +50,8 @@ def hold_slot(
     )
     lock_therapist(session, therapist_id)
     expire_old_holds(session, therapist_id, during, now)
+    # L'historique est écrit par PostgreSQL, avec cet auteur (migration 0006).
+    set_actor(session, created_by)
     try:
         # Point de sauvegarde : un refus n'annule pas le reste de la transaction.
         with session.begin_nested():
@@ -58,12 +61,6 @@ def hold_slot(
         if error.orig.diag.constraint_name in SLOT_CONSTRAINTS:
             raise SlotUnavailableError from error
         raise
-    session.add(
-        AppointmentStatusHistory(
-            appointment_id=appointment.id, to_status="held", actor_id=created_by
-        )
-    )
-    session.flush()
     return appointment
 
 
@@ -112,15 +109,11 @@ def expire_stale_holds(session: Session, now: datetime) -> int:
 
 def mark_expired(session: Session, ids: Select) -> int:
     """Expiration faite par le système : l'historique n'a pas d'auteur."""
+    set_actor(session, None)
     expired = session.scalars(
         update(Appointment)
         .where(Appointment.id.in_(ids), Appointment.status == "held")
         .values(status="expired")
         .returning(Appointment.id)
     ).all()
-    session.add_all(
-        AppointmentStatusHistory(appointment_id=id_, from_status="held", to_status="expired")
-        for id_ in expired
-    )
-    session.flush()
     return len(expired)

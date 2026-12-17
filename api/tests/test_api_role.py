@@ -64,6 +64,8 @@ def test_api_can_add_an_audit_line(api_session):
         delete(Patient),
         delete(User),
         text("ALTER TABLE audit_logs DISABLE TRIGGER audit_logs_append_only"),
+        text("ALTER TABLE appointments DISABLE TRIGGER appointments_follow_status"),
+        text("DROP FUNCTION follow_appointment_status() CASCADE"),
         text("DROP TABLE audit_logs"),
         text("CREATE TABLE intruse (id int)"),
         text("SELECT * FROM alembic_version"),

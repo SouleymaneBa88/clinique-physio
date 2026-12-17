@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.models import Appointment, AvailabilityRule, Room
 from app.models.schedule import RELEASED_STATUSES
-from tests.factories import add, add_patient, add_service, add_therapist, add_user
+from tests.factories import PATHS, add, add_patient, add_service, add_therapist, add_user
 
 START = datetime(2027, 3, 1, 15, 0, tzinfo=UTC)
 
@@ -23,18 +23,26 @@ def book(session):
     service = add_service(session)
     therapist = add_therapist(session)
 
-    def add_appointment(**fields) -> Appointment:
+    def add_appointment(status="confirmed", **fields) -> Appointment:
+        # Créé dans un état de départ, puis amené à l'état voulu (migration 0006).
+        first, *rest = PATHS.get(status, [status])
+        if rest and first == "held":
+            fields.setdefault("hold_expires_at", START)
         values = {
             "patient_id": patient.id,
             "therapist_id": therapist.id,
             "service_id": service.id,
             "during": period(),
-            "status": "confirmed",
+            "status": first,
             "price_cents": service.price_cents,
             "deposit_cents": service.deposit_cents,
             "created_by": patient.user_id,
         }
-        return add(session, Appointment(**(values | fields)))
+        appointment = add(session, Appointment(**(values | fields)))
+        for step in rest:
+            appointment.status = step
+            session.flush()
+        return appointment
 
     return add_appointment
 

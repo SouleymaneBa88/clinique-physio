@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from datetime import UTC, date, datetime, time, timedelta
 from itertools import islice
 
-from sqlalchemy import Table, func, make_url, select
+from sqlalchemy import Table, func, make_url, select, update
 from sqlalchemy.dialects.postgresql import Range, insert
 from sqlalchemy.orm import Session
 
@@ -23,7 +23,6 @@ from app.core.database import get_engine
 from app.core.passwords import hash_password
 from app.models import (
     Appointment,
-    AppointmentStatusHistory,
     AvailabilityRule,
     Consent,
     Patient,
@@ -33,6 +32,7 @@ from app.models import (
     TherapistService,
     User,
 )
+from app.services.appointment_status import set_actor
 from scripts import seed_data as data
 
 MIN_PASSWORD_LENGTH = 12
@@ -173,29 +173,35 @@ def seed_appointments(session: Session, today: date) -> None:
         )
     )
 
-    appointments, history = [], []
+    appointments, past_visits = [], set()
     for index in range(data.PATIENT_COUNT):
         patient_id = stable_id("patient", index + 1)
         therapist, rank = index % therapist_count, index // therapist_count
-        completed = appointment_row(
+        evaluated = appointment_row(
             stable_id("evaluation", patient_id), patient_id, therapist, evaluation, past[rank]
         )
-        appointments.append(completed | {"status": "completed"})
-        history += status_rows(completed["id"], ["confirmed", "checked_in", "completed"])
+        appointments.append(evaluated)
+        past_visits.add(evaluated["id"])
         if patient_id not in has_future_visit:
             day = coming[rank]
-            visit = appointment_row(
-                stable_id("visit", patient_id, day), patient_id, therapist, follow_up, day
+            appointments.append(
+                appointment_row(
+                    stable_id("visit", patient_id, day), patient_id, therapist, follow_up, day
+                )
             )
-            appointments.append(visit | {"status": "confirmed"})
-            history += status_rows(visit["id"], ["confirmed"])
 
-    add_missing(session, Appointment, appointments)
-    # Un rendez-vous ignoré, car sa plage était prise, n'a pas d'historique à écrire.
-    saved = set(session.scalars(select(Appointment.id)))
-    add_missing(
-        session, AppointmentStatusHistory, [h for h in history if h["appointment_id"] in saved]
-    )
+    # Tous créés confirmés par l'accueil ; PostgreSQL écrit l'historique (migration 0006).
+    set_actor(session, stable_id("user", "accueil@example.com"))
+    created = session.scalars(
+        insert(Appointment).values(appointments).on_conflict_do_nothing().returning(Appointment.id)
+    ).all()
+    # Les visites passées suivent ensuite le parcours normal jusqu'à « completed ».
+    done = [id_ for id_ in created if id_ in past_visits]
+    for status in ("checked_in", "completed"):
+        if done:
+            session.execute(
+                update(Appointment).where(Appointment.id.in_(done)).values(status=status)
+            )
 
 
 def appointment_row(
@@ -213,21 +219,9 @@ def appointment_row(
         "during": Range(start.astimezone(UTC), end, bounds="[)"),
         "price_cents": service["price_cents"],
         "deposit_cents": service["deposit_cents"],
+        "status": "confirmed",
         "created_by": stable_id("user", "accueil@example.com"),
     }
-
-
-def status_rows(appointment_id: uuid.UUID, statuses: list[str]) -> list[dict]:
-    return [
-        {
-            "id": stable_id("history", appointment_id, to_status),
-            "appointment_id": appointment_id,
-            "from_status": from_status,
-            "to_status": to_status,
-            "actor_id": stable_id("user", "accueil@example.com"),
-        }
-        for from_status, to_status in zip([None, *statuses], statuses, strict=False)
-    ]
 
 
 def main() -> None:

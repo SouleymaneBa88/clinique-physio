@@ -16,7 +16,7 @@ from app.models import (
     TherapistService,
     User,
 )
-from tests.factories import add, add_patient, add_service, add_therapist, add_user
+from tests.factories import add, add_appointment, add_patient, add_service, add_therapist, add_user
 
 URL = "/api/v1/appointments/hold"
 DAY = clinic_today() + timedelta(days=7)
@@ -78,20 +78,14 @@ def existing(session, anne, clinic):
     """Rendez-vous déjà au dossier d'Anne."""
 
     def create(start, service=None, status="confirmed", therapist=None, hold_expires_at=None):
-        service = service or clinic.follow_up
-        return add(
+        return add_appointment(
             session,
-            Appointment(
-                patient_id=anne.id,
-                therapist_id=(therapist or clinic.lea).id,
-                service_id=service.id,
-                during=Range(start, start + timedelta(minutes=service.duration_min), bounds="[)"),
-                status=status,
-                hold_expires_at=hold_expires_at,
-                price_cents=service.price_cents,
-                deposit_cents=service.deposit_cents,
-                created_by=anne.user_id,
-            ),
+            patient=anne,
+            therapist=therapist or clinic.lea,
+            service=service or clinic.follow_up,
+            start=start,
+            status=status,
+            hold_expires_at=hold_expires_at,
         )
 
     return create
