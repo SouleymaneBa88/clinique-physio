@@ -66,7 +66,7 @@ def write(api, clinic):
 
 
 def audit(session):
-    return session.scalars(select(AuditLog).order_by(AuditLog.created_at)).all()
+    return session.scalars(select(AuditLog).order_by(AuditLog.id)).all()
 
 
 def actions(session):

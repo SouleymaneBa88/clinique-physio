@@ -58,7 +58,7 @@ def clinic(session, connect):
 
 
 def actions(session):
-    return [line.action for line in session.scalars(select(AuditLog).order_by(AuditLog.created_at))]
+    return [line.action for line in session.scalars(select(AuditLog).order_by(AuditLog.id))]
 
 
 def test_therapist_lists_only_patients_in_care(api, session, clinic):
