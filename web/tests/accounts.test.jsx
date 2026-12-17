@@ -90,6 +90,17 @@ describe('connexion', () => {
   });
 });
 
+test('une clé de chiffrement absente est expliquée', async () => {
+  localStorage.setItem('session', '1');
+  stubApi({
+    'POST /auth/refresh': [200, { ...TOKENS, mfa_required: true }],
+    'GET /auth/me': [200, THERAPIST],
+    'POST /auth/mfa/setup': [503, failure('encryption_unavailable')],
+  });
+  renderApp('/connexion');
+  expect(await screen.findByRole('alert')).toHaveTextContent(fr.errors.encryption_unavailable);
+});
+
 test('la configuration se relance après une panne', async () => {
   let fail = true;
   localStorage.setItem('session', '1');
