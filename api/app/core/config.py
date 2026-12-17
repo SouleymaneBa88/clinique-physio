@@ -4,7 +4,7 @@ import secrets
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     )
     # Chiffre les champs sensibles. La perdre rend ces champs illisibles pour toujours.
     encryption_key: SecretStr | None = None
+    # Pendant une rotation seulement : l'ancienne clé, encore lue, jamais utilisée pour écrire.
+    encryption_key_previous: SecretStr | None = None
 
     # Adresse du site, utilisée dans les liens envoyés par courriel.
     public_web_url: str = "http://localhost:5175"
@@ -46,7 +48,7 @@ class Settings(BaseSettings):
     smtp_host: str | None = None
     smtp_port: int = 1025
 
-    @field_validator("encryption_key")
+    @field_validator("encryption_key", "encryption_key_previous")
     @classmethod
     def check_key(cls, value: SecretStr | None) -> SecretStr | None:
         if value is None or not value.get_secret_value():
@@ -73,6 +75,17 @@ class Settings(BaseSettings):
         if value and value.startswith("postgresql://"):
             return value.replace("postgresql://", "postgresql+psycopg://", 1)
         return value
+
+    @model_validator(mode="after")
+    def check_previous_key(self) -> "Settings":
+        previous = self.encryption_key_previous
+        if previous is None:
+            return self
+        if self.encryption_key is None:
+            raise ValueError("ENCRYPTION_KEY_PREVIOUS exige une nouvelle ENCRYPTION_KEY")
+        if previous.get_secret_value() == self.encryption_key.get_secret_value():
+            raise ValueError("ENCRYPTION_KEY_PREVIOUS doit différer de ENCRYPTION_KEY")
+        return self
 
 
 @lru_cache

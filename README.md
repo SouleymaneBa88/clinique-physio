@@ -105,6 +105,7 @@ dotnet run --project Clinique.Desktop
 | `CORS_ORIGINS` | Origines web autorisées, au format JSON |
 | `JWT_SECRET` | Signature des jetons d'accès, 32 caractères ou plus ; facultatif en local |
 | `ENCRYPTION_KEY` | Chiffrement des champs sensibles, 32 octets en base64 ; la perdre rend ces champs illisibles |
+| `ENCRYPTION_KEY_PREVIOUS` | Ancienne clé, seulement pendant une rotation ([guide d'exploitation](docs/exploitation.md)) |
 | `PUBLIC_WEB_URL` | Adresse du site, utilisée dans les liens des courriels |
 | `BREVO_API_KEY` | Envoi des courriels en ligne |
 | `EMAIL_FROM` | Expéditeur des courriels, à valider chez Brevo |

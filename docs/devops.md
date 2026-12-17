@@ -154,7 +154,7 @@ Aucun secret n'est dans le dépôt (ENF-02). Dans `render.yaml` :
 
 La liste complète des variables est dans le [README](../README.md#variables-de-lapi). En local, elles sont dans `api/.env`, copié de `.env.example` et jamais versionné.
 
-**Si un secret fuit :** le changer immédiatement chez le fournisseur (Neon, Brevo…), mettre la nouvelle valeur dans Render, puis redéployer. L'effacer de Git ne suffit pas, car il reste dans l'historique.
+**Si un secret fuit :** le changer immédiatement chez le fournisseur (Neon, Brevo…), mettre la nouvelle valeur dans Render, puis redéployer. L'effacer de Git ne suffit pas, car il reste dans l'historique. Pour `ENCRYPTION_KEY`, suivre la procédure du [guide d'exploitation](exploitation.md) : la remplacer sans rechiffrer rendrait les données illisibles.
 
 ### Première mise en ligne de la base
 
