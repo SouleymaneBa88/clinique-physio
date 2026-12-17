@@ -25,6 +25,7 @@ from app.models import (
     Appointment,
     AvailabilityRule,
     Consent,
+    Exercise,
     Patient,
     Room,
     Service,
@@ -54,6 +55,7 @@ def add_missing(session: Session, model: type, rows: list[dict]) -> None:
 def seed(session: Session, password: str, today: date) -> None:
     seed_staff(session, password)
     seed_catalogue(session)
+    seed_exercises(session)
     seed_patients(session, password)
     seed_appointments(session, today)
 
@@ -118,6 +120,27 @@ def seed_catalogue(session: Session) -> None:
             for index, therapist_id in enumerate(therapist_ids)
             for weekday in range(1, 6)
             for start, end in (data.EARLY_HOURS if index % 2 == 0 else data.LATE_HOURS)
+        ],
+    )
+
+
+def seed_exercises(session: Session) -> None:
+    columns = (
+        "name_fr",
+        "name_en",
+        "description_fr",
+        "description_en",
+        "instructions_fr",
+        "instructions_en",
+        "default_sets",
+        "default_reps",
+    )
+    add_missing(
+        session,
+        Exercise,
+        [
+            {"id": stable_id("exercise", values[0]), **dict(zip(columns, values, strict=True))}
+            for values in data.EXERCISES
         ],
     )
 
@@ -242,7 +265,7 @@ def main() -> None:
         seed(session, password, clinic_today())
         counts = {
             model.__tablename__: session.scalar(select(func.count()).select_from(model))
-            for model in (User, Therapist, Service, Room, Patient, Appointment)
+            for model in (User, Therapist, Service, Room, Patient, Appointment, Exercise)
         }
     print(f"Base {host} prête :", ", ".join(f"{n} {name}" for name, n in counts.items()))
 

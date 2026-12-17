@@ -304,6 +304,9 @@ Une ligne `fee` indique qu'un dépôt déjà payé est conservé. Elle ne compte
 | exercise_logs.program_item_id | uuid, FK program_items | Exercice réalisé |
 | exercise_logs.done_at | timestamptz | Moment |
 | exercise_logs.pain_level | smallint, facultatif | 0 à 10 |
+| exercise_logs.created_at | timestamptz | Réception par l'API |
+
+**Contraintes :** séries de 1 à 10, répétitions de 1 à 100, de 1 à 14 séances par semaine, programme de 1 à 52 semaines, douleur de 0 à 10 ; une seule ligne par position dans un programme. Les consignes du programme sont chiffrées comme les notes et rechiffrées par le script de rotation. La bibliothèque fictive (12 exercices FR/EN) est chargée par le script de données. Le compte de l'API ne supprime ni exercice ni programme : un exercice se retire avec `is_active`.
 
 ### audit_logs (L1)
 

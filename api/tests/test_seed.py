@@ -10,6 +10,7 @@ from app.models import (
     AppointmentStatusHistory,
     AvailabilityRule,
     Consent,
+    Exercise,
     Patient,
     Room,
     Service,
@@ -20,7 +21,7 @@ from scripts import seed as seed_script
 from scripts.seed import seed
 
 PASSWORD = "mot-de-passe-de-test"
-TABLES = (User, Therapist, Patient, Service, Room, Consent, AvailabilityRule)
+TABLES = (User, Therapist, Patient, Service, Room, Consent, AvailabilityRule, Exercise)
 TABLES += (Appointment, AppointmentStatusHistory)
 
 
@@ -40,6 +41,7 @@ def test_seed_creates_the_expected_clinic(session):
     counts = count_rows(session)
     assert (counts["therapists"], counts["patients"], counts["rooms"]) == (6, 50, 4)
     assert counts["appointments"] == 100
+    assert counts["exercises"] == len(seed_script.data.EXERCISES)
     roles = Counter(session.scalars(select(User.role)))
     assert roles == {"patient": 50, "therapist": 6, "receptionist": 1, "admin": 1}
 

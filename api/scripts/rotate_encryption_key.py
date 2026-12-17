@@ -18,10 +18,11 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_engine
 from app.core.encryption import reencrypt
-from app.models import AuditLog, ClinicalNote, Patient, User
+from app.models import AuditLog, ClinicalNote, Patient, Program, User
 from app.services.clinical_notes import note_context
 from app.services.mfa import secret_context
 from app.services.patients import contact_context
+from app.services.programs import notes_context
 
 BATCH = 200
 
@@ -38,6 +39,7 @@ FIELDS = [
     EncryptedField(User, "mfa_secret_encrypted", secret_context),
     EncryptedField(Patient, "emergency_contact_encrypted", contact_context),
     EncryptedField(ClinicalNote, "content_encrypted", note_context),
+    EncryptedField(Program, "notes_encrypted", notes_context),
 ]
 
 
