@@ -103,6 +103,12 @@ dotnet run --project Clinique.Desktop
 | `DATABASE_URL` | Connexion PostgreSQL de l'API ; en ligne, compte aux droits limités |
 | `MIGRATION_DATABASE_URL` | Compte propriétaire, pour les migrations ; facultatif en local |
 | `CORS_ORIGINS` | Origines web autorisées, au format JSON |
+| `JWT_SECRET` | Signature des jetons d'accès, 32 caractères ou plus ; facultatif en local |
+| `ENCRYPTION_KEY` | Chiffrement des champs sensibles, 32 octets en base64 ; la perdre rend ces champs illisibles |
+| `PUBLIC_WEB_URL` | Adresse du site, utilisée dans les liens des courriels |
+| `BREVO_API_KEY` | Envoi des courriels en ligne |
+| `EMAIL_FROM` | Expéditeur des courriels, à valider chez Brevo |
+| `SMTP_HOST`, `SMTP_PORT` | Envoi des courriels en local, vers Mailpit |
 | `LOG_LEVEL` | Niveau des journaux, `INFO` par défaut |
 
 ## Tests
@@ -120,17 +126,17 @@ Défi de concurrence, 30 demandes sur une même plage : `.venv/bin/pytest tests/
 
 Une fusion dans `main` republie le web sur Vercel. Render republie l'API quand `api/` change et que la CI réussit ; les migrations passent au démarrage. Configuration : `web/vercel.json` et `render.yaml`.
 
-### Compte PostgreSQL de l'API
+### Première mise en ligne
 
-En ligne, l'API n'utilise pas le compte propriétaire. À faire une seule fois, après la migration `0004` :
+En ligne, l'API n'utilise pas le compte propriétaire de la base. À faire une seule fois :
 
-1. Créer le compte depuis l'éditeur SQL de Neon, avec un mot de passe produit par `openssl rand -hex 24` :
+1. Depuis `api`, lancer `.venv/bin/python -m scripts.setup_online`. Le script demande l'URL du propriétaire (Neon, bouton « Connect »), crée le compte restreint `clinique_app`, vérifie ses droits et propose d'ajouter les données de démonstration.
+2. Dans Render, page « Environment » de l'API, donner à `DATABASE_URL` et `MIGRATION_DATABASE_URL` les valeurs écrites dans `api/.env.render`, puis effacer ce fichier.
+3. Au même endroit, régler `BREVO_API_KEY` et `EMAIL_FROM`.
 
-   ```sql
-   CREATE ROLE clinique_app LOGIN PASSWORD '…' IN ROLE clinique_api;
-   ```
+Les comptes de démonstration sont accessibles à tous sur Internet : leur donner un mot de passe long et unique, jamais écrit dans le dépôt. Configurer ensuite la vérification en deux étapes de chaque compte du personnel utilisé.
 
-2. Dans Render, donner à `MIGRATION_DATABASE_URL` l'URL du propriétaire, et à `DATABASE_URL` la même URL avec `clinique_app` et son mot de passe.
+Les points à vérifier en ligne sont dans la [recette de L1](docs/recette-l1.md).
 
 ## Équipe
 

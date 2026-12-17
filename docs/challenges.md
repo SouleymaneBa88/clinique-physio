@@ -5,7 +5,7 @@ Pour chaque défi : le problème, la correction et la preuve.
 | Défi | Sujet | État |
 |---|---|---|
 | B-D1 | Double réservation simultanée | Résolu |
-| B-D2 | Fuseaux et changements d'heure | Prévu : L1 pour les plages, L2 pour la règle des 24 h |
+| B-D2 | Fuseaux et changements d'heure | Partiel : plages testées aux deux changements d'heure (L1), règle des 24 h prévue en L2 |
 | B-D3 | Accès au dossier d'un autre | Prévu : L2 |
 | B-D4 | Jetons et script injecté | Prévu : L3 |
 | B-D5 | Conflit hors ligne au bureau | Prévu : L3, si retenu |
