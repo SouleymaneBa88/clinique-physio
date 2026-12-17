@@ -90,7 +90,6 @@
   "mfa": {
     "title": "Two-step verification",
     "setupIntro": "An app on your phone, such as Google Authenticator or Microsoft Authenticator, will give you a code at each sign-in.",
-    "start": "Set up",
     "stepInstall": "Install an authenticator app on your phone.",
     "stepScan": "Scan the QR code with that app.",
     "stepCode": "Enter the 6-digit code shown by the app.",
