@@ -11,7 +11,6 @@ PUBLIC = "Public (débit limité)"
 
 # (méthode, chemin, objet, accès, livrable)
 PLANNED_ROUTES = [
-    ("post", "/appointments/hold", "Retenir une plage pendant 10 minutes", "Patient", "L2"),
     ("post", "/appointments/{id}/pay", "Payer le dépôt", PATIENT, "L2"),
     ("post", "/appointments/{id}/reschedule", "Reporter un rendez-vous", PATIENT, "L2"),
     ("post", "/appointments/{id}/cancel", "Annuler un rendez-vous", PATIENT, "L2"),

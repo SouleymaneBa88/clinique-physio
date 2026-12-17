@@ -40,7 +40,9 @@ Le test `test_checking_before_inserting_is_not_enough` reproduit ce scénario : 
 
 Mesures faites en local sur PostgreSQL 18, sur une table d'essai.
 
-**3. Une réponse claire.** L'API reconnaît l'erreur de la contrainte et répond 409 :
+**3. La marge de préparation, vérifiée sous verrou.** Deux rendez-vous doivent être séparés de 5 minutes. La contrainte ne voit que le chevauchement : 10 h et 10 h 30 passeraient tous les deux pour un service de 30 minutes. L'API relit donc les plages libres une fois le verrou obtenu, juste avant d'enregistrer.
+
+**4. Une réponse claire.** L'API reconnaît l'erreur de la contrainte et répond 409 :
 
 ```json
 {"detail": {"code": "slot_unavailable", "message": "Plage non disponible"}}
@@ -48,9 +50,11 @@ Mesures faites en local sur PostgreSQL 18, sur une table d'essai.
 
 ### La preuve
 
-Le test `test_thirty_simultaneous_requests_give_one_appointment` prépare 30 patients, avec une connexion chacun. Une barrière les fait partir ensemble. Il vérifie :
+Le test `test_thirty_simultaneous_requests_give_one_appointment` prépare 30 patients connectés, avec une connexion à la base chacun. Ils appellent la vraie route `POST /api/v1/appointments/hold`, et une barrière les fait partir ensemble. Il vérifie :
 - 1 réponse 201 et 29 réponses 409 ;
 - un seul rendez-vous dans la base.
+
+Le test `test_preparation_margin_holds_under_pressure` envoie 15 demandes pour 10 h et 15 pour 10 h 30 : une seule réussit. Sans la vérification sous verrou, il échoue.
 
 ```bash
 cd api
@@ -61,7 +65,6 @@ Il s'exécute à chaque PR dans `api-ci`.
 
 ### Limites
 
-- Le test passe par une route d'essai. La vraie route, réservée aux patients connectés, arrive en L2 et utilisera le même service.
 - Une retenue expirée bloque la plage jusqu'à la demande suivante, qui la libère avant d'enregistrer.
 
-Code : `api/app/services/booking.py`. Raisonnement complet : [décision 0001](adr/0001-double-reservation.md).
+Code : `api/app/services/appointments.py` et `api/app/services/booking.py`. Raisonnement complet : [décision 0001](adr/0001-double-reservation.md).
