@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, test } from 'vitest';
 
 import { addDays, clinicDay, clinicToday, formatTime } from '../src/dates.js';
 import en from '../src/i18n/en.json';
-import fr from '../src/i18n/fr.json';
 import i18n from '../src/i18n/index.js';
 import { renderApp, stubApi } from './render.jsx';
 
@@ -71,7 +70,7 @@ test('présente les services dans la langue choisie', async () => {
   expect(screen.getByRole('heading', { name: 'Initial assessment' })).toBeInTheDocument();
   expect(
     screen.getByRole('link', { name: `${en.services.slots} : Initial assessment` }),
-  ).toHaveAttribute('href', '/plages/s1');
+  ).toHaveAttribute('href', '/reserver?service=s1');
 });
 
 test('présente les thérapeutes', async () => {
@@ -81,57 +80,6 @@ test('présente les thérapeutes', async () => {
   expect(screen.getAllByText('français, anglais')).toHaveLength(2);
 });
 
-describe('plages libres', () => {
-  test('regroupe les thérapeutes libres à la même heure', async () => {
-    stubApi(ROUTES);
-    renderApp('/plages/s1');
-    expect(await screen.findByText('Paul Fictif, Lea Fictif')).toBeInTheDocument();
-    expect(document.querySelectorAll('.times li')).toHaveLength(2);
-  });
-
-  test('filtre et change de semaine au clavier', async () => {
-    const calls = stubApi(ROUTES);
-    renderApp('/plages/s1');
-    const select = await screen.findByLabelText(fr.slots.therapist);
-    await screen.findByRole('option', { name: 'Lea Fictif' });
-    await userEvent.selectOptions(select, 't2');
-    expect(calls.at(-1).route).toContain('therapist=t2');
-
-    expect(screen.getByRole('button', { name: fr.slots.previous })).toBeDisabled();
-    screen.getByRole('button', { name: fr.slots.next }).focus();
-    await userEvent.keyboard('{Enter}');
-    expect(calls.at(-1).route).toContain(`from=${addDays(clinicToday(), 7)}`);
-    expect(calls.at(-1).route).toContain('therapist=t2');
-  });
-
-  test.each(['du=hier', 'du=2027-02-30', 'du=1999-01-01', 'du=9999-01-01'])(
-    'ignore une date impossible dans l’adresse (%s)',
-    async (query) => {
-      const calls = stubApi(ROUTES);
-      renderApp(`/plages/s1?${query}`);
-      await screen.findByText('Paul Fictif, Lea Fictif');
-      expect(calls.at(-1).route).toContain(`from=${clinicToday()}`);
-    },
-  );
-
-  test('dit quand il n’y a rien, ou quand l’API ne répond pas', async () => {
-    let answer = [503];
-    stubApi({ ...ROUTES, 'GET /availability': () => answer });
-    renderApp('/plages/s1');
-    expect(await screen.findByText(fr.errors.network)).toBeInTheDocument();
-
-    answer = [200, { slots: [] }];
-    await userEvent.click(screen.getByRole('button', { name: fr.common.retry }));
-    expect(await screen.findByText(fr.slots.none)).toBeInTheDocument();
-  });
-
-  test('signale un service inconnu', async () => {
-    stubApi(ROUTES);
-    renderApp('/plages/inconnu');
-    expect(await screen.findByRole('heading', { name: fr.notFound.title })).toBeInTheDocument();
-  });
-});
-
 test('l’accueil propose les prochaines plages du service choisi', async () => {
   const calls = stubApi({ ...ROUTES, 'GET /health': [200, {}] });
   renderApp('/');
@@ -139,7 +87,7 @@ test('l’accueil propose les prochaines plages du service choisi', async () => 
   const links = await screen.findAllByRole('link', { name: /Paul Fictif|Lea Fictif/ });
   // Deux thérapeutes libres à 12 h : une seule carte pour cette heure.
   expect(links).toHaveLength(2);
-  expect(links[0]).toHaveAttribute('href', `/plages/s1?du=${day}`);
+  expect(links[0].getAttribute('href')).toContain('/reserver?service=s1&semaine=');
   expect(screen.getByRole('radio', { name: 'Évaluation initiale' })).toBeChecked();
 
   const search = calls.find(({ route }) => route.startsWith('GET /availability'));

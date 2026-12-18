@@ -54,7 +54,7 @@ export default function ServiceCards({ detailed = false }) {
             {detailed && (
               <Link
                 className="service-link"
-                to={`/plages/${service.id}`}
+                to={`/reserver?service=${service.id}`}
                 aria-label={`${t('services.slots')} : ${name}`}
               >
                 {t('services.slots')} <Icon name="arrowRight" size={16} />

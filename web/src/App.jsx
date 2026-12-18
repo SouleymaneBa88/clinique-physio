@@ -1,7 +1,8 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
 import AccountPage from './pages/AccountPage.jsx';
+import BookingPage from './pages/BookingPage.jsx';
 import EmailRequestPage from './pages/EmailRequestPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -10,7 +11,6 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
-import SlotsPage from './pages/SlotsPage.jsx';
 import TherapistsPage from './pages/TherapistsPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 
@@ -21,7 +21,8 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="services" element={<ServicesPage />} />
         <Route path="therapeutes" element={<TherapistsPage />} />
-        <Route path="plages/:serviceId" element={<SlotsPage />} />
+        <Route path="reserver" element={<BookingPage />} />
+        <Route path="plages/:serviceId" element={<OldSlotsLink />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
         <Route path="verifier-courriel" element={<VerifyEmailPage />} />
@@ -40,4 +41,10 @@ export default function App() {
       </Route>
     </Routes>
   );
+}
+
+/** Les anciens liens de la version 0.1 mènent à l'assistant de réservation. */
+function OldSlotsLink() {
+  const { serviceId } = useParams();
+  return <Navigate to={`/reserver?service=${encodeURIComponent(serviceId)}`} replace />;
 }

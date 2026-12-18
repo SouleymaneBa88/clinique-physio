@@ -287,17 +287,6 @@
     "Genou et cheville": "Knee and ankle",
     "Posture et ergonomie": "Posture and ergonomics"
   },
-  "slots": {
-    "title": "Available times: {{service}}",
-    "timezone": "Times shown are Montreal times.",
-    "therapist": "Therapist",
-    "firstAvailable": "First available",
-    "previous": "Previous week",
-    "next": "Next week",
-    "period": "From {{from}} to {{to}}",
-    "none": "No time available this week. Try the next week or another therapist.",
-    "soon": "Online booking is coming soon. Until then, call the clinic with the time you chose."
-  },
   "footer": {
     "tagline": "Physiotherapy and rehabilitation in the Plateau-Mont-Royal.",
     "clinic": "Clinic",
@@ -309,5 +298,65 @@
     "fictional": "Fictional clinic · Project B · Stripe in test mode",
     "emergency": "Emergency",
     "infoSante": "Info-Santé"
+  },
+  "booking": {
+    "title": "Book an appointment",
+    "progress": "Booking steps",
+    "steps": {
+      "slot": "Time slot",
+      "deposit": "Deposit",
+      "confirmed": "Confirmed"
+    },
+    "soonest": "Earliest opening: {{day}}, {{time}}, with {{name}}",
+    "soonestHint": "One click to take this slot and go to the deposit",
+    "anyone": "First available",
+    "anyoneSummary": "First available therapist",
+    "firstShort": "1st",
+    "service": "Service",
+    "serviceFacts": "{{minutes}} min · {{price}}",
+    "therapist": "Therapist",
+    "when": "Date and time · week of {{day}}",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "weekAnnounce_one": "Week of {{day}}: {{count}} day with openings.",
+    "weekAnnounce_other": "Week of {{day}}: {{count}} days with openings.",
+    "free_one": "{{count}} open",
+    "free_other": "{{count}} open",
+    "closed": "closed",
+    "full": "full",
+    "noneThisWeek": "No openings this week. Try the next week or another therapist.",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "footnote": "Only open slots are shown. Treatment room included. Montréal time.",
+    "pickTime": "Pick a time",
+    "depositToday": "Deposit today",
+    "balance": "Balance at the clinic",
+    "continue": "Continue",
+    "holding": "Holding the slot…",
+    "loginFirst": "You'll log in at the next step; your choices are kept.",
+    "rule": "Cancel 24 h or more ahead: deposit refunded. Less than 24 h: kept.",
+    "chooseEvaluation": "Choose the initial assessment",
+    "errors": {
+      "staff": "Online booking is for patients. The front desk books from the desktop app.",
+      "slot_unavailable": "This slot was just taken. Openings have been refreshed: please pick another.",
+      "initial_evaluation_required": "A first visit starts with an initial assessment.",
+      "too_many_appointments": "You already have 3 upcoming appointments, the online maximum. Call the clinic to add one.",
+      "too_far_ahead": "You can book up to 60 days ahead.",
+      "no_patient_profile": "Your patient file isn't set up yet. Please call the clinic."
+    },
+    "held": {
+      "badge": "Slot held",
+      "title": "Your slot is held.",
+      "left": "Time left to pay the deposit",
+      "body": "No one else can take it for 10 minutes. The appointment is confirmed once the deposit is paid.",
+      "paymentTitle": "Online deposit payment coming soon",
+      "paymentBody": "Secure card payment (Stripe, test mode) arrives in the next stage of the project. Until then, the slot frees itself after 10 minutes.",
+      "pay": "Pay the deposit",
+      "expiredBadge": "Slot released",
+      "expiredTitle": "The 10 minutes are up.",
+      "expiredBody": "The slot is open to everyone again. It may still be free.",
+      "again": "Pick a slot"
+    },
+    "anyoneInline": "the first available therapist"
   }
 }
