@@ -8,6 +8,16 @@ export function setAccessToken(token) {
   accessToken = token;
 }
 
+// Prévenu quand la session est finie (témoin expiré ou révoqué) : la page oublie tout.
+let sessionEnded = () => {};
+
+export function onSessionEnd(callback) {
+  sessionEnded = callback;
+  return () => {
+    sessionEnded = () => {};
+  };
+}
+
 export class ApiError extends Error {
   constructor(status, detail) {
     super(`HTTP ${status}`);
@@ -41,7 +51,9 @@ export function refresh() {
 async function renew() {
   const response = await send('/auth/refresh', { method: 'POST' });
   if (response.status === 401) {
+    const hadSession = accessToken !== null;
     accessToken = null;
+    if (hadSession) sessionEnded();
     return null;
   }
   const tokens = await parse(response);

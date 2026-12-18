@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
 /** Lit le jeton placé après « # », puis l'efface de la barre d'adresse et de l'historique. */
 export function useLinkToken() {
   const { hash, pathname } = useLocation();
   const navigate = useNavigate();
-  const [token] = useState(() => new URLSearchParams(hash.slice(1)).get('jeton'));
+  // Même forme que l'API (43 caractères) : un lien abîmé est refusé sans appel.
+  const [token] = useState(() => {
+    const value = new URLSearchParams(hash.slice(1)).get('jeton');
+    return value && TOKEN.test(value) ? value : null;
+  });
 
   useEffect(() => {
     if (hash) navigate(pathname, { replace: true });

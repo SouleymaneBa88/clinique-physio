@@ -216,15 +216,18 @@ describe('inscription', () => {
   });
 });
 
+// Les jetons de l'API ont toujours 43 caractères.
+const TOKEN = 'abc_-123'.padEnd(43, 'x');
+
 describe('liens reçus par courriel', () => {
   test('confirme l’adresse après un clic, pas à l’ouverture', async () => {
     const calls = stubApi({ 'POST /auth/verify-email': ok });
-    renderApp('/verifier-courriel#jeton=abc_-123');
+    renderApp(`/verifier-courriel#jeton=${TOKEN}`);
     expect(calls).toHaveLength(0);
 
     await userEvent.click(button(fr.verify.submit));
     await title(fr.verify.doneTitle);
-    expect(calls[0].body).toEqual({ token: 'abc_-123' });
+    expect(calls[0].body).toEqual({ token: TOKEN });
   });
 
   test('remplace un mot de passe oublié', async () => {
@@ -239,7 +242,7 @@ describe('liens reçus par courriel', () => {
     await title(fr.inbox.title);
     unmount();
 
-    renderApp('/nouveau-mot-de-passe#jeton=abc');
+    renderApp(`/nouveau-mot-de-passe#jeton=${TOKEN}`);
     const input = screen.getByLabelText(fr.newPassword.title);
     await userEvent.type(input, 'trop-facile-a-deviner');
     await userEvent.click(button(fr.newPassword.submit));
@@ -249,7 +252,14 @@ describe('liens reçus par courriel', () => {
     await userEvent.type(input, 'montagne-orange-en-hiver');
     await userEvent.click(button(fr.newPassword.submit));
     await title(fr.newPassword.doneTitle);
-    expect(calls.at(-1).body.token).toBe('abc');
+    expect(calls.at(-1).body.token).toBe(TOKEN);
+  });
+
+  test('refuse un lien abîmé sans appeler l’API', () => {
+    const calls = stubApi({});
+    renderApp('/verifier-courriel#jeton=abc<script>');
+    expect(screen.getByText(fr.errors.invalid_link)).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
   });
 
   test('signale un lien incomplet', () => {

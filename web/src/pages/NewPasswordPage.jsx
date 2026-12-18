@@ -7,6 +7,7 @@ import { useLinkToken } from '../auth/useLinkToken.js';
 import AuthLayout from '../components/AuthLayout.jsx';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
+import { checkNewPassword } from '../forms/rules.js';
 
 export default function NewPasswordPage() {
   const { t } = useTranslation();
@@ -28,6 +29,7 @@ export default function NewPasswordPage() {
       {token ? (
         <Form
           submitLabel={t('newPassword.submit')}
+          rules={{ password: (value) => checkNewPassword(value) }}
           onSubmit={async ({ password }) => {
             await api('/auth/reset-password', { method: 'POST', body: { token, password } });
             setDone(true);
@@ -41,7 +43,7 @@ export default function NewPasswordPage() {
               autoComplete="new-password"
               minLength={12}
               maxLength={128}
-              hint={t('register.passwordHint')}
+              hint={t('errors.rules.password')}
               error={error('password')}
             />
           )}

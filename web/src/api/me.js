@@ -2,12 +2,28 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from './client.js';
 
+// Identifiants de l'API : rien d'autre ne part dans une adresse.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isId(value) {
+  return typeof value === 'string' && UUID.test(value);
+}
+
 /** Rendez-vous du patient connecté, à venir ou passés. */
-export function useMyAppointments(period = 'upcoming') {
+export function useMyAppointments(period = 'upcoming', limit = 10) {
   return useQuery({
-    queryKey: ['me', 'appointments', period],
-    queryFn: ({ signal }) => api(`/me/appointments?period=${period}&limit=10`, { signal }),
+    queryKey: ['me', 'appointments', period, limit],
+    queryFn: ({ signal }) => api(`/me/appointments?period=${period}&limit=${limit}`, { signal }),
     select: (page) => page.items,
+  });
+}
+
+/** Un rendez-vous ; 404 pour celui d'un autre patient comme pour un inconnu. */
+export function useMyAppointment(id) {
+  return useQuery({
+    queryKey: ['me', 'appointment', id],
+    queryFn: ({ signal }) => api(`/me/appointments/${id}`, { signal }),
+    enabled: isId(id),
   });
 }
 
@@ -30,11 +46,27 @@ export function useProgram() {
 export function useLogSession() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (itemId) =>
+    mutationFn: ({ itemId, pain }) =>
       api('/me/program/logs', {
         method: 'POST',
-        body: { id: crypto.randomUUID(), program_item_id: itemId },
+        body: {
+          id: crypto.randomUUID(),
+          program_item_id: itemId,
+          ...(pain === null || pain === undefined ? {} : { pain_level: pain }),
+        },
       }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['me', 'program'] }),
+  });
+}
+
+/** Décoche une séance cochée par erreur. */
+export function useRemoveLog() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (logId) => {
+      if (!isId(logId)) throw new Error('identifiant invalide');
+      return api(`/me/program/logs/${logId}`, { method: 'DELETE' });
+    },
     onSuccess: () => client.invalidateQueries({ queryKey: ['me', 'program'] }),
   });
 }

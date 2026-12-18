@@ -1,11 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { api, refresh, setAccessToken } from '../api/client.js';
+import { api, onSessionEnd, refresh, setAccessToken } from '../api/client.js';
 import { AuthContext } from './context.js';
 
 // Simple indice, sans donnée personnelle : évite un appel inutile aux visiteurs.
 const HINT = 'session';
+// Des données de santé sur un ordinateur partagé : la session se ferme après 30 min sans geste.
+export const IDLE_LIMIT = 30 * 60 * 1000;
+const ACTIVITY = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
 
 export default function AuthProvider({ children }) {
   const queryClient = useQueryClient();
@@ -52,6 +55,25 @@ export default function AuthProvider({ children }) {
     await api('/auth/logout', { method: 'POST' }).catch(() => {});
     forget();
   }, [forget]);
+
+  // Un renouvellement refusé ailleurs (autre onglet, session révoquée) ferme celle-ci.
+  useEffect(() => onSessionEnd(forget), [forget]);
+
+  useEffect(() => {
+    if (!account) return undefined;
+    let last = Date.now();
+    const touch = () => {
+      last = Date.now();
+    };
+    ACTIVITY.forEach((name) => window.addEventListener(name, touch, { passive: true }));
+    const timer = setInterval(() => {
+      if (Date.now() - last > IDLE_LIMIT) logOut();
+    }, 30 * 1000);
+    return () => {
+      clearInterval(timer);
+      ACTIVITY.forEach((name) => window.removeEventListener(name, touch));
+    };
+  }, [account, logOut]);
 
   const value = useMemo(() => {
     let status = 'anonymous';

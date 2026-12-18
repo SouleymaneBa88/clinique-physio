@@ -6,8 +6,29 @@ import { api } from '../api/client.js';
 import AuthLayout from '../components/AuthLayout.jsx';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
+import {
+  PASSWORD_MIN,
+  checkBirthDate,
+  checkEmail,
+  checkEmergency,
+  checkName,
+  checkNewPassword,
+  checkPhone,
+} from '../forms/rules.js';
 
-const MIN_PASSWORD = 12;
+const MIN_PASSWORD = PASSWORD_MIN;
+
+// Les règles de l'API (RegisterRequest), dans l'ordre de la page.
+const RULES = {
+  first_name: checkName,
+  last_name: checkName,
+  date_of_birth: (value) => checkBirthDate(value),
+  email: checkEmail,
+  phone: checkPhone,
+  password: (value, values) => checkNewPassword(value, values.email ?? ''),
+  contact_name: (value, values) => checkEmergency(values),
+  accept_privacy_policy: (value) => (value === 'on' ? null : 'privacy'),
+};
 
 export default function RegisterPage() {
   const { t } = useTranslation();
@@ -16,13 +37,23 @@ export default function RegisterPage() {
   const [draft, setDraft] = useState({});
 
   async function submit({ contact_name, contact_phone, ...values }) {
+    // Seuls les champs attendus partent : l'API refuse tout champ inconnu.
     const body = {
-      ...values,
+      email: values.email.trim().toLowerCase(),
+      password: values.password,
+      first_name: values.first_name.normalize('NFC').trim(),
+      last_name: values.last_name.normalize('NFC').trim(),
+      date_of_birth: values.date_of_birth,
+      phone: values.phone.trim(),
+      language: values.language === 'en' ? 'en' : 'fr',
       accept_privacy_policy: values.accept_privacy_policy === 'on',
       accept_electronic_communications: values.accept_electronic_communications === 'on',
     };
-    if (contact_name || contact_phone) {
-      body.emergency_contact = { name: contact_name, phone: contact_phone };
+    if (contact_name?.trim() || contact_phone?.trim()) {
+      body.emergency_contact = {
+        name: contact_name.normalize('NFC').trim(),
+        phone: contact_phone.trim(),
+      };
     }
     await api('/auth/register', { method: 'POST', body });
     setDraft({ ...values, contact_name, contact_phone });
@@ -40,7 +71,7 @@ export default function RegisterPage() {
       title={t('register.title')}
       intro={t('register.intro')}
     >
-      <Form submitLabel={t('register.submit')} onSubmit={submit}>
+      <Form submitLabel={t('register.submit')} rules={RULES} onSubmit={submit}>
         {(error) => <RegisterFields error={error} draft={draft} />}
       </Form>
     </AuthLayout>
@@ -73,6 +104,7 @@ function RegisterFields({ error, draft }) {
           type: 'email',
           autoComplete: 'username',
           inputMode: 'email',
+          maxLength: 254,
           onChange: (event) => setEmail(event.target.value),
         })}
         {field('phone', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', maxLength: 30 })}
@@ -110,7 +142,13 @@ function RegisterFields({ error, draft }) {
 
       <details
         className="optional-section"
-        open={Boolean(error('emergency_contact') || draft.contact_name || draft.contact_phone)}
+        open={Boolean(
+          error('emergency_contact') ||
+          error('contact_name') ||
+          error('contact_phone') ||
+          draft.contact_name ||
+          draft.contact_phone,
+        )}
       >
         <summary>
           <strong>{t('register.emergency')}</strong>
@@ -135,17 +173,25 @@ function RegisterFields({ error, draft }) {
             type="checkbox"
             name="accept_privacy_policy"
             required
+            aria-invalid={error('accept_privacy_policy') ? true : undefined}
+            aria-describedby={error('accept_privacy_policy') ? 'consentement-erreur' : undefined}
             defaultChecked={draft.accept_privacy_policy === 'on'}
           />
           <span>
             {t('register.privacy')}{' '}
-            <Link to="/confidentialite" target="_blank">
+            <Link to="/confidentialite" target="_blank" rel="noreferrer">
               {t('register.privacyLink')}
+              <span className="visually-hidden"> {t('common.newTab')}</span>
             </Link>{' '}
             {t('register.policyVersion', { version: t('privacy.version') })}{' '}
             <small>{t('register.required')}</small>
           </span>
         </label>
+        {error('accept_privacy_policy') && (
+          <p className="field-error" id="consentement-erreur">
+            {error('accept_privacy_policy')}
+          </p>
+        )}
         <label className="consent">
           <input
             type="checkbox"
@@ -168,7 +214,8 @@ function RegisterFields({ error, draft }) {
 function PasswordMeter({ password, email }) {
   const { t } = useTranslation();
   const local = email.split('@')[0].toLowerCase();
-  const containsEmail = local.length >= 3 && password.toLowerCase().includes(local);
+  // Même seuil que l'API : un nom de 1 à 3 lettres se retrouve par hasard partout.
+  const containsEmail = local.length >= 4 && password.toLowerCase().includes(local);
   const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z\d]/].filter((kind) => kind.test(password));
 
   let score = 0;

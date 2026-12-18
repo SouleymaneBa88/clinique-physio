@@ -8,6 +8,7 @@ import AuthLayout from '../components/AuthLayout.jsx';
 import InboxNotice from '../components/InboxNotice.jsx';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
+import { checkEmail } from '../forms/rules.js';
 
 /** Demande d'un lien par courriel : mot de passe oublié ou confirmation de l'adresse. */
 export default function EmailRequestPage({ path, text }) {
@@ -29,8 +30,9 @@ export default function EmailRequestPage({ path, text }) {
     >
       <Form
         submitLabel={t('common.sendLink')}
+        rules={{ email: checkEmail }}
         onSubmit={async ({ email }) => {
-          await api(path, { method: 'POST', body: { email } });
+          await api(path, { method: 'POST', body: { email: email.trim().toLowerCase() } });
           setSent(true);
         }}
       >
@@ -40,6 +42,8 @@ export default function EmailRequestPage({ path, text }) {
             name="email"
             type="email"
             autoComplete="username"
+            inputMode="email"
+            maxLength={254}
             error={error('email')}
           />
         )}
