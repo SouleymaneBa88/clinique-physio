@@ -101,7 +101,7 @@ function Header() {
                 {t('nav.login')}
               </NavLink>
             )}
-            <Link className="pill pill-lime" to="/services">
+            <Link className="pill pill-lime" to="/reserver">
               {t('nav.book')}
             </Link>
           </div>

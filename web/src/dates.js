@@ -62,3 +62,32 @@ export function formatAmount(cents, language) {
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
 }
+
+/** 0 = dimanche … 6 = samedi, pour une date AAAA-MM-JJ. */
+export function weekday(day) {
+  return new Date(`${day}T00:00:00Z`).getUTCDay();
+}
+
+/** Lundi de la semaine qui contient ce jour. */
+export function mondayOf(day) {
+  return addDays(day, -((weekday(day) + 6) % 7));
+}
+
+/** Heure (0 à 23) à la clinique : sépare le matin de l'après-midi. */
+export function clinicHour(instant) {
+  return Number(
+    new Intl.DateTimeFormat('en-CA', {
+      hour: 'numeric',
+      hourCycle: 'h23',
+      timeZone: TIMEZONE,
+    }).format(new Date(instant)),
+  );
+}
+
+/** Morceaux d'une date pour les tuiles du sélecteur : « lun. » et « 21 ». */
+export function dayParts(day, language) {
+  const date = new Date(`${day}T00:00:00Z`);
+  const part = (options) =>
+    new Intl.DateTimeFormat(locale(language), { ...options, timeZone: 'UTC' }).format(date);
+  return { weekday: part({ weekday: 'short' }), number: part({ day: 'numeric' }) };
+}

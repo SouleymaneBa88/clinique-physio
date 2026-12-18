@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 
 import MfaStep from '../auth/MfaStep.jsx';
 import { useAuth } from '../auth/context.js';
@@ -11,9 +11,10 @@ import Form from '../forms/Form.jsx';
 export default function LoginPage() {
   const { t } = useTranslation();
   const { status, logIn, logOut } = useAuth();
+  const { state } = useLocation();
 
   if (status === 'loading') return <Loading />;
-  if (status === 'ready') return <Navigate to="/compte" replace />;
+  if (status === 'ready') return <Navigate to={returnPath(state)} replace />;
   if (status === 'mfa') {
     return (
       <Page key="mfa" title={t('mfa.title')}>
@@ -62,4 +63,12 @@ export default function LoginPage() {
       </ul>
     </Page>
   );
+}
+
+/** Retour à la page qui a demandé la connexion, par exemple la réservation en cours. */
+function returnPath(state) {
+  const from = state?.from;
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
+    ? from
+    : '/compte';
 }

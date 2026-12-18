@@ -8,7 +8,7 @@ import Icon from '../components/Icon.jsx';
 import { usePageHeading } from '../components/Page.jsx';
 import ServiceCards from '../components/ServiceCards.jsx';
 import TherapistCard from '../components/TherapistCard.jsx';
-import { addDays, clinicDay, clinicToday, formatShortDay, formatTime } from '../dates.js';
+import { addDays, clinicDay, clinicToday, formatShortDay, formatTime, mondayOf } from '../dates.js';
 
 // L'API accepte 14 jours au plus, aujourd'hui compris.
 const SEARCH_DAYS = 14;
@@ -107,7 +107,10 @@ function NextSlots({ service }) {
           const therapist = therapists.data?.find(({ id }) => id === therapist_id);
           return (
             <li key={start}>
-              <Link className="slot-card" to={`/plages/${service.id}?du=${clinicDay(start)}`}>
+              <Link
+                className="slot-card"
+                to={`/reserver?${new URLSearchParams({ service: service.id, semaine: mondayOf(clinicDay(start)), plage: start })}`}
+              >
                 <span className="slot-day">{formatShortDay(clinicDay(start), i18n.language)}</span>
                 <time dateTime={start}>{formatTime(start, i18n.language)}</time>
                 <span className="slot-who">
@@ -120,7 +123,7 @@ function NextSlots({ service }) {
       </ul>
       {slots.isSuccess && next.length === 0 && <p className="on-dark-muted">{t('home.noSlots')}</p>}
       {slots.isError && <p className="on-dark-muted">{t('errors.network')}</p>}
-      <Link className="button button-lime button-block" to={`/plages/${service.id}`}>
+      <Link className="button button-lime button-block" to={`/reserver?service=${service.id}`}>
         {t('home.allSlots')} <Icon name="arrowRight" size={18} />
       </Link>
     </>

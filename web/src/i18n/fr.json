@@ -287,17 +287,6 @@
     "Genou et cheville": "Genou et cheville",
     "Posture et ergonomie": "Posture et ergonomie"
   },
-  "slots": {
-    "title": "Plages libres : {{service}}",
-    "timezone": "Les heures affichées sont celles de Montréal.",
-    "therapist": "Thérapeute",
-    "firstAvailable": "Premier disponible",
-    "previous": "Semaine précédente",
-    "next": "Semaine suivante",
-    "period": "Du {{from}} au {{to}}",
-    "none": "Aucune plage libre cette semaine. Essayez la semaine suivante ou un autre thérapeute.",
-    "soon": "La réservation en ligne arrivera bientôt. D'ici là, appelez la clinique avec l'heure choisie."
-  },
   "footer": {
     "tagline": "Physiothérapie et réadaptation sur le Plateau-Mont-Royal.",
     "clinic": "Clinique",
@@ -309,5 +298,65 @@
     "fictional": "Clinique fictive · Projet B · Stripe en mode test",
     "emergency": "Urgence",
     "infoSante": "Info-Santé"
+  },
+  "booking": {
+    "title": "Réserver un rendez-vous",
+    "progress": "Étapes de la réservation",
+    "steps": {
+      "slot": "La plage",
+      "deposit": "Le dépôt",
+      "confirmed": "Confirmé"
+    },
+    "soonest": "Le plus tôt possible : {{day}}, {{time}}, avec {{name}}",
+    "soonestHint": "Un clic pour prendre cette plage et passer au dépôt",
+    "anyone": "Premier disponible",
+    "anyoneSummary": "Premier thérapeute disponible",
+    "firstShort": "1er",
+    "service": "Service",
+    "serviceFacts": "{{minutes}} min · {{price}}",
+    "therapist": "Thérapeute",
+    "when": "Date et heure · semaine du {{day}}",
+    "previousWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "weekAnnounce_one": "Semaine du {{day}} : {{count}} jour avec des plages libres.",
+    "weekAnnounce_other": "Semaine du {{day}} : {{count}} jours avec des plages libres.",
+    "free_one": "{{count}} libre",
+    "free_other": "{{count}} libres",
+    "closed": "fermé",
+    "full": "complet",
+    "noneThisWeek": "Aucune plage libre cette semaine. Essayez la semaine suivante ou un autre thérapeute.",
+    "morning": "Matin",
+    "afternoon": "Après-midi",
+    "footnote": "Seules les plages libres sont affichées. Salle de traitement incluse. Heures de Montréal.",
+    "pickTime": "Choisissez une heure",
+    "depositToday": "Dépôt aujourd'hui",
+    "balance": "Solde à la clinique",
+    "continue": "Continuer",
+    "holding": "Réservation de la plage…",
+    "loginFirst": "Vous vous connecterez à l'étape suivante ; vos choix sont gardés.",
+    "rule": "Annulation à 24 h ou plus : dépôt remboursé. Moins de 24 h : conservé.",
+    "chooseEvaluation": "Choisir l'évaluation initiale",
+    "errors": {
+      "staff": "La réservation en ligne est réservée aux patients. L'accueil réserve depuis l'application de bureau.",
+      "slot_unavailable": "Cette plage vient d'être prise. Les plages libres ont été mises à jour : choisissez-en une autre.",
+      "initial_evaluation_required": "Un premier rendez-vous commence par une évaluation initiale.",
+      "too_many_appointments": "Vous avez déjà 3 rendez-vous à venir, le maximum en ligne. Appelez la clinique pour en ajouter.",
+      "too_far_ahead": "On peut réserver jusqu'à 60 jours à l'avance.",
+      "no_patient_profile": "Votre dossier patient n'est pas encore créé. Appelez la clinique."
+    },
+    "held": {
+      "badge": "Plage retenue",
+      "title": "Votre plage est retenue.",
+      "left": "Temps restant pour payer le dépôt",
+      "body": "Personne d'autre ne peut la prendre pendant 10 minutes. Le rendez-vous sera confirmé dès le dépôt payé.",
+      "paymentTitle": "Paiement du dépôt bientôt en ligne",
+      "paymentBody": "Le paiement sécurisé par carte (Stripe, en mode test) arrive à la prochaine étape du projet. D'ici là, la plage se libère d'elle-même après 10 minutes.",
+      "pay": "Payer le dépôt",
+      "expiredBadge": "Plage libérée",
+      "expiredTitle": "Le délai de 10 minutes est écoulé.",
+      "expiredBody": "La plage est de nouveau offerte à tous. Elle est peut-être encore libre.",
+      "again": "Choisir une plage"
+    },
+    "anyoneInline": "le premier thérapeute disponible"
   }
 }
