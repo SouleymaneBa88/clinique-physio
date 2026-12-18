@@ -1,0 +1,185 @@
+import { useTranslation } from 'react-i18next';
+import { Link, useParams } from 'react-router-dom';
+
+import { isId, useMyAppointment, useMyAppointments } from '../api/me.js';
+import { appointmentIcs, downloadIcs } from '../calendar.js';
+import { CLINIC } from '../clinic.js';
+import Icon from '../components/Icon.jsx';
+import PatientArea from '../components/PatientArea.jsx';
+import QueryState from '../components/QueryState.jsx';
+import {
+  capitalize,
+  clinicDay,
+  clinicToday,
+  dayParts,
+  formatAmount,
+  formatDay,
+  formatShortDay,
+  formatTime,
+} from '../dates.js';
+
+/** Tous ses rendez-vous : à venir, puis passés. */
+export default function AppointmentsPage() {
+  const { t } = useTranslation();
+
+  return (
+    <PatientArea title={t('portal.appointments.title')}>
+      {() => (
+        <>
+          <AppointmentList period="upcoming" />
+          <AppointmentList period="past" />
+        </>
+      )}
+    </PatientArea>
+  );
+}
+
+function AppointmentList({ period }) {
+  const { t, i18n } = useTranslation();
+  const query = useMyAppointments(period, 50);
+  const id = `liste-${period}`;
+
+  return (
+    <section className="area-card" aria-labelledby={id}>
+      <h2 id={id}>{t(`portal.appointments.${period}`)}</h2>
+      <QueryState query={query}>
+        {(items) =>
+          items.length === 0 ? (
+            <p className="muted">{t(`portal.appointments.${period}None`)}</p>
+          ) : (
+            <ul className="appointment-list">
+              {items.map((item) => {
+                const day = clinicDay(item.start);
+                return (
+                  <li key={item.id}>
+                    <Link to={`/compte/rendez-vous/${item.id}`}>
+                      <span className="date-tile" aria-hidden="true">
+                        <small>{monthOf(day, i18n.language)}</small>
+                        <strong>{dayParts(day, i18n.language).number}</strong>
+                      </span>
+                      <span className="appointment-text">
+                        <strong>
+                          {capitalize(formatShortDay(day, i18n.language))} ·{' '}
+                          {formatTime(item.start, i18n.language)}
+                        </strong>
+                        <small>
+                          {item[`service_name_${i18n.language}`]} · {item.therapist_name}
+                        </small>
+                      </span>
+                      <span className={`status-badge status-${item.status}`}>
+                        {capitalize(t(`portal.status.${item.status}`, item.status))}
+                      </span>
+                      <Icon name="chevronRight" size={18} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        }
+      </QueryState>
+    </section>
+  );
+}
+
+/** Un rendez-vous en détail : quand, avec qui, combien, et quoi faire. */
+export function AppointmentPage() {
+  const { t } = useTranslation();
+  return (
+    <PatientArea title={t('portal.appointments.detail')}>{() => <AppointmentDetail />}</PatientArea>
+  );
+}
+
+function AppointmentDetail() {
+  const { t, i18n } = useTranslation();
+  const { appointmentId } = useParams();
+  const query = useMyAppointment(appointmentId);
+  const language = i18n.language;
+
+  if (!isId(appointmentId) || query.error?.status === 404) {
+    return (
+      <div className="area-card" role="alert">
+        <p>{t('portal.appointments.notFound')}</p>
+        <Link to="/compte/rendez-vous">{t('portal.appointments.back')}</Link>
+      </div>
+    );
+  }
+  return (
+    <QueryState query={query}>
+      {(item) => {
+        const service = item[`service_name_${language}`];
+        const day = clinicDay(item.start);
+        const upcoming = day >= clinicToday();
+        return (
+          <div className="area-card appointment-detail">
+            <p className={`status-badge status-${item.status}`}>
+              {capitalize(t(`portal.status.${item.status}`, item.status))}
+            </p>
+            <p className="appointment-when">
+              {capitalize(formatDay(day, language))}, {formatTime(item.start, language)} –{' '}
+              {formatTime(item.end, language)}
+            </p>
+            <dl className="details">
+              <dt>{t('portal.appointments.service')}</dt>
+              <dd>{service}</dd>
+              <dt>{t('portal.appointments.therapist')}</dt>
+              <dd>{item.therapist_name}</dd>
+              <dt>{t('portal.appointments.place')}</dt>
+              <dd>
+                {CLINIC.street}, {CLINIC.city}
+              </dd>
+              <dt>{t('portal.appointments.price')}</dt>
+              <dd>{formatAmount(item.price_cents, language)}</dd>
+              <dt>{t('portal.appointments.deposit')}</dt>
+              <dd>{formatAmount(item.deposit_cents, language)}</dd>
+            </dl>
+            {upcoming && item.status === 'confirmed' && (
+              <div className="appointment-actions">
+                <a
+                  className="button button-dark"
+                  href={CLINIC.directions}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Icon name="pin" size={18} />
+                  {t('portal.next.directions')}
+                  <span className="visually-hidden"> {t('common.newTab')}</span>
+                </a>
+                <button
+                  type="button"
+                  className="button button-outline"
+                  onClick={() =>
+                    downloadIcs(
+                      appointmentIcs({
+                        id: item.id,
+                        start: item.start,
+                        end: item.end,
+                        summary: `${service} · ${t('clinic.name')}`,
+                        description: `${service} · ${item.therapist_name}`,
+                      }),
+                      'rendez-vous-clinique.ics',
+                    )
+                  }
+                >
+                  <Icon name="calendar" size={18} />
+                  {t('portal.next.calendar')}
+                </button>
+                <a className="button button-outline" href={CLINIC.phoneHref}>
+                  <Icon name="phone" size={18} />
+                  {t('portal.change.call', { phone: CLINIC.phone })}
+                </a>
+              </div>
+            )}
+            <p className="muted small">{t('portal.appointments.rule')}</p>
+          </div>
+        );
+      }}
+    </QueryState>
+  );
+}
+
+function monthOf(day, language) {
+  return new Intl.DateTimeFormat(`${language}-CA`, { month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+}

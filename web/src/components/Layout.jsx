@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../auth/context.js';
 import { CLINIC } from '../clinic.js';
+import ChatWidget from './ChatWidget.jsx';
 import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
 import ServiceStatus from './ServiceStatus.jsx';
@@ -26,6 +27,7 @@ export default function Layout({ bare = false }) {
         <Outlet />
       </main>
       {!bare && <Footer />}
+      {!bare && <ChatWidget />}
     </>
   );
 }

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
 import AccountPage from './pages/AccountPage.jsx';
+import AppointmentsPage, { AppointmentPage } from './pages/AppointmentsPage.jsx';
 import BookingPage from './pages/BookingPage.jsx';
 import EmailRequestPage from './pages/EmailRequestPage.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -26,6 +27,8 @@ export default function App() {
         <Route path="reserver" element={<BookingPage />} />
         <Route path="plages/:serviceId" element={<OldSlotsLink />} />
         <Route path="compte" element={<AccountPage />} />
+        <Route path="compte/rendez-vous" element={<AppointmentsPage />} />
+        <Route path="compte/rendez-vous/:appointmentId" element={<AppointmentPage />} />
         <Route path="compte/programme" element={<ProgramPage />} />
         <Route path="compte/parametres" element={<SettingsPage />} />
         <Route path="confidentialite" element={<PrivacyPage />} />

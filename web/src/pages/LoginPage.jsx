@@ -7,6 +7,7 @@ import AuthLayout from '../components/AuthLayout.jsx';
 import Loading from '../components/Loading.jsx';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
+import { checkEmail, checkPassword } from '../forms/rules.js';
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -48,7 +49,8 @@ export default function LoginPage() {
     >
       <Form
         submitLabel={t('login.submit')}
-        onSubmit={({ email, password }) => logIn(email, password)}
+        rules={{ email: checkEmail, password: checkPassword }}
+        onSubmit={({ email, password }) => logIn(email.trim().toLowerCase(), password)}
       >
         {(error) => (
           <>

@@ -346,6 +346,9 @@ function Later({ query, appointments }) {
         {t('portal.later.title')}
       </h2>
       {body}
+      <Link className="portal-card-link" to="/compte/rendez-vous">
+        {t('portal.appointments.all')}
+      </Link>
     </section>
   );
 }

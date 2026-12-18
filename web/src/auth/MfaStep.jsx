@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api/client.js';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
+import { checkCode } from '../forms/rules.js';
 import { useAuth } from './context.js';
 
 /** Demande le code, après avoir aidé à configurer l'application la première fois. */
@@ -82,7 +83,11 @@ export function CodeForm({ action = 'verify', submitLabel }) {
   }
 
   return (
-    <Form submitLabel={submitLabel ?? t('mfa.submit')} onSubmit={submit}>
+    <Form
+      submitLabel={submitLabel ?? t('mfa.submit')}
+      rules={{ code: checkCode }}
+      onSubmit={submit}
+    >
       {(error) => (
         <Field
           label={t('mfa.code')}

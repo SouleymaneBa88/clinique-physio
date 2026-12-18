@@ -234,6 +234,20 @@
       "phone": "Number with 10 to 15 digits.",
       "emergency_contact": "Enter a valid name and number, or leave both fields empty.",
       "code": "The code has 6 digits."
+    },
+    "rules": {
+      "required": "This field is required.",
+      "email": "Enter a valid email address, for example name@example.com.",
+      "name": "Letters, spaces, apostrophes, periods and hyphens only (100 characters max).",
+      "phone": "Enter a number with 10 to 15 digits, for example 514 555-0123.",
+      "date": "Enter a valid date.",
+      "date_of_birth": "Online sign-up is available from age 14.",
+      "password": "12 to 128 characters, with at least 5 different characters.",
+      "password_email": "The password must not contain your email address.",
+      "code": "The code has 6 digits.",
+      "question": "Your question must be 1,000 characters or less, without invisible special characters.",
+      "emergency_pair": "Enter both the name and the number, or leave both empty.",
+      "privacy": "Accept the privacy policy to create your account."
     }
   },
   "privacy": {
@@ -409,7 +423,12 @@
       "held": "slot held",
       "pending_payment": "deposit due",
       "confirmed": "confirmed",
-      "checked_in": "checked in"
+      "checked_in": "checked in",
+      "completed": "completed",
+      "no_show": "missed",
+      "cancelled_by_patient": "cancelled",
+      "cancelled_by_clinic": "cancelled by the clinic",
+      "expired": "expired"
     },
     "exercises": {
       "title": "Today’s exercises",
@@ -437,7 +456,12 @@
       "dose": "{{sets}} × {{reps}}",
       "weekCount": "{{done}}/{{frequency}} this week",
       "done": "Done today",
-      "markDone": "Mark as done"
+      "markDone": "Mark as done",
+      "notes": "Notes from your therapist",
+      "undo": "Undo",
+      "pain": "Pain felt",
+      "painSkip": "Skip",
+      "painLevel": "{{level}} out of 10"
     },
     "privacy": "Your data is encrypted.",
     "privacyLink": "Privacy and consents",
@@ -455,6 +479,48 @@
       "privacyTitle": "Your data",
       "privacyBody": "Your information is used to manage your appointments and care; it is never sold or used for advertising. Only the therapists who treat you open your file.",
       "policy": "Read the privacy policy"
+    },
+    "appointments": {
+      "title": "My appointments",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "upcomingNone": "No upcoming appointment.",
+      "pastNone": "No past appointment.",
+      "detail": "My appointment",
+      "notFound": "This appointment cannot be found.",
+      "back": "Back to my appointments",
+      "service": "Service",
+      "therapist": "Therapist",
+      "place": "Place",
+      "price": "Price",
+      "deposit": "Deposit",
+      "rule": "Cancel 24 h or more ahead: deposit refunded. Less than 24 h: deposit kept.",
+      "all": "All my appointments"
     }
+  },
+  "chat": {
+    "open": "A question?",
+    "close": "Close the assistant",
+    "title": "Clinic Assistant",
+    "subtitle": "Automated assistant · no access to your record",
+    "welcome": "Hello! I answer questions about the clinic: services, fees, hours, cancellation, access.",
+    "privacy": "Don't write personal or health information: I don't need it to answer you.",
+    "you": "You",
+    "assistant": "Assistant",
+    "thinking": "The assistant is writing its answer…",
+    "label": "Your question",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "count": "{{count}} / {{max}}",
+    "restart": "New conversation",
+    "emergencyTitle": "Call 911 now.",
+    "call911": "Call 911",
+    "sources": "Sources:",
+    "callClinic": "For a reliable answer, call the clinic:",
+    "feedback": "Did this answer help you?",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "thanks": "Thanks for your feedback.",
+    "unavailable": "The assistant is not available right now. Call the clinic at {{phone}}."
   }
 }

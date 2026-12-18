@@ -234,6 +234,20 @@
       "phone": "Numéro de 10 à 15 chiffres.",
       "emergency_contact": "Indiquez un nom et un numéro valides, ou laissez les deux champs vides.",
       "code": "Le code contient 6 chiffres."
+    },
+    "rules": {
+      "required": "Ce champ est obligatoire.",
+      "email": "Entrez une adresse courriel valide, par exemple nom@exemple.com.",
+      "name": "Lettres, espaces, apostrophes, points et tirets seulement (100 caractères au plus).",
+      "phone": "Entrez un numéro de 10 à 15 chiffres, par exemple 514 555-0123.",
+      "date": "Entrez une date valide.",
+      "date_of_birth": "L’inscription en ligne est offerte à partir de 14 ans.",
+      "password": "De 12 à 128 caractères, avec au moins 5 caractères différents.",
+      "password_email": "Le mot de passe ne doit pas contenir votre adresse courriel.",
+      "code": "Le code contient 6 chiffres.",
+      "question": "Votre question doit faire au plus 1 000 caractères, sans caractères spéciaux invisibles.",
+      "emergency_pair": "Indiquez le nom et le numéro, ou laissez les deux champs vides.",
+      "privacy": "Acceptez la politique de confidentialité pour créer votre compte."
     }
   },
   "privacy": {
@@ -409,7 +423,12 @@
       "held": "plage retenue",
       "pending_payment": "dépôt à payer",
       "confirmed": "confirmé",
-      "checked_in": "arrivé"
+      "checked_in": "arrivé",
+      "completed": "terminé",
+      "no_show": "absence",
+      "cancelled_by_patient": "annulé",
+      "cancelled_by_clinic": "annulé par la clinique",
+      "expired": "expiré"
     },
     "exercises": {
       "title": "Exercices du jour",
@@ -437,7 +456,12 @@
       "dose": "{{sets}} × {{reps}}",
       "weekCount": "{{done}}/{{frequency}} cette semaine",
       "done": "Fait aujourd’hui",
-      "markDone": "Marquer comme fait"
+      "markDone": "Marquer comme fait",
+      "notes": "Consignes de votre thérapeute",
+      "undo": "Annuler",
+      "pain": "Douleur ressentie",
+      "painSkip": "Ne pas préciser",
+      "painLevel": "{{level}} sur 10"
     },
     "privacy": "Vos données sont chiffrées.",
     "privacyLink": "Vie privée et consentements",
@@ -455,6 +479,48 @@
       "privacyTitle": "Vos données",
       "privacyBody": "Vos renseignements servent à gérer vos rendez-vous et vos soins ; ils ne sont ni vendus ni utilisés à des fins publicitaires. Seuls les thérapeutes qui vous suivent ouvrent votre dossier.",
       "policy": "Lire la politique de confidentialité"
+    },
+    "appointments": {
+      "title": "Mes rendez-vous",
+      "upcoming": "À venir",
+      "past": "Passés",
+      "upcomingNone": "Aucun rendez-vous à venir.",
+      "pastNone": "Aucun rendez-vous passé.",
+      "detail": "Mon rendez-vous",
+      "notFound": "Ce rendez-vous est introuvable.",
+      "back": "Revenir à mes rendez-vous",
+      "service": "Soin",
+      "therapist": "Thérapeute",
+      "place": "Lieu",
+      "price": "Prix",
+      "deposit": "Dépôt",
+      "rule": "Annulation 24 h ou plus avant : dépôt remboursé. Moins de 24 h : dépôt conservé.",
+      "all": "Tous mes rendez-vous"
     }
+  },
+  "chat": {
+    "open": "Une question?",
+    "close": "Fermer l'assistant",
+    "title": "Assistant Clinique",
+    "subtitle": "Assistant automatisé · pas d'accès à votre dossier",
+    "welcome": "Bonjour! Je réponds aux questions sur la clinique : services, tarifs, horaires, annulation, accès.",
+    "privacy": "N'écrivez pas d'information personnelle ou de santé : je n'en ai pas besoin pour vous répondre.",
+    "you": "Vous",
+    "assistant": "Assistant",
+    "thinking": "L'assistant rédige sa réponse…",
+    "label": "Votre question",
+    "placeholder": "Écrivez votre question…",
+    "send": "Envoyer",
+    "count": "{{count}} / {{max}}",
+    "restart": "Nouvelle conversation",
+    "emergencyTitle": "Composez le 911 maintenant.",
+    "call911": "Appeler le 911",
+    "sources": "Sources :",
+    "callClinic": "Pour une réponse sûre, appelez la clinique :",
+    "feedback": "Cette réponse vous a-t-elle aidé?",
+    "helpful": "Utile",
+    "notHelpful": "Pas utile",
+    "thanks": "Merci pour votre avis.",
+    "unavailable": "L'assistant n'est pas disponible pour le moment. Appelez la clinique au {{phone}}."
   }
 }
