@@ -129,7 +129,9 @@
     "sendLink": "Envoyer le lien",
     "loading": "Chargement",
     "waking": "Le service démarre. Cela peut prendre une minute.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "optional": "(facultatif)",
+    "showPassword": "Afficher le mot de passe"
   },
   "fields": {
     "email": "Courriel",
@@ -142,26 +144,45 @@
     "contact_phone": "Téléphone du contact"
   },
   "login": {
-    "title": "Connexion",
+    "title": "Bon retour",
     "submit": "Se connecter",
-    "forgot": "Mot de passe oublié",
+    "forgot": "Mot de passe oublié ?",
     "register": "Créer un compte patient",
-    "resend": "Recevoir un nouveau lien de confirmation"
+    "resend": "Vous n'avez pas reçu le lien de confirmation ?",
+    "intro": "Connectez-vous pour gérer vos rendez-vous et vos exercices.",
+    "introBooking": "Connectez-vous pour retenir votre plage. Vos choix sont gardés.",
+    "newHere": "Nouveau à la clinique ?",
+    "otherAccount": "Utiliser un autre compte"
   },
   "register": {
-    "title": "Créer un compte patient",
-    "intro": "Ce compte servira à réserver et à suivre vos rendez-vous.",
-    "whyBirth": "Sert à vous identifier à la clinique. L'inscription est ouverte à partir de 14 ans.",
-    "passwordHint": "12 caractères ou plus. Une phrase facile à retenir convient bien.",
-    "emergency": "Contact en cas d'urgence (facultatif)",
+    "title": "Créer votre compte patient",
+    "intro": "Deux minutes suffisent. Vous pourrez ensuite réserver et suivre vos rendez-vous.",
+    "whyBirth": "L'inscription est ouverte dès 14 ans.",
+    "passwordHint": "Une phrase facile à retenir convient bien.",
+    "emergency": "Ajouter un contact en cas d'urgence",
     "privacy": "J'accepte la",
     "privacyLink": "politique de confidentialité",
-    "communications": "J'accepte de recevoir mes confirmations et rappels par courriel (facultatif)",
-    "submit": "Créer mon compte"
+    "communications": "J'accepte de recevoir mes confirmations et rappels par courriel",
+    "submit": "Créer mon compte",
+    "aboutYou": "Vous",
+    "yourLogin": "Votre connexion",
+    "phoneHint": "Pour vous joindre au besoin.",
+    "emailHint": "Un lien de confirmation y sera envoyé.",
+    "emergencyHint": "Facultatif. Joint seulement en cas d'urgence pendant une séance.",
+    "required": "Obligatoire",
+    "communicationsHint": "Facultatif. Sans cela, vous ne recevrez ni confirmation ni rappel par courriel.",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "rules": {
+      "length": "12 caractères ou plus",
+      "email": "Ne contient pas votre adresse courriel",
+      "met": "respecté",
+      "notMet": "pas encore respecté"
+    }
   },
   "inbox": {
     "title": "Consultez votre boîte de courriel",
-    "body": "Si l'adresse est valide, un message vient d'être envoyé. Pensez à vérifier le courrier indésirable."
+    "body": "Si l'adresse est valide, un message vient d'être envoyé. Pensez à vérifier le courrier indésirable.",
+    "toLogin": "Aller à la connexion"
   },
   "forgot": {
     "title": "Mot de passe oublié",
@@ -358,5 +379,22 @@
       "again": "Choisir une plage"
     },
     "anyoneInline": "le premier thérapeute disponible"
+  },
+  "auth": {
+    "brandTitle": "Votre suivi en physiothérapie, au même endroit.",
+    "promises": {
+      "encrypted": {
+        "title": "Dossier protégé",
+        "body": "Notes chiffrées, chaque consultation est journalisée."
+      },
+      "booking": {
+        "title": "Réservation en quelques clics",
+        "body": "Prix et dépôt affichés avant de réserver."
+      },
+      "reminders": {
+        "title": "Rappels 48 h et 24 h",
+        "body": "Par courriel, sans aucun détail clinique."
+      }
+    }
   }
 }

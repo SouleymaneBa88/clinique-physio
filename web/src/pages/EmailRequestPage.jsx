@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Link } from 'react-router-dom';
+
 import { api } from '../api/client.js';
-import Page from '../components/Page.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
+import InboxNotice from '../components/InboxNotice.jsx';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
 
@@ -11,16 +14,19 @@ export default function EmailRequestPage({ path, text }) {
   const { t } = useTranslation();
   const [sent, setSent] = useState(false);
 
-  if (sent) {
-    return (
-      <Page key="sent" title={t('inbox.title')}>
-        <p>{t('inbox.body')}</p>
-      </Page>
-    );
-  }
+  if (sent) return <InboxNotice />;
   return (
-    <Page key="form" title={t(`${text}.title`)}>
-      <p>{t(`${text}.intro`)}</p>
+    <AuthLayout
+      key="form"
+      title={t(`${text}.title`)}
+      intro={t(`${text}.intro`)}
+      icon="mail"
+      footer={
+        <p className="auth-small">
+          <Link to="/connexion">{t('inbox.toLogin')}</Link>
+        </p>
+      }
+    >
       <Form
         submitLabel={t('common.sendLink')}
         onSubmit={async ({ email }) => {
@@ -38,6 +44,6 @@ export default function EmailRequestPage({ path, text }) {
           />
         )}
       </Form>
-    </Page>
+    </AuthLayout>
   );
 }

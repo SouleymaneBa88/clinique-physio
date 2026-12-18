@@ -129,7 +129,9 @@
     "sendLink": "Send the link",
     "loading": "Loading",
     "waking": "The service is starting. This can take a minute.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "optional": "(optional)",
+    "showPassword": "Show password"
   },
   "fields": {
     "email": "Email",
@@ -142,26 +144,45 @@
     "contact_phone": "Contact's phone"
   },
   "login": {
-    "title": "Sign in",
+    "title": "Welcome back",
     "submit": "Sign in",
-    "forgot": "Forgot password",
+    "forgot": "Forgot password?",
     "register": "Create a patient account",
-    "resend": "Get a new confirmation link"
+    "resend": "Didn't get the confirmation link?",
+    "intro": "Log in to manage your appointments and exercises.",
+    "introBooking": "Log in to hold your time slot. Your choices are kept.",
+    "newHere": "New to the clinic?",
+    "otherAccount": "Use another account"
   },
   "register": {
-    "title": "Create a patient account",
-    "intro": "You will use this account to book and follow your appointments.",
-    "whyBirth": "Used to identify you at the clinic. You must be at least 14 to sign up.",
-    "passwordHint": "12 characters or more. A phrase that is easy to remember works well.",
-    "emergency": "Emergency contact (optional)",
+    "title": "Create your patient account",
+    "intro": "It takes two minutes. You can then book and follow your appointments.",
+    "whyBirth": "Registration is open from age 14.",
+    "passwordHint": "An easy-to-remember phrase works well.",
+    "emergency": "Add an emergency contact",
     "privacy": "I accept the",
     "privacyLink": "privacy policy",
-    "communications": "I agree to receive my confirmations and reminders by email (optional)",
-    "submit": "Create my account"
+    "communications": "I agree to receive my confirmations and reminders by email",
+    "submit": "Create my account",
+    "aboutYou": "About you",
+    "yourLogin": "Your login",
+    "phoneHint": "To reach you if needed.",
+    "emailHint": "A confirmation link will be sent there.",
+    "emergencyHint": "Optional. Only contacted in an emergency during a session.",
+    "required": "Required",
+    "communicationsHint": "Optional. Without it, you won't get confirmations or reminders by email.",
+    "haveAccount": "Already have an account?",
+    "rules": {
+      "length": "12 characters or more",
+      "email": "Doesn't contain your email address",
+      "met": "met",
+      "notMet": "not met yet"
+    }
   },
   "inbox": {
     "title": "Check your inbox",
-    "body": "If the address is valid, a message was just sent. Remember to check your spam folder."
+    "body": "If the address is valid, a message was just sent. Remember to check your spam folder.",
+    "toLogin": "Go to login"
   },
   "forgot": {
     "title": "Forgot password",
@@ -358,5 +379,22 @@
       "again": "Pick a slot"
     },
     "anyoneInline": "the first available therapist"
+  },
+  "auth": {
+    "brandTitle": "Your physiotherapy care, all in one place.",
+    "promises": {
+      "encrypted": {
+        "title": "Protected file",
+        "body": "Encrypted notes, every access is logged."
+      },
+      "booking": {
+        "title": "Book in a few clicks",
+        "body": "Price and deposit shown before you book."
+      },
+      "reminders": {
+        "title": "Reminders 48 h and 24 h ahead",
+        "body": "By email, without any clinical detail."
+      }
+    }
   }
 }

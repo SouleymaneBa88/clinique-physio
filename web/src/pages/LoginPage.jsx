@@ -3,8 +3,8 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 
 import MfaStep from '../auth/MfaStep.jsx';
 import { useAuth } from '../auth/context.js';
+import AuthLayout from '../components/AuthLayout.jsx';
 import Loading from '../components/Loading.jsx';
-import Page from '../components/Page.jsx';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
 
@@ -17,16 +17,39 @@ export default function LoginPage() {
   if (status === 'ready') return <Navigate to={returnPath(state)} replace />;
   if (status === 'mfa') {
     return (
-      <Page key="mfa" title={t('mfa.title')}>
+      <AuthLayout
+        key="mfa"
+        title={t('mfa.title')}
+        icon="key"
+        footer={
+          <button type="button" className="link-button" onClick={logOut}>
+            {t('login.otherAccount')}
+          </button>
+        }
+      >
         <MfaStep />
-        <button type="button" onClick={logOut}>
-          {t('nav.logout')}
-        </button>
-      </Page>
+      </AuthLayout>
     );
   }
   return (
-    <Page key="login" title={t('login.title')}>
+    <AuthLayout
+      key="login"
+      title={t('login.title')}
+      intro={t(state?.from ? 'login.introBooking' : 'login.intro')}
+      footer={
+        <>
+          <p className="auth-divider">
+            <span>{t('login.newHere')}</span>
+          </p>
+          <Link className="button button-outline button-block" to="/inscription">
+            {t('login.register')}
+          </Link>
+          <p className="auth-small">
+            <Link to="/renvoyer-le-lien">{t('login.resend')}</Link>
+          </p>
+        </>
+      }
+    >
       <Form
         submitLabel={t('login.submit')}
         onSubmit={({ email, password }) => logIn(email, password)}
@@ -38,6 +61,7 @@ export default function LoginPage() {
               name="email"
               type="email"
               autoComplete="username"
+              inputMode="email"
               error={error('email')}
             />
             <Field
@@ -46,22 +70,16 @@ export default function LoginPage() {
               type="password"
               autoComplete="current-password"
               error={error('password')}
+              aside={
+                <Link className="field-aside" to="/mot-de-passe-oublie">
+                  {t('login.forgot')}
+                </Link>
+              }
             />
           </>
         )}
       </Form>
-      <ul className="links">
-        <li>
-          <Link to="/mot-de-passe-oublie">{t('login.forgot')}</Link>
-        </li>
-        <li>
-          <Link to="/inscription">{t('login.register')}</Link>
-        </li>
-        <li>
-          <Link to="/renvoyer-le-lien">{t('login.resend')}</Link>
-        </li>
-      </ul>
-    </Page>
+    </AuthLayout>
   );
 }
 
