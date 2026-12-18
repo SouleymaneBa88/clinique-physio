@@ -16,7 +16,8 @@
     "menu": "Menu",
     "findUs": "Nous trouver",
     "book": "Réserver",
-    "loginLabel": "Mon espace : connexion"
+    "loginLabel": "Mon espace : connexion",
+    "questions": "Questions"
   },
   "home": {
     "title": "Retrouvez votre amplitude, à votre rythme.",
@@ -27,29 +28,22 @@
     "allSlots": "Voir toutes les plages",
     "badgeMotion": "flexion du genou",
     "badgeWeek": "semaine 4 sur 6",
-    "pricingTitle": "Le prix affiché avant de réserver.",
-    "pricingNote": "Le dépôt garantit votre plage. Il est remboursé si vous annulez au moins 24 h avant.",
-    "stepsTitle": "Quatre gestes, une plage garantie.",
+    "stepsTitle": "Réservé en moins d'une minute.",
     "steps": {
-      "service": {
-        "title": "Le service",
-        "body": "Durée et prix visibles d'entrée."
+      "choose": {
+        "title": "Choisissez",
+        "body": "Le soin, puis une plage libre. Le premier disponible en un clic."
       },
-      "therapist": {
-        "title": "Le thérapeute",
-        "body": "Un nom précis, ou le premier disponible."
+      "pay": {
+        "title": "Payez le dépôt",
+        "body": "Paiement sécurisé. La plage est retenue pendant 10 minutes."
       },
-      "slot": {
-        "title": "La plage",
-        "body": "Retenue 10 minutes pendant le paiement."
-      },
-      "deposit": {
-        "title": "Le dépôt",
-        "body": "Paiement sécurisé, confirmation par courriel."
+      "confirmed": {
+        "title": "C'est confirmé",
+        "body": "Courriel aussitôt, rappels 48 h et 24 h avant."
       }
     },
     "teamTitle": "Votre thérapeute, selon votre besoin.",
-    "teamNote": "Ou laissez-nous proposer le premier disponible.",
     "teamLink": "Voir toute l'équipe",
     "appTitle": "Vos exercices ne se perdent plus au fond d'un sac.",
     "appBody": "Instructions illustrées, minuterie, une coche par séance et votre douleur de 0 à 10. Votre thérapeute voit vos progrès avant le prochain rendez-vous. Même hors ligne.",
@@ -73,46 +67,24 @@
       "next": "Prochain rendez-vous",
       "nextWhen": "Demain · 10 h 30"
     },
-    "ruleTitle": "La règle des 24 heures, sans surprise.",
-    "rule": {
-      "earlyWhen": "Annulation ou report à 24 h ou plus",
-      "early": "Dépôt remboursé",
-      "lateWhen": "Moins de 24 h, ou absence",
-      "late": "Dépôt conservé",
-      "appointment": "Votre rendez-vous",
-      "timezone": "Toutes les heures sont à l'heure de Montréal, même lors des changements d'heure."
-    },
     "findUs": {
       "title": "Sur le Plateau, près du métro.",
-      "address": "Adresse",
-      "metro": "Métro",
-      "metroValue": "Mont-Royal, ligne orange, environ 10 min à pied",
-      "metroShort": "Métro Mont-Royal",
-      "parking": "Stationnement",
-      "parkingValue": "Payant sur rue ; supports à vélo devant l'entrée",
-      "access": "Accessibilité",
-      "accessValue": "Entrée de plain-pied, ascenseur",
-      "phone": "Téléphone",
-      "hours": "Heures",
-      "hoursValue": "Lun. au ven. 8 h à 19 h",
+      "hoursValue": "Lun. au ven. 8 h à 19 h · fermé la fin de semaine",
+      "accessValue": "Ascenseur, entrée sans marche",
+      "directions": "Itinéraire",
+      "metroShort": "Métro Mont-Royal · 10 min",
       "mapLabel": "Plan stylisé : la clinique à une dizaine de minutes à pied du métro Mont-Royal"
     },
-    "privacyTitle": "Vos renseignements de santé restent protégés.",
-    "privacy": {
-      "encrypted": {
-        "title": "Notes chiffrées.",
-        "body": "Seul votre thérapeute lit votre dossier ; chaque consultation est journalisée."
-      },
-      "law25": {
-        "title": "Loi 25.",
-        "body": "Consentement versionné ; accès, copie ou correction sur simple demande."
-      },
-      "mfa": {
-        "title": "Double authentification",
-        "body": "pour tout le personnel."
-      }
+    "video": {
+      "pause": "Pause",
+      "play": "Lire la vidéo"
     },
-    "privacyLink": "Lire la politique de confidentialité"
+    "careEyebrow": "Nos soins",
+    "careTitle": "Choisissez votre soin.",
+    "careNote": "Le prix est affiché avant de réserver. Le dépôt est remboursé si vous annulez 24 h avant.",
+    "teamTitle_one": "Une thérapeute à votre écoute, dans votre langue.",
+    "teamTitle_other": "Une équipe de {{count}}, dans votre langue.",
+    "teamTitleShort": "Notre équipe, dans votre langue."
   },
   "status": {
     "label": "Service en ligne",
@@ -131,7 +103,10 @@
     "waking": "Le service démarre. Cela peut prendre une minute.",
     "retry": "Réessayer",
     "optional": "(facultatif)",
-    "showPassword": "Afficher le mot de passe"
+    "showPassword": "Afficher le mot de passe",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "newTab": "(nouvel onglet)"
   },
   "fields": {
     "email": "Courriel",
@@ -146,41 +121,47 @@
   "login": {
     "title": "Bon retour",
     "submit": "Se connecter",
-    "forgot": "Mot de passe oublié ?",
-    "register": "Créer un compte patient",
+    "forgot": "Mot de passe oublié?",
     "resend": "Vous n'avez pas reçu le lien de confirmation ?",
-    "intro": "Connectez-vous pour gérer vos rendez-vous et vos exercices.",
+    "intro": "Connectez-vous pour gérer vos rendez-vous.",
     "introBooking": "Connectez-vous pour retenir votre plage. Vos choix sont gardés.",
-    "newHere": "Nouveau à la clinique ?",
-    "otherAccount": "Utiliser un autre compte"
+    "otherAccount": "Utiliser un autre compte",
+    "lockout": "Après 5 essais manqués, la connexion est bloquée 15 minutes. La double authentification est offerte dans votre profil."
   },
   "register": {
-    "title": "Créer votre compte patient",
-    "intro": "Deux minutes suffisent. Vous pourrez ensuite réserver et suivre vos rendez-vous.",
-    "whyBirth": "L'inscription est ouverte dès 14 ans.",
-    "passwordHint": "Une phrase facile à retenir convient bien.",
-    "emergency": "Ajouter un contact en cas d'urgence",
+    "title": "Créer votre compte",
+    "intro": "2 minutes. On ne demande que l'essentiel, et on vous dit pourquoi.",
+    "whyBirth": "Pour distinguer deux patients du même nom et pour vos reçus d'assurance. Inscription dès 14 ans.",
+    "emergency": "Contact d'urgence",
     "privacy": "J'accepte la",
     "privacyLink": "politique de confidentialité",
-    "communications": "J'accepte de recevoir mes confirmations et rappels par courriel",
+    "communications": "Je veux recevoir les rappels et reçus par courriel.",
     "submit": "Créer mon compte",
-    "aboutYou": "Vous",
-    "yourLogin": "Votre connexion",
-    "phoneHint": "Pour vous joindre au besoin.",
-    "emailHint": "Un lien de confirmation y sera envoyé.",
-    "emergencyHint": "Facultatif. Joint seulement en cas d'urgence pendant une séance.",
     "required": "Obligatoire",
-    "communicationsHint": "Facultatif. Sans cela, vous ne recevrez ni confirmation ni rappel par courriel.",
-    "haveAccount": "Vous avez déjà un compte ?",
-    "rules": {
-      "length": "12 caractères ou plus",
-      "email": "Ne contient pas votre adresse courriel",
-      "met": "respecté",
-      "notMet": "pas encore respecté"
-    }
+    "communicationsHint": "Modifiable en tout temps.",
+    "contactHint": "Courriel et téléphone servent aux confirmations et aux rappels.",
+    "language": "Langue de communication",
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "policyVersion": "({{version}}).",
+    "meter": {
+      "short": "Trop court",
+      "fair": "Correct",
+      "strong": "Solide",
+      "veryStrong": "Très solide",
+      "email": "Contient votre courriel",
+      "minimum": "12 caractères minimum"
+    },
+    "sentTo": "Un lien a été envoyé à",
+    "sentValid": ". Il est valide 24 heures.",
+    "confirmed": "J'ai confirmé, continuer",
+    "editEmail": "Modifier mon courriel",
+    "consentRecorded": "Consentement enregistré : politique {{version}}, le {{when}}."
   },
   "inbox": {
-    "title": "Consultez votre boîte de courriel",
+    "title": "Vérifiez votre courriel",
     "body": "Si l'adresse est valide, un message vient d'être envoyé. Pensez à vérifier le courrier indésirable.",
     "toLogin": "Aller à la connexion"
   },
@@ -282,13 +263,14 @@
   },
   "services": {
     "title": "Services et tarifs",
-    "intro": "Le prix et le dépôt sont affichés avant de réserver. Une évaluation initiale est nécessaire avant un premier suivi.",
+    "intro": "Le prix est affiché avant de réserver. Une évaluation initiale est nécessaire avant un premier suivi.",
     "slots": "Voir les plages libres",
     "duration": "{{minutes}} min",
     "deposit": "dépôt {{amount}}",
     "required": "Obligatoire avant tout suivi",
     "depositTitle": "Comment fonctionne le dépôt",
-    "depositBody": "Le dépôt est payé en ligne au moment de réserver et déduit du prix. Il est remboursé si vous annulez ou reportez au moins 24 heures avant ; il est conservé en deçà, ou en cas d'absence."
+    "depositBody": "Le dépôt est payé en ligne au moment de réserver et déduit du prix. Il est remboursé si vous annulez ou reportez au moins 24 heures avant ; il est conservé en deçà, ou en cas d'absence.",
+    "facts": "{{minutes}} min · dépôt {{deposit}}"
   },
   "therapists": {
     "title": "Nos thérapeutes",
@@ -381,20 +363,25 @@
     "anyoneInline": "le premier thérapeute disponible"
   },
   "auth": {
-    "brandTitle": "Votre suivi en physiothérapie, au même endroit.",
-    "promises": {
-      "encrypted": {
-        "title": "Dossier protégé",
-        "body": "Notes chiffrées, chaque consultation est journalisée."
-      },
-      "booking": {
-        "title": "Réservation en quelques clics",
-        "body": "Prix et dépôt affichés avant de réserver."
-      },
-      "reminders": {
-        "title": "Rappels 48 h et 24 h",
-        "body": "Par courriel, sans aucun détail clinique."
-      }
-    }
+    "asideLabel": "Bienvenue",
+    "tabsLabel": "Connexion ou inscription",
+    "tabs": {
+      "login": "Se connecter",
+      "signup": "Créer un compte"
+    },
+    "login": {
+      "title": "Votre espace, vos soins.",
+      "text": "Rendez-vous, exercices, reçus d'assurance : tout est là, en français ou en anglais."
+    },
+    "signup": {
+      "title": "Bienvenue à la clinique.",
+      "text": "Un compte pour réserver en ligne, payer le dépôt en toute sécurité et suivre votre programme à la maison."
+    },
+    "checks": {
+      "together": "Vos rendez-vous, reçus et exercices au même endroit",
+      "reminders": "Rappels 48 h et 24 h avant chaque visite",
+      "protected": "Données chiffrées, protégées selon la Loi 25"
+    },
+    "note": "Pas besoin de compte pour voir les plages libres. Le compte sert à réserver, payer le dépôt et suivre vos soins."
   }
 }

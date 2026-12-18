@@ -31,6 +31,10 @@ function Header() {
   const { status, logOut } = useAuth();
   const [open, setOpen] = useState(false);
   const otherLanguage = i18n.language === 'fr' ? 'en' : 'fr';
+  const { pathname } = useLocation();
+  const scrolled = useScrolled();
+  // Sur l'accueil, l'en-tête est posé sur la vidéo, puis devient foncé dès qu'on défile.
+  const overlay = pathname === '/' && !scrolled && !open;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -40,7 +44,7 @@ function Header() {
   }, [open]);
 
   return (
-    <header className="site-header">
+    <header className={overlay ? 'site-header overlay' : 'site-header'}>
       <div className="container header-bar">
         <Link className="brand" to="/" aria-label={t('nav.home')}>
           <Logo tone="light" />
@@ -180,6 +184,20 @@ function Footer() {
       </div>
     </footer>
   );
+}
+
+/** Vrai dès que la page a défilé de quelques pixels. */
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  return scrolled;
 }
 
 /** Amène la section visée par une ancre (#nous-trouver). Le titre de page gère le reste. */
