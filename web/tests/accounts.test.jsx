@@ -38,11 +38,16 @@ async function enterCode(code) {
 
 describe('connexion', () => {
   test('ouvre le compte, sans ranger de jeton dans le navigateur', async () => {
-    const calls = stubApi({ 'POST /auth/login': [200, TOKENS], 'GET /auth/me': [200, PATIENT] });
+    const calls = stubApi({
+      'POST /auth/login': [200, TOKENS],
+      'GET /auth/me': [200, { ...PATIENT, first_name: 'Anne' }],
+      'GET /me/appointments': [200, { items: [] }],
+      'GET /me/program': [404, failure('no_program')],
+    });
     renderApp('/connexion');
     await logIn();
 
-    expect(await title(fr.account.title)).toHaveFocus();
+    expect(await title('Bonjour Anne')).toHaveFocus();
     expect(calls[0].body.client_app).toBe('web');
     expect(calls[1].headers.Authorization).toBe('Bearer acces-1');
     expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('acces-1');
