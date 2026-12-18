@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError, ForbiddenError, UnauthorizedError
 from app.core.passwords import verify_password
 from app.core.tokens import hash_token, new_access_token, new_token
-from app.models import AuditLog, AuthSession, RefreshToken, User
+from app.models import AuditLog, AuthSession, Patient, RefreshToken, Therapist, User
 from app.services.email import Email
 from app.services.email_texts import account_locked_email
 
@@ -232,6 +232,14 @@ def is_usable(user: User, auth_session: AuthSession) -> bool:
     if not user.is_active or auth_session.revoked_at or auth_session.expires_at <= now:
         return False
     return not is_staff(user) or now - auth_session.last_used_at < STAFF_IDLE
+
+
+def first_name(session: Session, user: User) -> str | None:
+    """Le prénom du dossier patient ou thérapeute ; l'accueil et l'administration n'en ont pas."""
+    model = {"patient": Patient, "therapist": Therapist}.get(user.role)
+    if model is None:
+        return None
+    return session.scalar(select(model.first_name).where(model.user_id == user.id))
 
 
 def is_staff(user: User) -> bool:

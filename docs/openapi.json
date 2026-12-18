@@ -2721,6 +2721,18 @@
             "type": "string",
             "title": "Email"
           },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name",
+            "description": "Prénom du patient ou du thérapeute ; vide pour les autres"
+          },
           "role": {
             "type": "string",
             "title": "Role"
