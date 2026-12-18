@@ -8,7 +8,11 @@ import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
 import ServiceStatus from './ServiceStatus.jsx';
 
-export default function Layout() {
+/**
+ * Gabarit du site. `bare` retire l'en-tête et le pied : les écrans du compte occupent
+ * toute la page et portent eux-mêmes le retour au site et le choix de langue.
+ */
+export default function Layout({ bare = false }) {
   const { t } = useTranslation();
   useScrollOnNavigation();
 
@@ -17,11 +21,11 @@ export default function Layout() {
       <a className="skip-link" href="#contenu">
         {t('nav.skip')}
       </a>
-      <Header />
+      {!bare && <Header />}
       <main id="contenu" tabIndex={-1}>
         <Outlet />
       </main>
-      <Footer />
+      {!bare && <Footer />}
     </>
   );
 }

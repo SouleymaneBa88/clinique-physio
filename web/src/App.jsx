@@ -23,6 +23,11 @@ export default function App() {
         <Route path="therapeutes" element={<TherapistsPage />} />
         <Route path="reserver" element={<BookingPage />} />
         <Route path="plages/:serviceId" element={<OldSlotsLink />} />
+        <Route path="compte" element={<AccountPage />} />
+        <Route path="confidentialite" element={<PrivacyPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route element={<Layout bare />}>
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
         <Route path="verifier-courriel" element={<VerifyEmailPage />} />
@@ -35,9 +40,6 @@ export default function App() {
           element={<EmailRequestPage key="forgot" path="/auth/forgot-password" text="forgot" />}
         />
         <Route path="nouveau-mot-de-passe" element={<NewPasswordPage />} />
-        <Route path="compte" element={<AccountPage />} />
-        <Route path="confidentialite" element={<PrivacyPage />} />
-        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

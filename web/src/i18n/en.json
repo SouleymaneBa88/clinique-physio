@@ -382,6 +382,10 @@
       "reminders": "Reminders 48 h and 24 h before each visit",
       "protected": "Encrypted data, protected under Law 25"
     },
-    "note": "You don't need an account to see open slots. The account is for booking, paying the deposit and following your care."
+    "note": "You don't need an account to see open slots. The account is for booking, paying the deposit and following your care.",
+    "back": "Back to the site",
+    "perksTitle": "With an account, you can",
+    "language": "Language",
+    "copyright": "© Clinique Physio Mont-Royal — fictional clinic, demonstration project."
   }
 }

@@ -382,6 +382,10 @@
       "reminders": "Rappels 48 h et 24 h avant chaque visite",
       "protected": "Données chiffrées, protégées selon la Loi 25"
     },
-    "note": "Pas besoin de compte pour voir les plages libres. Le compte sert à réserver, payer le dépôt et suivre vos soins."
+    "note": "Pas besoin de compte pour voir les plages libres. Le compte sert à réserver, payer le dépôt et suivre vos soins.",
+    "back": "Retour au site",
+    "perksTitle": "Avec un compte, vous pouvez",
+    "language": "Langue",
+    "copyright": "© Clinique Physio Mont-Royal — clinique fictive, projet de démonstration."
   }
 }
