@@ -9,8 +9,10 @@ import LoginPage from './pages/LoginPage.jsx';
 import NewPasswordPage from './pages/NewPasswordPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
+import ProgramPage from './pages/ProgramPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
+import SettingsPage from './pages/SettingsPage.jsx';
 import TherapistsPage from './pages/TherapistsPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 
@@ -24,6 +26,8 @@ export default function App() {
         <Route path="reserver" element={<BookingPage />} />
         <Route path="plages/:serviceId" element={<OldSlotsLink />} />
         <Route path="compte" element={<AccountPage />} />
+        <Route path="compte/programme" element={<ProgramPage />} />
+        <Route path="compte/parametres" element={<SettingsPage />} />
         <Route path="confidentialite" element={<PrivacyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

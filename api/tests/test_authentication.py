@@ -15,7 +15,7 @@ from app.models import AuditLog, AuthSession, RefreshToken
 from app.routers.dependencies import Connection, MfaRequiredError, get_current_user
 from app.services import authentication
 from tests.conftest import TEST_DATABASE_URL
-from tests.factories import add_user
+from tests.factories import add_patient, add_user
 
 AUTH = "/api/v1/auth"
 PASSWORD = "canot-violet-sur-la-rivière"
@@ -63,6 +63,14 @@ def test_login_gives_access_to_the_account(api, session, patient):
     assert me(api, tokens["access_token"]).json()["email"] == "anne@example.com"
     assert session.scalars(select(AuditLog.action)).all() == ["auth.login"]
     assert session.scalars(select(RefreshToken)).one().token_hash != tokens["refresh_token"]
+
+
+def test_the_account_gives_the_first_name_for_the_greeting(api, session, patient):
+    tokens = login(api).json()
+    assert me(api, tokens["access_token"]).json()["first_name"] is None
+
+    add_patient(session, patient)
+    assert me(api, tokens["access_token"]).json()["first_name"] == "Anne"
 
 
 def test_every_failed_login_looks_the_same(api, session, patient, password_hash):

@@ -3,6 +3,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import (
     BaseModel,
+    Field,
     SecretStr,
     StrictBool,
     StringConstraints,
@@ -99,6 +100,9 @@ class TokenResponse(BaseModel):
 
 class AccountResponse(BaseModel):
     email: str
+    first_name: str | None = Field(
+        default=None, description="Prénom du patient ou du thérapeute ; vide pour les autres"
+    )
     role: str
     language: str
     mfa_required: bool

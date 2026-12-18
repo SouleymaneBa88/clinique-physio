@@ -5,4 +5,6 @@ export const CLINIC = {
   city: 'Montréal (Québec)',
   phone: '514-555-0123',
   phoneHref: 'tel:+15145550123',
+  // Itinéraire vers le métro : l'adresse de la clinique est fictive.
+  directions: 'https://www.google.com/maps/search/?api=1&query=Station+Mont-Royal+Montreal',
 };

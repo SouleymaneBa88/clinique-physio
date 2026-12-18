@@ -182,10 +182,11 @@ def logout(
 
 
 @router.get("/me", summary="Lire son compte")
-def me(connection: CurrentConnection) -> AccountResponse:
+def me(connection: CurrentConnection, session: DbSession) -> AccountResponse:
     user = connection.user
     return AccountResponse(
         email=user.email,
+        first_name=authentication.first_name(session, user),
         role=user.role,
         language=user.language,
         mfa_required=connection.mfa_required,

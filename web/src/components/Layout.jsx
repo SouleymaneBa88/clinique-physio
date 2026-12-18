@@ -32,7 +32,7 @@ export default function Layout({ bare = false }) {
 
 function Header() {
   const { t, i18n } = useTranslation();
-  const { status, logOut } = useAuth();
+  const { status, account, logOut } = useAuth();
   const [open, setOpen] = useState(false);
   const otherLanguage = i18n.language === 'fr' ? 'en' : 'fr';
   const { pathname } = useLocation();
@@ -93,8 +93,18 @@ function Header() {
             </button>
             {status === 'ready' ? (
               <>
-                <NavLink className="pill pill-outline" to="/compte">
-                  {t('nav.account')}
+                <NavLink className="pill pill-outline account-chip" to="/compte">
+                  {account.first_name ? (
+                    <>
+                      <span className="account-avatar" aria-hidden="true">
+                        {account.first_name.charAt(0).toUpperCase()}
+                      </span>
+                      {account.first_name}
+                      <span className="visually-hidden"> · {t('nav.account')}</span>
+                    </>
+                  ) : (
+                    t('nav.account')
+                  )}
                 </NavLink>
                 <button type="button" className="pill pill-ghost" onClick={logOut}>
                   {t('nav.logout')}

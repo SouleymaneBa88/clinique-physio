@@ -387,5 +387,74 @@
     "perksTitle": "With an account, you can",
     "language": "Language",
     "copyright": "© Clinique Physio Mont-Royal — fictional clinic, demonstration project."
+  },
+  "portal": {
+    "greeting": "Hello {{name}}",
+    "greetingAnonymous": "Hello",
+    "newAppointment": "New appointment",
+    "next": {
+      "label": "Next appointment",
+      "none": "No upcoming appointment.",
+      "noneHint": "Pick a service and a time: it’s confirmed in under a minute.",
+      "with": "{{service}} · {{minutes}} min with {{therapist}}",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "directions": "Directions",
+      "calendar": "Add to my calendar",
+      "change": "Reschedule or cancel",
+      "changeHint": "By phone at {{phone}}, 24 h ahead to keep the deposit",
+      "withoutDuration": "{{service}} with {{therapist}}"
+    },
+    "status": {
+      "held": "slot held",
+      "pending_payment": "deposit due",
+      "confirmed": "confirmed",
+      "checked_in": "checked in"
+    },
+    "exercises": {
+      "title": "Today’s exercises",
+      "next": "Still to do:",
+      "allDone": "All done for today. Well done!",
+      "none": "No program yet. Your therapist prepares it after the assessment.",
+      "continue": "Continue",
+      "see": "See the program",
+      "progress": "{{done}} of {{total}} exercises done today"
+    },
+    "later": {
+      "title": "Coming up",
+      "none": "Nothing else planned for now.",
+      "deposit": "{{amount}} deposit due"
+    },
+    "receipt": {
+      "title": "Latest receipt",
+      "none": "Your insurance receipts will appear here after your first online payment.",
+      "empty": "No receipt yet"
+    },
+    "program": {
+      "title": "My program",
+      "week": "Week {{week}} of {{weeks}} · prepared by {{therapist}}",
+      "starts": "Starts {{date}} · prepared by {{therapist}}",
+      "dose": "{{sets}} × {{reps}}",
+      "weekCount": "{{done}}/{{frequency}} this week",
+      "done": "Done today",
+      "markDone": "Mark as done"
+    },
+    "privacy": "Your data is encrypted.",
+    "privacyLink": "Privacy and consents",
+    "change": {
+      "late": "Within 24 h, the {{amount}} deposit is kept, even if you reschedule.",
+      "early": "Until {{deadline}}, the {{amount}} deposit is refunded if you reschedule or cancel.",
+      "unpaid": "No deposit has been paid yet: you can cancel at no cost.",
+      "byPhone": "For now, the clinic handles it by phone.",
+      "keep": "Keep my appointment",
+      "call": "Call {{phone}}"
+    },
+    "settings": {
+      "title": "Privacy and security",
+      "intro": "Your email, two-step verification and your data.",
+      "privacyTitle": "Your data",
+      "privacyBody": "Your information is used to manage your appointments and care; it is never sold or used for advertising. Only the therapists who treat you open your file.",
+      "policy": "Read the privacy policy"
+    }
   }
 }

@@ -327,9 +327,6 @@ function AppPromo() {
   );
 }
 
-// Itinéraire vers le métro : l'adresse de la clinique est fictive.
-const DIRECTIONS = 'https://www.google.com/maps/search/?api=1&query=Station+Mont-Royal+Montreal';
-
 function FindUs() {
   const { t } = useTranslation();
   const rows = [
@@ -356,7 +353,12 @@ function FindUs() {
               </li>
             ))}
           </ul>
-          <a className="button button-dark" href={DIRECTIONS} target="_blank" rel="noreferrer">
+          <a
+            className="button button-dark"
+            href={CLINIC.directions}
+            target="_blank"
+            rel="noreferrer"
+          >
             {t('home.findUs.directions')}
             <span className="visually-hidden"> {t('common.newTab')}</span>
           </a>

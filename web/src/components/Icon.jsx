@@ -35,6 +35,8 @@ const PATHS = {
     'M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2ZM4 11h16M8 15h.01M16 15h.01M8 18l-2 3M16 18l2 3',
   calendar: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4ZM4 10h16M8 2v4M16 2v4',
   menu: 'M4 7h16M4 12h16M4 17h16',
+  plus: 'M12 5v14M5 12h14',
+  repeat: 'M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5',
   close: 'M6 6l12 12M18 6 6 18',
   refund: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
   wallet:
