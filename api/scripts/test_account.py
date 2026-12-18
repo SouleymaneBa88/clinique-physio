@@ -4,12 +4,11 @@
 
 Le compte est vérifié et possède un rendez-vous passé, deux à venir (confirmés : le patient
 ne voit pas les autres) et un programme d'exercices. Le mot de passe vient de
-TEST_ACCOUNT_PASSWORD, sinon il est tiré au hasard et affiché une seule fois. Refuse toute
-base qui n'est pas sur cette machine. Relancé, il remet le mot de passe et complète le reste.
+TEST_ACCOUNT_PASSWORD, obligatoire : le script ne l'affiche jamais. Refuse toute base qui
+n'est pas sur cette machine. Relancé, il remet le mot de passe et complète le reste.
 """
 
 import os
-import secrets
 import sys
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -181,17 +180,14 @@ def main() -> None:
     host = make_url(get_settings().database_url).host
     if host not in LOCAL_HOSTS:
         sys.exit(f"Base distante ({host}) : ce compte de test est réservé à la base locale.")
-    given = os.environ.get("TEST_ACCOUNT_PASSWORD")
-    if given is not None and len(given) < MIN_PASSWORD_LENGTH:
-        sys.exit(f"TEST_ACCOUNT_PASSWORD doit contenir au moins {MIN_PASSWORD_LENGTH} caractères.")
-    password = given or secrets.token_urlsafe(12)
+    password = os.environ.get("TEST_ACCOUNT_PASSWORD", "")
+    if len(password) < MIN_PASSWORD_LENGTH:
+        sys.exit(f"Donnez TEST_ACCOUNT_PASSWORD ({MIN_PASSWORD_LENGTH} caractères au moins).")
 
     with Session(get_engine()) as session, session.begin():
         create(session, password, clinic_today())
 
     print(f"Compte de test prêt sur {host} : {EMAIL}")
-    if given is None:
-        print(f"Mot de passe (affiché une seule fois) : {password}")
 
 
 if __name__ == "__main__":
