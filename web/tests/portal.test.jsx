@@ -113,22 +113,43 @@ test('accueille le patient avec son prochain rendez-vous et la suite', async () 
   expect(screen.getByRole('link', { name: /Anne/ })).toHaveAttribute('href', '/compte');
 });
 
-test('montre les exercices du jour et coche une séance', async () => {
+test('montre les exercices du jour, puis coche une séance dans le programme', async () => {
   const calls = stubPortal({ 'POST /me/program/logs': [201, {}] });
   renderApp('/compte');
 
   expect(
     await screen.findByRole('img', { name: '1 exercices sur 2 faits aujourd’hui' }),
   ).toBeInTheDocument();
-  const today = screen.getByRole('region', { name: fr.portal.exercises.title });
-  expect(within(today).getByText('Extension du genou')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: /extension du genou/ }));
 
+  await screen.findByRole('heading', { level: 1, name: fr.portal.program.title });
   await userEvent.click(
-    screen.getByRole('button', { name: `${fr.portal.program.markDone} : Extension du genou` }),
+    await screen.findByRole('button', {
+      name: `${fr.portal.program.markDone} : Extension du genou`,
+    }),
   );
   const log = calls.find(({ route }) => route === 'POST /me/program/logs');
   expect(log.body.program_item_id).toBe('i2');
   expect(log.body.id).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+test('rappelle la règle des 24 h avant de reporter ou d’annuler', async () => {
+  stubPortal();
+  renderApp('/compte');
+
+  const change = await screen.findByRole('button', { name: fr.portal.next.change });
+  await userEvent.click(change);
+  expect(change).toHaveAttribute('aria-expanded', 'true');
+  // Demain 10 h 30 : la limite des 24 h est peut-être déjà passée selon l'heure du test.
+  expect(screen.getByRole('alert')).toHaveTextContent(/dépôt de 25\s\$/);
+  expect(screen.getByRole('link', { name: /Appeler le 514-555-0123/ })).toHaveAttribute(
+    'href',
+    'tel:+15145550123',
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: fr.portal.change.keep }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(change).toHaveFocus();
 });
 
 test('sans rendez-vous ni programme, le portail propose de réserver', async () => {
@@ -141,5 +162,4 @@ test('sans rendez-vous ni programme, le portail propose de réserver', async () 
   expect(await screen.findByText(fr.portal.next.none)).toBeInTheDocument();
   expect(await screen.findByText(fr.portal.exercises.none)).toBeInTheDocument();
   expect(screen.getByText(fr.portal.later.none)).toBeInTheDocument();
-  expect(screen.queryByRole('region', { name: fr.portal.program.title })).not.toBeInTheDocument();
 });

@@ -91,3 +91,8 @@ export function dayParts(day, language) {
     new Intl.DateTimeFormat(locale(language), { ...options, timeZone: 'UTC' }).format(date);
   return { weekday: part({ weekday: 'short' }), number: part({ day: 'numeric' }) };
 }
+
+/** « vendredi 18 décembre » devient « Vendredi 18 décembre » en tête de phrase. */
+export function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

@@ -126,7 +126,7 @@ describe('session', () => {
   test('revient après un rechargement grâce au témoin', async () => {
     localStorage.setItem('session', '1');
     stubApi({ 'POST /auth/refresh': [200, TOKENS], 'GET /auth/me': [200, PATIENT] });
-    renderApp('/compte');
+    renderApp('/compte/parametres');
     expect(await screen.findByText('anne@example.com')).toBeInTheDocument();
   });
 
@@ -160,7 +160,7 @@ describe('session', () => {
       'GET /auth/me': [200, PATIENT],
       'POST /auth/logout': [503],
     });
-    renderApp('/compte');
+    renderApp('/compte/parametres');
     await screen.findByText('anne@example.com');
     await userEvent.click(button(fr.nav.logout));
     await title(fr.login.title);
@@ -276,7 +276,7 @@ test('un patient active puis désactive la vérification en deux étapes', async
       return ok;
     },
   });
-  renderApp('/compte');
+  renderApp('/compte/parametres');
   await userEvent.click(await screen.findByRole('button', { name: fr.account.mfaEnable }));
   await screen.findByText('ABCD EFGH');
   await enterCode('123456');

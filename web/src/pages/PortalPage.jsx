@@ -1,13 +1,15 @@
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { useLogSession, useMyAppointments, useProgram } from '../api/me.js';
+import { useMyAppointments, useProgram } from '../api/me.js';
 import { appointmentIcs, downloadIcs } from '../calendar.js';
 import { CLINIC } from '../clinic.js';
 import Icon from '../components/Icon.jsx';
 import { usePageHeading } from '../components/Page.jsx';
 import {
   addDays,
+  capitalize,
   clinicDay,
   clinicToday,
   dayParts,
@@ -16,36 +18,35 @@ import {
   formatShortDay,
   formatTime,
 } from '../dates.js';
-import MfaSettings from '../auth/MfaSettings.jsx';
 
 // Le dépôt reste à payer tant que la plage n'est pas confirmée.
-const UNPAID = ['held', 'pending_payment'];
+export const UNPAID = ['held', 'pending_payment'];
+const DAY = 24 * 60 * 60 * 1000;
 
-/** Espace du patient : prochain rendez-vous, exercices du jour, suite, reçus, compte. */
+/** Espace du patient : prochain rendez-vous, exercices du jour, suite et dernier reçu. */
 export default function PortalPage({ account }) {
   const { t, i18n } = useTranslation();
   const name = account.first_name;
-  const heading = usePageHeading(
-    name ? t('portal.greeting', { name }) : t('portal.greetingAnonymous'),
-  );
+  const greeting = name ? t('portal.greeting', { name }) : t('portal.greetingAnonymous');
+  const heading = usePageHeading(greeting);
   const appointments = useMyAppointments();
   const program = useProgram();
   const [next, ...later] = appointments.data ?? [];
 
   return (
     <div className="portal">
-      <span className="blob blob-coral portal-blob-1" aria-hidden="true" />
-      <span className="blob blob-lime portal-blob-2" aria-hidden="true" />
-      <div className="container">
-        <header className="portal-head">
+      <span className="blob blob-lime portal-blob-1 drift" aria-hidden="true" />
+      <span className="blob blob-coral portal-blob-2 drift-2" aria-hidden="true" />
+      <div className="container portal-container">
+        <header className="portal-head reveal">
           <div>
             <p className="portal-date">{capitalize(formatDay(clinicToday(), i18n.language))}</p>
             <h1 ref={heading} tabIndex={-1}>
-              {name ? t('portal.greeting', { name }) : t('portal.greetingAnonymous')}
+              {greeting}
             </h1>
           </div>
-          <Link className="button button-dark" to="/reserver">
-            <Icon name="plus" size={18} />
+          <Link className="portal-new" to="/reserver">
+            <span aria-hidden="true">+</span>
             {t('portal.newAppointment')}
           </Link>
         </header>
@@ -58,21 +59,9 @@ export default function PortalPage({ account }) {
           <LastReceipt />
         </div>
 
-        {program.data && <Program program={program.data} />}
-
-        <section className="portal-settings" aria-labelledby="mon-compte">
-          <h2 id="mon-compte">{t('account.title')}</h2>
-          <dl className="details">
-            <dt>{t('fields.email')}</dt>
-            <dd>{account.email}</dd>
-          </dl>
-          <h3>{t('mfa.title')}</h3>
-          <MfaSettings key={String(account.mfa_configured)} account={account} />
-        </section>
-
-        <p className="portal-privacy">
-          <Icon name="shield" size={16} />
-          {t('portal.privacy')} <Link to="/confidentialite">{t('portal.privacyLink')}</Link>
+        <p className="portal-privacy reveal">
+          <Icon name="shield" size={18} />
+          {t('portal.privacy')} <Link to="/compte/parametres">{t('portal.privacyLink')}</Link>
         </p>
       </div>
     </div>
@@ -81,13 +70,17 @@ export default function PortalPage({ account }) {
 
 function NextAppointment({ query, appointment }) {
   const { t, i18n } = useTranslation();
+  // L'heure du clic : à moins de 24 h, le dépôt est conservé.
+  const [openedAt, setOpenedAt] = useState(null);
+  const open = openedAt !== null;
+  const toggle = useRef(null);
 
   if (query.isPending) return <div className="next-card skeleton" />;
   if (query.isError) {
     return (
       <div className="next-card next-empty" role="alert">
-        <p>{t('errors.network')}</p>
-        <button type="button" className="button button-lime" onClick={() => query.refetch()}>
+        <p className="next-what">{t('errors.network')}</p>
+        <button type="button" className="next-pill light" onClick={() => query.refetch()}>
           {t('common.retry')}
         </button>
       </div>
@@ -95,21 +88,31 @@ function NextAppointment({ query, appointment }) {
   }
   if (!appointment) {
     return (
-      <section className="next-card next-empty" aria-labelledby="prochain">
-        <p className="next-eyebrow" id="prochain">
-          {t('portal.next.label')}
-        </p>
-        <p className="next-when">{t('portal.next.none')}</p>
-        <p className="next-what">{t('portal.next.noneHint')}</p>
-        <Link className="button button-lime" to="/reserver">
-          {t('nav.book')}
-        </Link>
+      <section className="next-card next-empty pop" aria-labelledby="prochain">
+        <span className="next-blob-lime" aria-hidden="true" />
+        <span className="next-blob-coral" aria-hidden="true" />
+        <div className="next-body">
+          <h2 className="next-eyebrow" id="prochain">
+            <span className="next-dot" aria-hidden="true" />
+            {t('portal.next.label')}
+          </h2>
+          <p className="next-when">{t('portal.next.none')}</p>
+          <p className="next-what">{t('portal.next.noneHint')}</p>
+          <Link className="next-pill light" to="/reserver">
+            {t('nav.book')}
+          </Link>
+        </div>
       </section>
     );
   }
 
-  const service = appointment[`service_name_${i18n.language}`];
+  const language = i18n.language;
+  const service = appointment[`service_name_${language}`];
   const minutes = Math.round((new Date(appointment.end) - new Date(appointment.start)) / 60000);
+  // « Suivi de 45 minutes » dit déjà sa durée : on ne la répète pas.
+  const what = service.includes(String(minutes))
+    ? t('portal.next.withoutDuration', { service, therapist: appointment.therapist_name })
+    : t('portal.next.with', { service, minutes, therapist: appointment.therapist_name });
 
   function addToCalendar() {
     const ics = appointmentIcs({
@@ -117,172 +120,215 @@ function NextAppointment({ query, appointment }) {
       start: appointment.start,
       end: appointment.end,
       summary: `${service} · ${t('clinic.name')}`,
-      description: t('portal.next.with', {
-        service,
-        minutes,
-        therapist: appointment.therapist_name,
-      }),
+      description: what,
     });
     downloadIcs(ics, 'rendez-vous-clinique.ics');
   }
 
+  function close() {
+    setOpenedAt(null);
+    toggle.current?.focus();
+  }
+
   return (
-    <section className="next-card" aria-labelledby="prochain">
+    <section className="next-card pop" aria-labelledby="prochain">
       <span className="next-blob-lime" aria-hidden="true" />
       <span className="next-blob-coral" aria-hidden="true" />
-      <div className="next-body">
-        <p className="next-eyebrow" id="prochain">
-          <span className="next-dot" aria-hidden="true" />
-          {t('portal.next.label')} · {t(`portal.status.${appointment.status}`, appointment.status)}
-        </p>
-        <p className="next-when">
-          {relativeDay(clinicDay(appointment.start), i18n.language, t)},{' '}
-          {formatTime(appointment.start, i18n.language)}
-        </p>
-        <p className="next-what">
-          {t('portal.next.with', { service, minutes, therapist: appointment.therapist_name })}
-        </p>
-        {UNPAID.includes(appointment.status) && (
-          <p className="next-deposit">
-            {t('portal.later.deposit', {
-              amount: formatAmount(appointment.deposit_cents, i18n.language),
-            })}
+      <div className="next-layout">
+        <div className="next-body">
+          <h2 className="next-eyebrow" id="prochain">
+            <span className="next-dot" aria-hidden="true" />
+            {t('portal.next.label')} ·{' '}
+            {t(`portal.status.${appointment.status}`, appointment.status)}
+          </h2>
+          <p className="next-when">
+            {relativeDay(clinicDay(appointment.start), language, t)},{' '}
+            {formatTime(appointment.start, language)}
           </p>
-        )}
-      </div>
-      <div className="next-actions">
-        <a
-          className="next-action primary"
-          href={CLINIC.directions}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Icon name="pin" size={18} />
-          {t('portal.next.directions')}
-          <span className="visually-hidden"> {t('common.newTab')}</span>
-        </a>
-        <button type="button" className="next-action" onClick={addToCalendar}>
-          <Icon name="calendar" size={18} />
-          {t('portal.next.calendar')}
-        </button>
-        <a className="next-action" href={CLINIC.phoneHref}>
-          <Icon name="repeat" size={18} />
-          <span>
+          <p className="next-what">{what}</p>
+        </div>
+        <div className="next-actions">
+          <a
+            className="next-action primary"
+            href={CLINIC.directions}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Icon name="pin" size={20} />
+            {t('portal.next.directions')}
+            <span className="visually-hidden"> {t('common.newTab')}</span>
+          </a>
+          <button type="button" className="next-action" onClick={addToCalendar}>
+            <Icon name="calendar" size={20} />
+            {t('portal.next.calendar')}
+          </button>
+          <button
+            ref={toggle}
+            type="button"
+            className="next-action"
+            aria-expanded={open}
+            aria-controls="reporter"
+            onClick={() => setOpenedAt(open ? null : Date.now())}
+          >
+            <Icon name="repeat" size={20} />
             {t('portal.next.change')}
-            <small>{t('portal.next.changeHint', { phone: CLINIC.phone })}</small>
-          </span>
-        </a>
+          </button>
+        </div>
       </div>
+      {open && <ChangeNotice appointment={appointment} now={openedAt} onKeep={close} />}
     </section>
+  );
+}
+
+/**
+ * La règle des 24 h, dite avant toute décision. Le report et l'annulation en ligne
+ * arrivent avec #136 : en attendant, la clinique s'en occupe au téléphone.
+ */
+function ChangeNotice({ appointment, now, onKeep }) {
+  const { t, i18n } = useTranslation();
+  const amount = formatAmount(appointment.deposit_cents, i18n.language);
+  const deadline = new Date(new Date(appointment.start).getTime() - DAY);
+  const late = now > deadline.getTime();
+
+  let message;
+  if (UNPAID.includes(appointment.status)) message = t('portal.change.unpaid');
+  else if (late) message = t('portal.change.late', { amount });
+  else {
+    message = t('portal.change.early', {
+      amount,
+      deadline: `${formatDay(clinicDay(deadline), i18n.language)}, ${formatTime(deadline, i18n.language)}`,
+    });
+  }
+
+  return (
+    <div id="reporter" className="change-notice" role="alert">
+      <p>
+        <strong>{message}</strong> {t('portal.change.byPhone')}
+      </p>
+      <button type="button" className="next-pill light" onClick={onKeep}>
+        {t('portal.change.keep')}
+      </button>
+      <a className="next-pill" href={CLINIC.phoneHref}>
+        {t('portal.change.call', { phone: CLINIC.phone })}
+      </a>
+    </div>
   );
 }
 
 function TodayExercises({ query }) {
   const { t, i18n } = useTranslation();
   const today = clinicToday();
+  const label = <p className="portal-card-label">{t('portal.exercises.title')}</p>;
 
-  let body;
-  if (query.isPending) body = <span className="skeleton portal-skeleton" />;
-  else if (query.isError) body = <p className="muted">{t('errors.network')}</p>;
-  else if (!query.data || query.data.items.length === 0) {
-    body = <p className="muted">{t('portal.exercises.none')}</p>;
-  } else {
-    const items = query.data.items;
-    const done = items.filter(
-      (item) => item.last_done_at && clinicDay(item.last_done_at) === today,
+  if (query.isPending) {
+    return (
+      <div className="portal-card pop">
+        {label}
+        <span className="skeleton portal-skeleton" />
+      </div>
     );
-    const remaining = items.find((item) => !done.includes(item));
-    body = (
-      <>
-        <div className="exercise-today">
-          <ProgressRing done={done.length} total={items.length} />
-          <p>
-            {remaining ? (
-              <>
-                {t('portal.exercises.next')} <strong>{remaining[`name_${i18n.language}`]}</strong>
-              </>
-            ) : (
-              t('portal.exercises.allDone')
-            )}
-          </p>
-        </div>
-        <a className="button button-dark portal-card-action" href="#programme">
-          {t(remaining ? 'portal.exercises.continue' : 'portal.exercises.see')}
-        </a>
-      </>
+  }
+  if (query.isError || !query.data || query.data.items.length === 0) {
+    return (
+      <div className="portal-card pop">
+        {label}
+        <p className="portal-card-text muted">
+          {t(query.isError ? 'errors.network' : 'portal.exercises.none')}
+        </p>
+      </div>
     );
   }
 
+  const items = query.data.items;
+  const done = items.filter((item) => item.last_done_at && clinicDay(item.last_done_at) === today);
+  const remaining = items.find((item) => !done.includes(item));
+
   return (
-    <section className="portal-card" aria-labelledby="exercices-du-jour">
-      <h2 id="exercices-du-jour">{t('portal.exercises.title')}</h2>
-      {body}
-    </section>
+    <Link className="portal-card card-link pop" to="/compte/programme">
+      {label}
+      <div className="exercise-today">
+        <ProgressRing done={done.length} total={items.length} />
+        <p>
+          {remaining ? (
+            <>
+              {t('portal.exercises.next')}{' '}
+              <strong>{lowerFirst(remaining[`name_${i18n.language}`])}</strong>.
+            </>
+          ) : (
+            t('portal.exercises.allDone')
+          )}
+        </p>
+      </div>
+      <span className="next-pill dark">
+        {t(remaining ? 'portal.exercises.continue' : 'portal.exercises.see')}
+      </span>
+    </Link>
   );
 }
 
 function ProgressRing({ done, total }) {
   const { t } = useTranslation();
-  const radius = 36;
+  const radius = 40;
   const length = 2 * Math.PI * radius;
 
   return (
-    <div
+    <svg
       className="progress-ring"
+      viewBox="0 0 96 96"
       role="img"
       aria-label={t('portal.exercises.progress', { done, total })}
     >
-      <svg viewBox="0 0 88 88" aria-hidden="true">
-        <circle cx="44" cy="44" r={radius} className="ring-track" />
-        <circle
-          cx="44"
-          cy="44"
-          r={radius}
-          className="ring-value"
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - done / total)}
-        />
-      </svg>
-      <span aria-hidden="true">
+      <circle cx="48" cy="48" r={radius} className="ring-track" />
+      <circle
+        cx="48"
+        cy="48"
+        r={radius}
+        className="ring-value"
+        strokeDasharray={length}
+        strokeDashoffset={length * (1 - done / total)}
+        transform="rotate(-90 48 48)"
+      />
+      <text x="48" y="56" textAnchor="middle">
         {done}/{total}
-      </span>
-    </div>
+      </text>
+    </svg>
   );
 }
 
 function Later({ query, appointments }) {
   const { t, i18n } = useTranslation();
+  const language = i18n.language;
 
   let body;
   if (query.isPending) body = <span className="skeleton portal-skeleton" />;
-  else if (query.isError) body = <p className="muted">{t('errors.network')}</p>;
-  else if (appointments.length === 0) body = <p className="muted">{t('portal.later.none')}</p>;
-  else {
+  else if (query.isError) body = <p className="portal-card-text muted">{t('errors.network')}</p>;
+  else if (appointments.length === 0) {
+    body = <p className="portal-card-text muted">{t('portal.later.none')}</p>;
+  } else {
     body = (
       <ul className="later-list">
         {appointments.map((item) => {
           const day = clinicDay(item.start);
-          const { number } = dayParts(day, i18n.language);
-          const month = new Intl.DateTimeFormat(`${i18n.language}-CA`, {
-            month: 'short',
+          const unpaid = UNPAID.includes(item.status);
+          const weekdayName = new Intl.DateTimeFormat(`${language}-CA`, {
+            weekday: 'short',
             timeZone: 'UTC',
           }).format(new Date(`${day}T00:00:00Z`));
-          const unpaid = UNPAID.includes(item.status);
           return (
             <li key={item.id}>
-              <span className="date-tile" aria-hidden="true">
-                <small>{month}</small>
-                <strong>{number}</strong>
+              <span className="date-tile">
+                <span className="visually-hidden">{formatShortDay(day, language)}</span>
+                <small aria-hidden="true">{monthOf(day, language)}</small>
+                <strong aria-hidden="true">{dayParts(day, language).number}</strong>
               </span>
               <span>
                 <strong>
-                  {capitalize(formatShortDay(day, i18n.language))} ·{' '}
-                  {formatTime(item.start, i18n.language)}
+                  {capitalize(weekdayName)} · {formatTime(item.start, language)}
                 </strong>
                 <small className={unpaid ? 'later-unpaid' : 'later-status'}>
                   {unpaid
                     ? t('portal.later.deposit', {
-                        amount: formatAmount(item.deposit_cents, i18n.language),
+                        amount: formatAmount(item.deposit_cents, language),
                       })
                     : `${capitalize(t(`portal.status.${item.status}`, item.status))} · ${item.therapist_name}`}
                 </small>
@@ -295,8 +341,10 @@ function Later({ query, appointments }) {
   }
 
   return (
-    <section className="portal-card" aria-labelledby="ensuite">
-      <h2 id="ensuite">{t('portal.later.title')}</h2>
+    <section className="portal-card pop" aria-labelledby="ensuite">
+      <h2 className="portal-card-label" id="ensuite">
+        {t('portal.later.title')}
+      </h2>
       {body}
     </section>
   );
@@ -307,80 +355,12 @@ function LastReceipt() {
   const { t } = useTranslation();
 
   return (
-    <section className="portal-card receipt-card" aria-labelledby="dernier-recu">
-      <h2 id="dernier-recu">{t('portal.receipt.title')}</h2>
-      <span className="receipt-icon" aria-hidden="true">
-        <Icon name="card" size={22} />
-      </span>
-      <p className="muted">{t('portal.receipt.none')}</p>
-    </section>
-  );
-}
-
-function Program({ program }) {
-  const { t, i18n } = useTranslation();
-  const log = useLogSession();
-  const today = clinicToday();
-
-  return (
-    <section id="programme" className="program" aria-labelledby="mon-programme">
-      <header className="program-head">
-        <h2 id="mon-programme">{t('portal.program.title')}</h2>
-        <p className="muted">
-          {program.week > 0
-            ? t('portal.program.week', {
-                week: program.week,
-                weeks: program.weeks,
-                therapist: program.therapist_name,
-              })
-            : t('portal.program.starts', {
-                date: formatDay(program.start_date, i18n.language),
-                therapist: program.therapist_name,
-              })}
-        </p>
-      </header>
-      {log.isError && (
-        <p className="alert" role="alert">
-          {t('errors.network')}
-        </p>
-      )}
-      <ul className="program-list">
-        {program.items.map((item) => {
-          const doneToday = item.last_done_at && clinicDay(item.last_done_at) === today;
-          const name = item[`name_${i18n.language}`];
-          return (
-            <li key={item.id} className={doneToday ? 'program-item done' : 'program-item'}>
-              <div>
-                <h3>{name}</h3>
-                <p className="program-dose">
-                  {t('portal.program.dose', { sets: item.sets, reps: item.reps })} ·{' '}
-                  {t('portal.program.weekCount', {
-                    done: item.done_this_week,
-                    frequency: item.frequency,
-                  })}
-                </p>
-                <p className="muted">{item[`description_${i18n.language}`]}</p>
-              </div>
-              {doneToday ? (
-                <span className="program-done">
-                  <Icon name="check" size={16} />
-                  {t('portal.program.done')}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  className="button button-outline"
-                  disabled={log.isPending || program.week === 0}
-                  onClick={() => log.mutate(item.id)}
-                  aria-label={`${t('portal.program.markDone')} : ${name}`}
-                >
-                  {t('portal.program.markDone')}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <section className="portal-card pop" aria-labelledby="dernier-recu">
+      <h2 className="portal-card-label" id="dernier-recu">
+        {t('portal.receipt.title')}
+      </h2>
+      <p className="receipt-amount">{t('portal.receipt.empty')}</p>
+      <p className="portal-card-text muted">{t('portal.receipt.none')}</p>
     </section>
   );
 }
@@ -393,6 +373,13 @@ function relativeDay(day, language, t) {
   return capitalize(formatShortDay(day, language));
 }
 
-function capitalize(text) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+function monthOf(day, language) {
+  return new Intl.DateTimeFormat(`${language}-CA`, { month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+}
+
+/** « Extension du genou » se lit « Il reste : extension du genou. » */
+function lowerFirst(text) {
+  return text.charAt(0).toLowerCase() + text.slice(1);
 }
