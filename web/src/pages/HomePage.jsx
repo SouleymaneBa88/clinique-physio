@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { useServices, useSlots, useTherapists } from '../api/catalogue.js';
 import { CLINIC } from '../clinic.js';
 import Icon from '../components/Icon.jsx';
+import { LogoMark } from '../components/Logo.jsx';
 import { usePageHeading } from '../components/Page.jsx';
 import ServiceCards from '../components/ServiceCards.jsx';
 import TherapistCard from '../components/TherapistCard.jsx';
@@ -13,18 +14,17 @@ import { addDays, clinicDay, clinicToday, formatShortDay, formatTime, mondayOf }
 // L'API accepte 14 jours au plus, aujourd'hui compris.
 const SEARCH_DAYS = 14;
 const SLOTS_SHOWN = 3;
+const TEAM_SHOWN = 4;
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <Pricing />
+      <Care />
       <Steps />
-      <Therapists />
+      <Team />
       <AppPromo />
-      <CancellationRule />
       <FindUs />
-      <Privacy />
     </>
   );
 }
@@ -34,18 +34,72 @@ function Hero() {
   const heading = usePageHeading(t('home.title'));
 
   return (
-    <section className="hero band-dark">
-      <div className="container hero-grid">
-        <div className="hero-copy">
-          <h1 ref={heading} tabIndex={-1} className="display">
-            {t('home.title')}
-          </h1>
-          <p className="lead">{t('home.intro')}</p>
-          <QuickBooking />
-        </div>
-        <HeroArt />
+    <section className="hero">
+      <HeroVideo />
+      <div className="container hero-content">
+        <h1 ref={heading} tabIndex={-1} className="display">
+          {t('home.title')}
+        </h1>
+        <p className="hero-lead">{t('home.intro')}</p>
+        <QuickBooking />
+      </div>
+      <div className="angle-badge" aria-hidden="true">
+        <strong>72°</strong>
+        <span>
+          {t('home.badgeMotion')}
+          <br />
+          {t('home.badgeWeek')}
+        </span>
       </div>
     </section>
+  );
+}
+
+/**
+ * Vidéo d'ambiance, sans son. Elle ne démarre pas seule si la personne a demandé moins
+ * de mouvement, et un bouton l'arrête en tout temps (WCAG 2.2.2).
+ */
+function HeroVideo() {
+  const { t } = useTranslation();
+  const video = useRef(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const element = video.current;
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!element?.play || calm) return;
+    // Certains navigateurs ne renvoient pas de promesse, ou refusent la lecture automatique.
+    Promise.resolve(element.play()).then(
+      () => setPlaying(true),
+      () => setPlaying(false),
+    );
+  }, []);
+
+  function toggle() {
+    const element = video.current;
+    if (playing) {
+      element.pause();
+      setPlaying(false);
+    } else {
+      Promise.resolve(element.play()).then(
+        () => setPlaying(true),
+        () => setPlaying(false),
+      );
+    }
+  }
+
+  return (
+    <>
+      <div className="hero-media" aria-hidden="true">
+        <video ref={video} muted loop playsInline preload="metadata" poster="/media/hero.jpg">
+          <source src="/media/hero.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <button type="button" className="video-toggle" onClick={toggle} aria-pressed={!playing}>
+        <Icon name={playing ? 'pause' : 'play'} size={14} />
+        {t(playing ? 'home.video.pause' : 'home.video.play')}
+      </button>
+    </>
   );
 }
 
@@ -57,7 +111,7 @@ function QuickBooking() {
   const service = services.data?.find(({ id }) => id === chosen) ?? services.data?.[0];
 
   return (
-    <div className="quick-booking glass">
+    <div className="quick-booking">
       <fieldset className="chips">
         <legend>{t('home.comingFor')}</legend>
         {services.isPending && <span className="skeleton chip-skeleton" />}
@@ -96,7 +150,7 @@ function NextSlots({ service }) {
   return (
     <>
       <p className="quick-caption">
-        {t('home.nextSlots', { service: name, minutes: service.duration_min })}
+        {t('home.nextSlots', { service: name.toLowerCase(), minutes: service.duration_min })}
       </p>
       <ul className="slot-cards" aria-busy={slots.isPending}>
         {slots.isPending &&
@@ -105,12 +159,14 @@ function NextSlots({ service }) {
           ))}
         {next.map(({ start, therapist_id }) => {
           const therapist = therapists.data?.find(({ id }) => id === therapist_id);
+          const search = new URLSearchParams({
+            service: service.id,
+            semaine: mondayOf(clinicDay(start)),
+            plage: start,
+          });
           return (
             <li key={start}>
-              <Link
-                className="slot-card"
-                to={`/reserver?${new URLSearchParams({ service: service.id, semaine: mondayOf(clinicDay(start)), plage: start })}`}
-              >
+              <Link className="slot-card" to={`/reserver?${search}`}>
                 <span className="slot-day">{formatShortDay(clinicDay(start), i18n.language)}</span>
                 <time dateTime={start}>{formatTime(start, i18n.language)}</time>
                 <span className="slot-who">
@@ -130,123 +186,83 @@ function NextSlots({ service }) {
   );
 }
 
-/** Le goniomètre du logo en grand, qui s'ouvre jusqu'à 72°. Purement décoratif. */
-function HeroArt() {
+function Care() {
   const { t } = useTranslation();
 
   return (
-    <div className="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 440 400" className="hero-svg">
-        <circle cx="300" cy="130" r="120" fill="var(--lime)" />
-        <circle cx="120" cy="118" r="62" fill="var(--coral)" className="float" />
-        <path d="M70 330 L330 330 A260 260 0 0 0 150.3 82.7 Z" fill="#ffffff" opacity=".07" />
-        <path
-          d="M70 330 m140 0 A140 140 0 0 0 113.3 197"
-          fill="none"
-          stroke="var(--lime)"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray="4 12"
-        />
-        <g className="arm">
-          <path d="M70 330 L150 83" stroke="#ffffff" strokeWidth="26" strokeLinecap="round" />
-        </g>
-        <path d="M70 330 H330" stroke="#ffffff" strokeWidth="26" strokeLinecap="round" />
-        <circle cx="70" cy="330" r="26" fill="var(--coral)" />
-        <circle cx="70" cy="330" r="10" fill="#ffffff" />
-      </svg>
-      <div className="angle-badge">
-        <strong>72°</strong>
-        <span>
-          {t('home.badgeMotion')}
-          <br />
-          {t('home.badgeWeek')}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function Pricing() {
-  const { t } = useTranslation();
-
-  return (
-    <section className="section" aria-labelledby="tarifs">
+    <section className="section care" aria-labelledby="soins">
+      <span className="blob blob-lime care-blob-1" aria-hidden="true" />
+      <span className="blob blob-coral care-blob-2" aria-hidden="true" />
+      <span className="blob blob-green care-blob-3" aria-hidden="true" />
       <div className="container">
-        <div className="section-head split">
-          <h2 id="tarifs" className="title">
-            {t('home.pricingTitle')}
+        <header className="section-head centered">
+          <p className="eyebrow">{t('home.careEyebrow')}</p>
+          <h2 id="soins" className="title">
+            {t('home.careTitle')}
           </h2>
-          <p className="muted">{t('home.pricingNote')}</p>
-        </div>
+          <p className="muted">{t('home.careNote')}</p>
+        </header>
         <ServiceCards />
       </div>
     </section>
   );
 }
 
-const STEPS = [
-  ['service', 'list', 'step-dark'],
-  ['therapist', 'user', 'step-sage'],
-  ['slot', 'clock', 'step-lime'],
-  ['deposit', 'card', 'step-peach'],
-];
+const STEPS = ['choose', 'pay', 'confirmed'];
 
 function Steps() {
   const { t } = useTranslation();
 
   return (
-    <section className="section section-tight" aria-labelledby="etapes">
+    <section className="section" aria-labelledby="etapes">
       <div className="container">
-        <div className="panel-sage">
-          <h2 id="etapes" className="title title-small">
-            {t('home.stepsTitle')}
-          </h2>
-          <ol className="steps">
-            {STEPS.map(([key, icon, tone]) => (
-              <li key={key} className="step">
-                <span className={`step-icon ${tone}`}>
-                  <Icon name={icon} size={18} />
-                </span>
-                <h3>{t(`home.steps.${key}.title`)}</h3>
-                <p>{t(`home.steps.${key}.body`)}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <h2 id="etapes" className="title centered">
+          {t('home.stepsTitle')}
+        </h2>
+        <ol className="steps">
+          {STEPS.map((key, index) => (
+            <li key={key} className={`step step-${index + 1} reveal`}>
+              <span className="step-number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3>{t(`home.steps.${key}.title`)}</h3>
+              <p>{t(`home.steps.${key}.body`)}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
 
-function Therapists() {
+function Team() {
   const { t } = useTranslation();
   const therapists = useTherapists();
+  const count = therapists.data?.length ?? 0;
 
   return (
-    <section className="section" aria-labelledby="equipe">
+    <section className="section section-tight-top" aria-labelledby="equipe">
       <div className="container">
-        <div className="section-head">
+        <div className="section-head split">
           <h2 id="equipe" className="title">
-            {t('home.teamTitle')}
+            {count ? t('home.teamTitle', { count }) : t('home.teamTitleShort')}
           </h2>
-          <p className="muted">{t('home.teamNote')}</p>
+          <Link className="button button-outline" to="/therapeutes">
+            {t('home.teamLink')} <Icon name="arrowRight" size={16} />
+          </Link>
         </div>
-        <ul className="therapist-grid compact">
+        <ul className="team-grid">
           {therapists.isPending &&
-            Array.from({ length: 4 }, (_, index) => (
-              <li key={index} className="therapist-card skeleton" />
+            Array.from({ length: TEAM_SHOWN }, (_, index) => (
+              <li key={index} className="team-card skeleton" />
             ))}
-          {therapists.data?.map((therapist) => (
+          {therapists.data?.slice(0, TEAM_SHOWN).map((therapist, index) => (
             <li key={therapist.id}>
-              <TherapistCard therapist={therapist} compact />
+              <TherapistCard therapist={therapist} index={index} compact />
             </li>
           ))}
         </ul>
         {therapists.isError && <p className="muted">{t('errors.network')}</p>}
-        <Link className="text-link" to="/therapeutes">
-          {t('home.teamLink')} <Icon name="arrowRight" size={16} />
-        </Link>
       </div>
     </section>
   );
@@ -297,12 +313,10 @@ function AppPromo() {
           <p className="lead">{t('home.appBody')}</p>
           <ul className="feature-tiles">
             <li>
-              <Icon name="bell" />
               <h3>{t('home.reminders.title')}</h3>
               <p>{t('home.reminders.body')}</p>
             </li>
             <li>
-              <Icon name="scan" />
               <h3>{t('home.biometrics.title')}</h3>
               <p>{t('home.biometrics.body')}</p>
             </li>
@@ -313,63 +327,39 @@ function AppPromo() {
   );
 }
 
-function CancellationRule() {
-  const { t } = useTranslation();
-
-  return (
-    <section className="section" aria-labelledby="regle">
-      <div className="container">
-        <h2 id="regle" className="title">
-          {t('home.ruleTitle')}
-        </h2>
-        <ol className="rule-timeline">
-          <li className="rule-refund">
-            <span className="rule-when">{t('home.rule.earlyWhen')}</span>
-            <strong>{t('home.rule.early')}</strong>
-            <Icon name="refund" className="rule-icon" />
-          </li>
-          <li className="rule-kept">
-            <span className="rule-when">{t('home.rule.lateWhen')}</span>
-            <strong>{t('home.rule.late')}</strong>
-            <Icon name="wallet" className="rule-icon" />
-          </li>
-          <li className="rule-appointment">
-            <Icon name="calendar" />
-            <strong>{t('home.rule.appointment')}</strong>
-          </li>
-        </ol>
-        <p className="muted small">{t('home.rule.timezone')}</p>
-      </div>
-    </section>
-  );
-}
+// Itinéraire vers le métro : l'adresse de la clinique est fictive.
+const DIRECTIONS = 'https://www.google.com/maps/search/?api=1&query=Station+Mont-Royal+Montreal';
 
 function FindUs() {
   const { t } = useTranslation();
   const rows = [
-    ['address', `${CLINIC.street}, ${CLINIC.city}`],
-    ['metro', t('home.findUs.metroValue')],
-    ['parking', t('home.findUs.parkingValue')],
+    ['pin', `${CLINIC.street}, ${CLINIC.city}`],
+    ['clock', t('home.findUs.hoursValue')],
     ['access', t('home.findUs.accessValue')],
     ['phone', <a href={CLINIC.phoneHref}>{CLINIC.phone}</a>],
-    ['hours', t('home.findUs.hoursValue')],
   ];
 
   return (
     <section id="nous-trouver" className="section" aria-labelledby="acces">
       <div className="container find-grid">
-        <div className="card card-sage find-card">
+        <div className="find-card">
           <h2 id="acces" className="title title-small">
             {t('home.findUs.title')}
           </h2>
-          <dl className="facts">
-            {rows.map(([key, value]) => (
-              <div key={key}>
-                <dt>{t(`home.findUs.${key}`)}</dt>
-                <dd>{value}</dd>
-              </div>
+          <ul className="find-facts">
+            {rows.map(([icon, value]) => (
+              <li key={icon}>
+                <span className="find-icon">
+                  <Icon name={icon} size={18} />
+                </span>
+                <span>{value}</span>
+              </li>
             ))}
-          </dl>
+          </ul>
+          <a className="button button-dark" href={DIRECTIONS} target="_blank" rel="noreferrer">
+            {t('home.findUs.directions')}
+            <span className="visually-hidden"> {t('common.newTab')}</span>
+          </a>
         </div>
         <MapArt />
       </div>
@@ -382,57 +372,28 @@ function MapArt() {
   const { t } = useTranslation();
 
   return (
-    <div className="map-card band-dark" role="img" aria-label={t('home.findUs.mapLabel')}>
-      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g stroke="#ffffff" strokeOpacity=".09" strokeWidth="14" fill="none">
-          <path d="M-20 70 L420 40" />
-          <path d="M-20 190 L420 160" />
-          <path d="M80 -20 L120 320" />
-          <path d="M260 -20 L300 320" />
+    <div className="map-card" role="img" aria-label={t('home.findUs.mapLabel')}>
+      <svg viewBox="0 0 660 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect x="38" y="34" width="174" height="132" rx="26" fill="#d3e4db" />
+        <g stroke="#ffffff" strokeWidth="24" fill="none">
+          <path d="M-20 262 L700 170" />
+          <path d="M318 -20 L210 460" />
+          <path d="M548 -20 L450 460" />
         </g>
-        <path
-          d="M-20 250 Q120 210 200 140 T420 90"
-          stroke="var(--coral)"
-          strokeWidth="6"
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray="1 14"
-        />
-        <circle cx="200" cy="140" r="58" fill="var(--lime)" opacity=".18" />
-        <circle cx="200" cy="140" r="30" fill="var(--lime)" opacity=".35" />
-        <circle cx="200" cy="140" r="12" fill="var(--lime)" />
-        <circle cx="340" cy="100" r="9" fill="var(--coral)" />
+        <circle cx="540" cy="360" r="80" fill="#d9eae1" />
       </svg>
-      <div className="map-legend">
-        <span>
-          <Icon name="pin" size={16} /> {t('clinic.name')}
+      <span className="map-metro" aria-hidden="true">
+        M
+      </span>
+      <div className="map-pin" aria-hidden="true">
+        <span className="map-pin-mark">
+          <LogoMark tone="light" />
         </span>
         <span>
-          <Icon name="train" size={16} /> {t('home.findUs.metroShort')}
+          <strong>Clinique Physio</strong>
+          <small>{t('home.findUs.metroShort')}</small>
         </span>
       </div>
     </div>
-  );
-}
-
-function Privacy() {
-  const { t } = useTranslation();
-
-  return (
-    <section className="section section-rule" aria-labelledby="protection">
-      <div className="container privacy-grid">
-        <h2 id="protection" className="title title-small">
-          {t('home.privacyTitle')}
-        </h2>
-        {['encrypted', 'law25', 'mfa'].map((key) => (
-          <p key={key}>
-            <strong>{t(`home.privacy.${key}.title`)}</strong> {t(`home.privacy.${key}.body`)}
-          </p>
-        ))}
-        <Link className="text-link" to="/confidentialite">
-          {t('home.privacyLink')} <Icon name="arrowRight" size={16} />
-        </Link>
-      </div>
-    </section>
   );
 }

@@ -293,18 +293,23 @@ describe('confort de saisie', () => {
     expect(button(fr.common.showPassword)).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('coche les règles du mot de passe pendant la saisie', async () => {
+  test('juge la force du mot de passe pendant la saisie', async () => {
     renderApp('/inscription');
     await userEvent.type(screen.getByLabelText(fr.fields.email), 'anne.fictive@example.com');
     const password = screen.getByLabelText(fr.fields.password);
+    const meter = () => screen.getByText(new RegExp(fr.register.meter.minimum)).closest('.meter');
 
+    await userEvent.type(password, 'court');
+    expect(meter()).toHaveAttribute('data-score', '1');
+
+    await userEvent.clear(password);
     await userEvent.type(password, 'anne.fictive-velo');
-    const rule = (text) => screen.getByText(text).closest('li');
-    expect(rule(fr.register.rules.length)).toHaveClass('met');
-    expect(rule(fr.register.rules.email)).not.toHaveClass('met');
+    expect(screen.getByText(new RegExp(fr.register.meter.email))).toBeInTheDocument();
+    expect(meter()).toHaveAttribute('data-score', '1');
 
     await userEvent.clear(password);
     await userEvent.type(password, 'canot violet du lac');
-    expect(rule(fr.register.rules.email)).toHaveClass('met');
+    expect(screen.getByText(new RegExp(fr.register.meter.strong))).toBeInTheDocument();
+    expect(meter()).toHaveAttribute('data-score', '3');
   });
 });

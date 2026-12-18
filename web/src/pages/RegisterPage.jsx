@@ -4,21 +4,20 @@ import { Link } from 'react-router-dom';
 
 import { api } from '../api/client.js';
 import AuthLayout from '../components/AuthLayout.jsx';
-import InboxNotice from '../components/InboxNotice.jsx';
-import Icon from '../components/Icon.jsx';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
 
 const MIN_PASSWORD = 12;
 
 export default function RegisterPage() {
-  const { t, i18n } = useTranslation();
-  const [sent, setSent] = useState(false);
+  const { t } = useTranslation();
+  // Ce qui a été envoyé : sert à l'écran suivant et à corriger son courriel sans tout retaper.
+  const [sent, setSent] = useState(null);
+  const [draft, setDraft] = useState({});
 
   async function submit({ contact_name, contact_phone, ...values }) {
     const body = {
       ...values,
-      language: i18n.language,
       accept_privacy_policy: values.accept_privacy_policy === 'on',
       accept_electronic_communications: values.accept_electronic_communications === 'on',
     };
@@ -26,90 +25,97 @@ export default function RegisterPage() {
       body.emergency_contact = { name: contact_name, phone: contact_phone };
     }
     await api('/auth/register', { method: 'POST', body });
-    setSent(true);
+    setDraft({ ...values, contact_name, contact_phone });
+    setSent({ email: values.email, at: new Date() });
   }
 
-  if (sent) return <InboxNotice />;
+  if (sent) {
+    return <SentNotice sent={sent} onEdit={() => setSent(null)} />;
+  }
   return (
     <AuthLayout
       key="form"
+      tabs
+      welcome="signup"
       title={t('register.title')}
       intro={t('register.intro')}
-      footer={
-        <p className="auth-small">
-          {t('register.haveAccount')} <Link to="/connexion">{t('login.submit')}</Link>
-        </p>
-      }
     >
       <Form submitLabel={t('register.submit')} onSubmit={submit}>
-        {(error) => <RegisterFields error={error} />}
+        {(error) => <RegisterFields error={error} draft={draft} />}
       </Form>
     </AuthLayout>
   );
 }
 
-function RegisterFields({ error }) {
-  const { t } = useTranslation();
-  const [email, setEmail] = useState('');
+function RegisterFields({ error, draft }) {
+  const { t, i18n } = useTranslation();
+  const [email, setEmail] = useState(draft.email ?? '');
   const [password, setPassword] = useState('');
   const field = (name, input) => (
-    <Field label={t(`fields.${name}`)} name={name} error={error(name)} {...input} />
+    <Field
+      label={t(`fields.${name}`)}
+      name={name}
+      error={error(name)}
+      defaultValue={draft[name]}
+      {...input}
+    />
   );
 
   return (
     <>
-      <fieldset className="form-section">
-        <legend>{t('register.aboutYou')}</legend>
-        <div className="field-row">
-          {field('first_name', { autoComplete: 'given-name', maxLength: 100 })}
-          {field('last_name', { autoComplete: 'family-name', maxLength: 100 })}
-        </div>
-        <div className="field-row">
-          {field('date_of_birth', {
-            type: 'date',
-            autoComplete: 'bday',
-            hint: t('register.whyBirth'),
-          })}
-          {field('phone', {
-            type: 'tel',
-            autoComplete: 'tel',
-            inputMode: 'tel',
-            maxLength: 30,
-            hint: t('register.phoneHint'),
-          })}
-        </div>
-      </fieldset>
-
-      <fieldset className="form-section">
-        <legend>{t('register.yourLogin')}</legend>
+      <div className="field-row">
+        {field('first_name', { autoComplete: 'given-name', maxLength: 100 })}
+        {field('last_name', { autoComplete: 'family-name', maxLength: 100 })}
+      </div>
+      {field('date_of_birth', { type: 'date', autoComplete: 'bday', hint: t('register.whyBirth') })}
+      <div className="field-row">
         {field('email', {
           type: 'email',
           autoComplete: 'username',
           inputMode: 'email',
-          hint: t('register.emailHint'),
           onChange: (event) => setEmail(event.target.value),
         })}
-        <Field
-          label={t('fields.password')}
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          minLength={MIN_PASSWORD}
-          maxLength={128}
-          hint={t('register.passwordHint')}
-          error={error('password')}
-          onChange={(event) => setPassword(event.target.value)}
-        >
-          <PasswordRules password={password} email={email} />
-        </Field>
+        {field('phone', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', maxLength: 30 })}
+      </div>
+      <p className="hint row-hint">{t('register.contactHint')}</p>
+      <Field
+        label={t('fields.password')}
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        minLength={MIN_PASSWORD}
+        maxLength={128}
+        error={error('password')}
+        onChange={(event) => setPassword(event.target.value)}
+      >
+        <PasswordMeter password={password} email={email} />
+      </Field>
+
+      <fieldset className="segmented-field">
+        <legend>{t('register.language')}</legend>
+        <div className="segmented">
+          {['fr', 'en'].map((code) => (
+            <label key={code} lang={code}>
+              <input
+                type="radio"
+                name="language"
+                value={code}
+                defaultChecked={(draft.language ?? i18n.language) === code}
+              />
+              <span>{t(`register.languages.${code}`)}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
 
-      <details className="form-section optional-section" open={Boolean(error('emergency_contact'))}>
+      <details
+        className="optional-section"
+        open={Boolean(error('emergency_contact') || draft.contact_name || draft.contact_phone)}
+      >
         <summary>
-          <Icon name="user" size={18} />
-          {t('register.emergency')}
+          <strong>{t('register.emergency')}</strong>
+          <span className="optional"> · {t('common.optional')}</span>
         </summary>
-        <p className="hint">{t('register.emergencyHint')}</p>
         {error('emergency_contact') && <p className="field-error">{error('emergency_contact')}</p>}
         <div className="field-row">
           {field('contact_name', { optional: true, autoComplete: 'off', maxLength: 100 })}
@@ -125,20 +131,29 @@ function RegisterFields({ error }) {
 
       <div className="consents">
         <label className="consent">
-          <input type="checkbox" name="accept_privacy_policy" required />
+          <input
+            type="checkbox"
+            name="accept_privacy_policy"
+            required
+            defaultChecked={draft.accept_privacy_policy === 'on'}
+          />
           <span>
             {t('register.privacy')}{' '}
             <Link to="/confidentialite" target="_blank">
               {t('register.privacyLink')}
-            </Link>
+            </Link>{' '}
+            {t('register.policyVersion', { version: t('privacy.version') })}{' '}
             <small>{t('register.required')}</small>
           </span>
         </label>
         <label className="consent">
-          <input type="checkbox" name="accept_electronic_communications" />
+          <input
+            type="checkbox"
+            name="accept_electronic_communications"
+            defaultChecked={draft.accept_electronic_communications === 'on'}
+          />
           <span>
-            {t('register.communications')}
-            <small>{t('register.communicationsHint')}</small>
+            {t('register.communications')} <small>{t('register.communicationsHint')}</small>
           </span>
         </label>
       </div>
@@ -146,30 +161,70 @@ function RegisterFields({ error }) {
   );
 }
 
-/** Ce que l'API vérifie, montré pendant la saisie plutôt qu'après un refus. */
-function PasswordRules({ password, email }) {
+/**
+ * Indication de robustesse pendant la saisie. L'API reste seule juge : elle refuse aussi
+ * les mots de passe trop courants.
+ */
+function PasswordMeter({ password, email }) {
   const { t } = useTranslation();
   const local = email.split('@')[0].toLowerCase();
-  const rules = [
-    ['length', password.length >= MIN_PASSWORD],
-    [
-      'email',
-      password.length > 0 && !(local.length >= 3 && password.toLowerCase().includes(local)),
-    ],
-  ];
+  const containsEmail = local.length >= 3 && password.toLowerCase().includes(local);
+  const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z\d]/].filter((kind) => kind.test(password));
+
+  let score = 0;
+  if (password.length >= MIN_PASSWORD) score = 2;
+  if (score && (password.length >= 16 || kinds.length >= 3)) score = 3;
+  if (score && password.length >= 20 && kinds.length >= 2) score = 4;
+  if (password.length > 0 && password.length < MIN_PASSWORD) score = 1;
+  if (containsEmail) score = Math.min(score, 1);
+
+  let label = 'empty';
+  if (containsEmail) label = 'email';
+  else if (password) label = ['short', 'short', 'fair', 'strong', 'veryStrong'][score];
 
   return (
-    <ul className="password-rules" aria-live="polite">
-      {rules.map(([key, met]) => (
-        <li key={key} className={met ? 'met' : undefined}>
-          <Icon name={met ? 'check' : 'clock'} size={14} />
-          {t(`register.rules.${key}`)}
-          <span className="visually-hidden">
-            {' : '}
-            {t(met ? 'register.rules.met' : 'register.rules.notMet')}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="meter" data-score={score}>
+      <span className="meter-bars" aria-hidden="true">
+        {[1, 2, 3, 4].map((bar) => (
+          <span key={bar} className={bar <= score ? 'on' : undefined} />
+        ))}
+      </span>
+      <p className="meter-label" aria-live="polite">
+        {label === 'empty'
+          ? t('register.meter.minimum')
+          : `${t(`register.meter.${label}`)} · ${t('register.meter.minimum')}`}
+      </p>
+    </div>
+  );
+}
+
+/** Après l'inscription : vérifier sa boîte, ou corriger une adresse mal tapée. */
+function SentNotice({ sent, onEdit }) {
+  const { t, i18n } = useTranslation();
+  const when = new Intl.DateTimeFormat(`${i18n.language}-CA`, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'America/Toronto',
+  }).format(sent.at);
+
+  return (
+    <AuthLayout key="sent" welcome="signup" icon="mail" title={t('inbox.title')}>
+      <p className="auth-intro">
+        {t('register.sentTo')} <strong className="sent-email">{sent.email}</strong>
+        {t('register.sentValid')}
+      </p>
+      <p className="muted small">{t('inbox.body')}</p>
+      <div className="stack-buttons">
+        <Link className="button button-dark button-block" to="/connexion">
+          {t('register.confirmed')}
+        </Link>
+        <button type="button" className="button button-outline button-block" onClick={onEdit}>
+          {t('register.editEmail')}
+        </button>
+      </div>
+      <p className="auth-note">
+        {t('register.consentRecorded', { version: t('privacy.version'), when })}
+      </p>
+    </AuthLayout>
   );
 }

@@ -34,16 +34,12 @@ export default function LoginPage() {
   return (
     <AuthLayout
       key="login"
+      tabs
       title={t('login.title')}
       intro={t(state?.from ? 'login.introBooking' : 'login.intro')}
       footer={
         <>
-          <p className="auth-divider">
-            <span>{t('login.newHere')}</span>
-          </p>
-          <Link className="button button-outline button-block" to="/inscription">
-            {t('login.register')}
-          </Link>
+          <p className="auth-note">{t('login.lockout')}</p>
           <p className="auth-small">
             <Link to="/renvoyer-le-lien">{t('login.resend')}</Link>
           </p>

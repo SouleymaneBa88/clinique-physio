@@ -62,9 +62,8 @@ test('présente les services dans la langue choisie', async () => {
   stubApi(ROUTES);
   renderApp('/services');
   expect(await screen.findByRole('heading', { name: 'Évaluation initiale' })).toBeInTheDocument();
-  expect(screen.getByText('60 min')).toBeInTheDocument();
+  expect(screen.getByText(/^60 min · dépôt 30\s\$$/)).toBeInTheDocument();
   expect(screen.getByText(/^110\s\$$/)).toBeInTheDocument();
-  expect(screen.getByText(/^dépôt 30\s\$$/)).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'English' }));
   expect(screen.getByRole('heading', { name: 'Initial assessment' })).toBeInTheDocument();
@@ -77,7 +76,8 @@ test('présente les thérapeutes', async () => {
   stubApi(ROUTES);
   renderApp('/therapeutes');
   expect(await screen.findByRole('heading', { name: 'Paul Fictif' })).toBeInTheDocument();
-  expect(screen.getAllByText('français, anglais')).toHaveLength(2);
+  expect(screen.getAllByTitle('français')).toHaveLength(2);
+  expect(screen.getAllByTitle('anglais')).toHaveLength(2);
 });
 
 test('l’accueil propose les prochaines plages du service choisi', async () => {

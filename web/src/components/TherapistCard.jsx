@@ -1,72 +1,48 @@
 import { useTranslation } from 'react-i18next';
 
-const AVATAR_TONES = ['avatar-sage', 'avatar-mint', 'avatar-peach', 'avatar-lime'];
+// Fond et forme de chaque portrait, dans l'ordre de la maquette.
+const TONES = ['tone-1', 'tone-2', 'tone-3', 'tone-4'];
 
 export function initials({ first_name, last_name }) {
   return `${first_name[0] ?? ''}${last_name[0] ?? ''}`.toUpperCase();
 }
 
-/** Même couleur pour la même personne à chaque visite. */
-function avatarTone(id) {
-  let sum = 0;
-  for (const char of id) sum += char.charCodeAt(0);
-  return AVATAR_TONES[sum % AVATAR_TONES.length];
-}
-
-export default function TherapistCard({ therapist, compact = false }) {
+/**
+ * Carte d'un thérapeute : un portrait graphique à ses initiales (pas de vraie photo pour une
+ * clinique fictive), ses spécialités et ses langues. `compact` pour l'accueil.
+ */
+export default function TherapistCard({ therapist, index = 0, compact = false }) {
   const { t, i18n } = useTranslation();
   const Heading = compact ? 'h3' : 'h2';
-  const languages = therapist.languages.map((code) => code.toUpperCase()).join(' · ');
-  const specialties = therapist.specialties.map((key) =>
-    t(`specialties.${key}`, { defaultValue: key }),
-  );
+  const specialties = therapist.specialties
+    .map((key) => t(`specialties.${key}`, { defaultValue: key }))
+    .join(', ');
   const bio = therapist[`bio_${i18n.language}`];
+  const languageNames = new Intl.DisplayNames(i18n.language, { type: 'language' });
 
   return (
-    <article className={compact ? 'therapist-card compact' : 'therapist-card'}>
-      <span className={`avatar ${avatarTone(therapist.id)}`} aria-hidden="true">
-        {initials(therapist)}
-      </span>
-      <div>
+    <article className="team-card reveal">
+      <div className={`portrait ${TONES[index % TONES.length]}`} aria-hidden="true">
+        <span className="portrait-blob" />
+        <span className="portrait-initials">{initials(therapist)}</span>
+      </div>
+      <div className="team-body">
         <Heading>
           {therapist.first_name} {therapist.last_name}
         </Heading>
-        <p className="therapist-meta">
-          {t(`professions.${therapist.profession}`)}
-          <span aria-hidden="true"> · {languages}</span>
+        <p className="team-meta">
+          {compact ? specialties : t(`professions.${therapist.profession}`)}
         </p>
-        {compact ? (
-          <p className="therapist-specialties">{specialties.join(', ')}</p>
-        ) : (
-          <>
-            {bio && <p className="therapist-bio">{bio}</p>}
-            <dl className="therapist-details">
-              <div>
-                <dt>{t('therapists.specialties')}</dt>
-                <dd>
-                  <ul className="tags">
-                    {specialties.map((name) => (
-                      <li key={name}>{name}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-              <div>
-                <dt>{t('therapists.languages')}</dt>
-                <dd>
-                  <LanguageNames codes={therapist.languages} />
-                </dd>
-              </div>
-            </dl>
-          </>
-        )}
+        {!compact && specialties && <p className="team-specialties">{specialties}</p>}
+        {!compact && bio && <p className="team-bio">{bio}</p>}
+        <ul className="language-chips" aria-label={t('therapists.languages')}>
+          {therapist.languages.map((code) => (
+            <li key={code}>
+              <abbr title={languageNames.of(code)}>{code.toUpperCase()}</abbr>
+            </li>
+          ))}
+        </ul>
       </div>
     </article>
   );
-}
-
-function LanguageNames({ codes }) {
-  const { i18n } = useTranslation();
-  const names = new Intl.DisplayNames(i18n.language, { type: 'language' });
-  return codes.map((code) => names.of(code)).join(', ');
 }

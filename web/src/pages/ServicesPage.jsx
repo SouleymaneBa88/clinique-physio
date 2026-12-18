@@ -8,8 +8,8 @@ export default function ServicesPage() {
 
   return (
     <Page title={t('services.title')} intro={t('services.intro')} wide>
-      <ServiceCards detailed />
-      <aside className="card card-soft note">
+      <ServiceCards />
+      <aside className="note-card">
         <h2>{t('services.depositTitle')}</h2>
         <p>{t('services.depositBody')}</p>
       </aside>

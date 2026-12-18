@@ -6,7 +6,7 @@ import Icon from '../components/Icon.jsx';
 /**
  * Champ avec étiquette, aide et erreur reliées à la saisie. Un mot de passe peut être
  * affiché en clair, pour vérifier ce qu'on tape sur un téléphone. `aside` se place à droite
- * de l'étiquette (par exemple « Mot de passe oublié ? »).
+ * de l'étiquette (par exemple « Mot de passe oublié? ») ; `children` sous la saisie.
  */
 export default function Field({ label, name, hint, error, optional, aside, children, ...input }) {
   const { t } = useTranslation();
@@ -20,15 +20,10 @@ export default function Field({ label, name, hint, error, optional, aside, child
       <div className="field-label">
         <label htmlFor={id}>
           {label}
-          {optional && <span className="optional"> {t('common.optional')}</span>}
+          {optional && <span className="optional"> · {t('common.optional')}</span>}
         </label>
         {aside}
       </div>
-      {hint && (
-        <p className="hint" id={`${id}-aide`}>
-          {hint}
-        </p>
-      )}
       <div className={secret ? 'input-wrap with-toggle' : 'input-wrap'}>
         <input
           id={id}
@@ -42,17 +37,22 @@ export default function Field({ label, name, hint, error, optional, aside, child
         {secret && (
           <button
             type="button"
-            className="reveal"
+            className="password-toggle"
             aria-pressed={visible}
             aria-controls={id}
+            aria-label={t('common.showPassword')}
             onClick={() => setVisible(!visible)}
           >
-            <Icon name={visible ? 'eyeOff' : 'eye'} size={18} />
-            <span className="visually-hidden">{t('common.showPassword')}</span>
+            {t(visible ? 'common.hide' : 'common.show')}
           </button>
         )}
       </div>
       {children}
+      {hint && (
+        <p className="hint" id={`${id}-aide`}>
+          {hint}
+        </p>
+      )}
       {error && (
         <p className="field-error" id={`${id}-erreur`}>
           <Icon name="alert" size={16} />

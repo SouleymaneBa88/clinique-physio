@@ -16,7 +16,8 @@
     "menu": "Menu",
     "findUs": "Find us",
     "book": "Book",
-    "loginLabel": "My space: log in"
+    "loginLabel": "My space: log in",
+    "questions": "Questions"
   },
   "home": {
     "title": "Get your range of motion back, at your own pace.",
@@ -27,29 +28,22 @@
     "allSlots": "See all openings",
     "badgeMotion": "knee flexion",
     "badgeWeek": "week 4 of 6",
-    "pricingTitle": "The price is shown before you book.",
-    "pricingNote": "The deposit holds your time slot. It is refunded if you cancel at least 24 hours ahead.",
-    "stepsTitle": "Four steps, one guaranteed slot.",
+    "stepsTitle": "Booked in under a minute.",
     "steps": {
-      "service": {
-        "title": "The service",
-        "body": "Length and price shown up front."
+      "choose": {
+        "title": "Choose",
+        "body": "The care, then an open slot. First available in one click."
       },
-      "therapist": {
-        "title": "The therapist",
-        "body": "A specific person, or the first available."
+      "pay": {
+        "title": "Pay the deposit",
+        "body": "Secure payment. The slot is held for 10 minutes."
       },
-      "slot": {
-        "title": "The time slot",
-        "body": "Held for 10 minutes while you pay."
-      },
-      "deposit": {
-        "title": "The deposit",
-        "body": "Secure payment, confirmation by email."
+      "confirmed": {
+        "title": "You're confirmed",
+        "body": "Email right away, reminders 48 h and 24 h ahead."
       }
     },
     "teamTitle": "The right therapist for your needs.",
-    "teamNote": "Or let us suggest the first available.",
     "teamLink": "Meet the whole team",
     "appTitle": "Your exercises no longer get lost at the bottom of a bag.",
     "appBody": "Illustrated instructions, a timer, one check per session and your pain from 0 to 10. Your therapist sees your progress before the next visit. Even offline.",
@@ -73,46 +67,24 @@
       "next": "Next appointment",
       "nextWhen": "Tomorrow · 10:30 a.m."
     },
-    "ruleTitle": "The 24-hour rule, no surprises.",
-    "rule": {
-      "earlyWhen": "Cancel or reschedule 24 h or more ahead",
-      "early": "Deposit refunded",
-      "lateWhen": "Less than 24 h, or no-show",
-      "late": "Deposit kept",
-      "appointment": "Your appointment",
-      "timezone": "All times are Montréal time, even when the clocks change."
-    },
     "findUs": {
       "title": "In the Plateau, near the metro.",
-      "address": "Address",
-      "metro": "Metro",
-      "metroValue": "Mont-Royal, orange line, about a 10-minute walk",
-      "metroShort": "Mont-Royal metro",
-      "parking": "Parking",
-      "parkingValue": "Paid street parking; bike racks by the entrance",
-      "access": "Accessibility",
-      "accessValue": "Step-free entrance, elevator",
-      "phone": "Phone",
-      "hours": "Hours",
-      "hoursValue": "Mon. to Fri. 8 a.m. to 7 p.m.",
+      "hoursValue": "Mon. to Fri. 8 a.m. to 7 p.m. · closed on weekends",
+      "accessValue": "Elevator, step-free entrance",
+      "directions": "Directions",
+      "metroShort": "Mont-Royal metro · 10 min",
       "mapLabel": "Stylized map: the clinic is about a 10-minute walk from Mont-Royal metro"
     },
-    "privacyTitle": "Your health information stays protected.",
-    "privacy": {
-      "encrypted": {
-        "title": "Encrypted notes.",
-        "body": "Only your therapist reads your file; every access is logged."
-      },
-      "law25": {
-        "title": "Law 25.",
-        "body": "Versioned consent; access, copy or correction on request."
-      },
-      "mfa": {
-        "title": "Two-factor authentication",
-        "body": "for all staff."
-      }
+    "video": {
+      "pause": "Pause",
+      "play": "Play video"
     },
-    "privacyLink": "Read the privacy policy"
+    "careEyebrow": "Our care",
+    "careTitle": "Choose your care.",
+    "careNote": "The price is shown before you book. The deposit is refunded if you cancel 24 h ahead.",
+    "teamTitle_one": "A therapist who listens, in your language.",
+    "teamTitle_other": "A team of {{count}}, in your language.",
+    "teamTitleShort": "Our team, in your language."
   },
   "status": {
     "label": "Online service",
@@ -131,7 +103,10 @@
     "waking": "The service is starting. This can take a minute.",
     "retry": "Try again",
     "optional": "(optional)",
-    "showPassword": "Show password"
+    "showPassword": "Show password",
+    "show": "Show",
+    "hide": "Hide",
+    "newTab": "(new tab)"
   },
   "fields": {
     "email": "Email",
@@ -147,40 +122,46 @@
     "title": "Welcome back",
     "submit": "Sign in",
     "forgot": "Forgot password?",
-    "register": "Create a patient account",
     "resend": "Didn't get the confirmation link?",
-    "intro": "Log in to manage your appointments and exercises.",
-    "introBooking": "Log in to hold your time slot. Your choices are kept.",
-    "newHere": "New to the clinic?",
-    "otherAccount": "Use another account"
+    "intro": "Log in to manage your appointments.",
+    "introBooking": "Log in to hold your slot. Your choices are kept.",
+    "otherAccount": "Use another account",
+    "lockout": "After 5 failed attempts, login is blocked for 15 minutes. Two-factor authentication is available in your profile."
   },
   "register": {
-    "title": "Create your patient account",
-    "intro": "It takes two minutes. You can then book and follow your appointments.",
-    "whyBirth": "Registration is open from age 14.",
-    "passwordHint": "An easy-to-remember phrase works well.",
-    "emergency": "Add an emergency contact",
+    "title": "Create your account",
+    "intro": "2 minutes. We only ask for what's needed, and we tell you why.",
+    "whyBirth": "To tell apart two patients with the same name, and for your insurance receipts. From age 14.",
+    "emergency": "Emergency contact",
     "privacy": "I accept the",
     "privacyLink": "privacy policy",
-    "communications": "I agree to receive my confirmations and reminders by email",
+    "communications": "I want to receive reminders and receipts by email.",
     "submit": "Create my account",
-    "aboutYou": "About you",
-    "yourLogin": "Your login",
-    "phoneHint": "To reach you if needed.",
-    "emailHint": "A confirmation link will be sent there.",
-    "emergencyHint": "Optional. Only contacted in an emergency during a session.",
     "required": "Required",
-    "communicationsHint": "Optional. Without it, you won't get confirmations or reminders by email.",
-    "haveAccount": "Already have an account?",
-    "rules": {
-      "length": "12 characters or more",
-      "email": "Doesn't contain your email address",
-      "met": "met",
-      "notMet": "not met yet"
-    }
+    "communicationsHint": "You can change this at any time.",
+    "contactHint": "Email and phone are used for confirmations and reminders.",
+    "language": "Communication language",
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "policyVersion": "({{version}}).",
+    "meter": {
+      "short": "Too short",
+      "fair": "Fair",
+      "strong": "Strong",
+      "veryStrong": "Very strong",
+      "email": "Contains your email",
+      "minimum": "12 characters minimum"
+    },
+    "sentTo": "A link was sent to",
+    "sentValid": ". It is valid for 24 hours.",
+    "confirmed": "I've confirmed, continue",
+    "editEmail": "Change my email",
+    "consentRecorded": "Consent recorded: policy {{version}}, on {{when}}."
   },
   "inbox": {
-    "title": "Check your inbox",
+    "title": "Check your email",
     "body": "If the address is valid, a message was just sent. Remember to check your spam folder.",
     "toLogin": "Go to login"
   },
@@ -288,7 +269,8 @@
     "deposit": "{{amount}} deposit",
     "required": "Required before any follow-up",
     "depositTitle": "How the deposit works",
-    "depositBody": "The deposit is paid online when you book and taken off the price. It is refunded if you cancel or reschedule at least 24 hours ahead; it is kept after that, or if you miss the appointment."
+    "depositBody": "The deposit is paid online when you book and taken off the price. It is refunded if you cancel or reschedule at least 24 hours ahead; it is kept after that, or if you miss the appointment.",
+    "facts": "{{minutes}} min · {{deposit}} deposit"
   },
   "therapists": {
     "title": "Our therapists",
@@ -381,20 +363,29 @@
     "anyoneInline": "the first available therapist"
   },
   "auth": {
-    "brandTitle": "Your physiotherapy care, all in one place.",
-    "promises": {
-      "encrypted": {
-        "title": "Protected file",
-        "body": "Encrypted notes, every access is logged."
-      },
-      "booking": {
-        "title": "Book in a few clicks",
-        "body": "Price and deposit shown before you book."
-      },
-      "reminders": {
-        "title": "Reminders 48 h and 24 h ahead",
-        "body": "By email, without any clinical detail."
-      }
-    }
+    "asideLabel": "Welcome",
+    "tabsLabel": "Log in or sign up",
+    "tabs": {
+      "login": "Log in",
+      "signup": "Create an account"
+    },
+    "login": {
+      "title": "Your space, your care.",
+      "text": "Appointments, exercises, insurance receipts: it's all here, in English or French."
+    },
+    "signup": {
+      "title": "Welcome to the clinic.",
+      "text": "An account to book online, pay the deposit securely and follow your program at home."
+    },
+    "checks": {
+      "together": "Your appointments, receipts and exercises in one place",
+      "reminders": "Reminders 48 h and 24 h before each visit",
+      "protected": "Encrypted data, protected under Law 25"
+    },
+    "note": "You don't need an account to see open slots. The account is for booking, paying the deposit and following your care.",
+    "back": "Back to the site",
+    "perksTitle": "With an account, you can",
+    "language": "Language",
+    "copyright": "© Clinique Physio Mont-Royal — fictional clinic, demonstration project."
   }
 }

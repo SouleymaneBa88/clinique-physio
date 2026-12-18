@@ -13,10 +13,10 @@ export default function TherapistsPage() {
     <Page title={t('therapists.title')} intro={t('therapists.intro')} wide>
       <QueryState query={therapists}>
         {(items) => (
-          <ul className="therapist-grid">
-            {items.map((therapist) => (
+          <ul className="team-grid">
+            {items.map((therapist, index) => (
               <li key={therapist.id}>
-                <TherapistCard therapist={therapist} />
+                <TherapistCard therapist={therapist} index={index} />
               </li>
             ))}
           </ul>
