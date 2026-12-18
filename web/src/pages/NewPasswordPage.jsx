@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 import { api } from '../api/client.js';
 import { useLinkToken } from '../auth/useLinkToken.js';
-import Page from '../components/Page.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
 import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
 
@@ -15,16 +15,16 @@ export default function NewPasswordPage() {
 
   if (done) {
     return (
-      <Page key="done" title={t('newPassword.doneTitle')}>
+      <AuthLayout key="done" icon="check" title={t('newPassword.doneTitle')}>
         <p>{t('newPassword.doneBody')}</p>
-        <p>
-          <Link to="/connexion">{t('login.title')}</Link>
-        </p>
-      </Page>
+        <Link className="button button-dark button-block" to="/connexion">
+          {t('inbox.toLogin')}
+        </Link>
+      </AuthLayout>
     );
   }
   return (
-    <Page key="form" title={t('newPassword.title')}>
+    <AuthLayout key="form" icon="key" title={t('newPassword.title')}>
       {token ? (
         <Form
           submitLabel={t('newPassword.submit')}
@@ -49,9 +49,9 @@ export default function NewPasswordPage() {
       ) : (
         <p className="alert">{t('errors.invalid_link')}</p>
       )}
-      <p>
+      <p className="auth-small">
         <Link to="/mot-de-passe-oublie">{t('newPassword.again')}</Link>
       </p>
-    </Page>
+    </AuthLayout>
   );
 }

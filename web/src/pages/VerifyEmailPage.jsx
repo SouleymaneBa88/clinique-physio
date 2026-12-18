@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 import { api } from '../api/client.js';
 import { useLinkToken } from '../auth/useLinkToken.js';
-import Page from '../components/Page.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
 import Form from '../forms/Form.jsx';
 
 /** Un bouton confirme l'adresse : les logiciels qui ouvrent les liens seuls n'utilisent pas le jeton. */
@@ -15,15 +15,15 @@ export default function VerifyEmailPage() {
 
   if (done) {
     return (
-      <Page key="done" title={t('verify.doneTitle')}>
-        <p>
-          <Link to="/connexion">{t('login.title')}</Link>
-        </p>
-      </Page>
+      <AuthLayout key="done" icon="check" title={t('verify.doneTitle')}>
+        <Link className="button button-dark button-block" to="/connexion">
+          {t('inbox.toLogin')}
+        </Link>
+      </AuthLayout>
     );
   }
   return (
-    <Page key="form" title={t('verify.title')}>
+    <AuthLayout key="form" icon="mail" title={t('verify.title')}>
       {token ? (
         <Form
           submitLabel={t('verify.submit')}
@@ -37,9 +37,9 @@ export default function VerifyEmailPage() {
       ) : (
         <p className="alert">{t('errors.invalid_link')}</p>
       )}
-      <p>
+      <p className="auth-small">
         <Link to="/renvoyer-le-lien">{t('login.resend')}</Link>
       </p>
-    </Page>
+    </AuthLayout>
   );
 }

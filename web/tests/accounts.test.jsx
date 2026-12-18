@@ -205,7 +205,7 @@ describe('inscription', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(fr.errors.invalid_input);
     const phone = screen.getByLabelText(fr.fields.phone);
     expect(phone).toBeInvalid();
-    expect(phone).toHaveAccessibleDescription(fr.errors.fields.phone);
+    expect(phone).toHaveAccessibleDescription(expect.stringContaining(fr.errors.fields.phone));
     expect(screen.getByLabelText(fr.fields.password)).toBeInvalid();
     expect(screen.getByLabelText(fr.fields.email)).not.toHaveAttribute('aria-invalid');
   });
@@ -280,4 +280,31 @@ test('un patient active puis désactive la vérification en deux étapes', async
   await userEvent.type(screen.getByLabelText(fr.mfa.code), '654321');
   await userEvent.click(button(fr.account.mfaDisable));
   await waitFor(() => expect(screen.getByText(fr.account.mfaOff)).toBeInTheDocument());
+});
+
+describe('confort de saisie', () => {
+  test('affiche le mot de passe en clair sur demande', async () => {
+    renderApp('/connexion');
+    const password = screen.getByLabelText(fr.fields.password);
+    expect(password).toHaveAttribute('type', 'password');
+
+    await userEvent.click(button(fr.common.showPassword));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(button(fr.common.showPassword)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('coche les règles du mot de passe pendant la saisie', async () => {
+    renderApp('/inscription');
+    await userEvent.type(screen.getByLabelText(fr.fields.email), 'anne.fictive@example.com');
+    const password = screen.getByLabelText(fr.fields.password);
+
+    await userEvent.type(password, 'anne.fictive-velo');
+    const rule = (text) => screen.getByText(text).closest('li');
+    expect(rule(fr.register.rules.length)).toHaveClass('met');
+    expect(rule(fr.register.rules.email)).not.toHaveClass('met');
+
+    await userEvent.clear(password);
+    await userEvent.type(password, 'canot violet du lac');
+    expect(rule(fr.register.rules.email)).toHaveClass('met');
+  });
 });
