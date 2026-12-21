@@ -47,9 +47,9 @@ class Payment(Base):
     type: Mapped[str] = mapped_column(Text)
     method: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default="pending")
-    # Session Stripe Checkout (cs_test_…) : relie le webhook au paiement.
+    # Objet Stripe : paiement du dépôt (pi_…) ou remboursement (re_…). Relie le webhook.
     stripe_id: Mapped[str | None] = mapped_column(Text, unique=True)
-    # Paiement Stripe (pi_…) du dépôt, noté par le webhook : c'est lui qu'on rembourse.
+    # Paiement Stripe (pi_…) du dépôt : c'est lui qu'on rembourse.
     stripe_payment_intent: Mapped[str | None] = mapped_column(Text, unique=True)
     recorded_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[CreatedAt]

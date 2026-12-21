@@ -83,13 +83,19 @@ class HeldAppointment(BaseModel):
     deposit_cents: int
 
 
-class CheckoutStarted(BaseModel):
-    """Où envoyer le patient pour payer le dépôt."""
+class PaymentStarted(BaseModel):
+    """De quoi afficher le champ carte de Stripe, ou l'état du paiement."""
 
     status: Literal["pending_payment", "confirmed"] = Field(
-        description="`confirmed` si aucun dépôt n'est demandé"
+        description="`confirmed` : dépôt payé, ou aucun dépôt demandé"
     )
-    checkout_url: str | None = Field(description="Page de paiement Stripe ; vide sans dépôt")
+    client_secret: str | None = Field(
+        description="Secret du paiement Stripe, pour le champ carte ; vide une fois confirmé"
+    )
+    publishable_key: str | None = Field(description="Clé publique Stripe, en mode test")
+    pay_until: ClinicDatetime | None = Field(
+        description="Fin des 10 minutes de la retenue : le champ carte se ferme"
+    )
 
 
 class TherapistAppointment(BaseModel):

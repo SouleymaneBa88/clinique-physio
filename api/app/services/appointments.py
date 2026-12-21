@@ -12,7 +12,7 @@ from app.core.errors import AppError, ConflictError
 from app.models import Appointment, Patient, Service
 from app.models.schedule import AWAITING_PAYMENT_STATUSES
 from app.services.audit import Actor, record_access
-from app.services.availability import BOOKING_DAYS, find_slots
+from app.services.availability import BOOKING_DAYS, BOOKING_NOTICE, find_slots
 from app.services.booking import (
     SlotUnavailableError,
     expire_stale_holds,
@@ -31,6 +31,12 @@ class TooFarAheadError(AppError):
     status_code = 422
     code = "too_far_ahead"
     message = f"Réservez au plus {BOOKING_DAYS} jours à l'avance"
+
+
+class TooSoonError(AppError):
+    status_code = 422
+    code = "too_soon"
+    message = "Réservez en ligne au moins 48 h d'avance, ou appelez la clinique"
 
 
 class TooManyAppointmentsError(ConflictError):
@@ -57,6 +63,7 @@ def hold(
     disponible à cette heure est choisi.
     """
     check_not_too_far(start)
+    check_notice(start)
     # Enregistré à part : le ménage tient même si cette demande est refusée ensuite.
     expire_stale_holds(session, datetime.now(UTC))
     session.commit()
@@ -91,6 +98,12 @@ def hold(
 def check_not_too_far(start: datetime) -> None:
     if start.astimezone(CLINIC_TIMEZONE).date() > clinic_today() + timedelta(days=BOOKING_DAYS):
         raise TooFarAheadError
+
+
+def check_notice(start: datetime) -> None:
+    """Délai de réservation en ligne (BOOKING_NOTICE) ; l'accueil n'y est pas tenu."""
+    if start - datetime.now(UTC) < BOOKING_NOTICE:
+        raise TooSoonError
 
 
 def first_free(

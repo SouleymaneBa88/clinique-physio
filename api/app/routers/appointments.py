@@ -8,10 +8,10 @@ from app.routers.dependencies import CurrentActor, DbSession, require_role
 from app.routers.me import appointment_body
 from app.schemas.schedule import (
     CancelResult,
-    CheckoutStarted,
     HeldAppointment,
     HoldRequest,
     PatientAppointment,
+    PaymentStarted,
     RescheduleRequest,
 )
 from app.services import appointments, catalogue, patient_changes, payments, schedule
@@ -22,7 +22,7 @@ HOLD_LIMIT = RateLimit("hold", "10/minute", "300/minute")
 # Un report cherche des plages libres ; une annulation peut appeler Stripe.
 CHANGE_LIMIT = RateLimit("change", "10/minute", "300/minute")
 # Chaque demande appelle Stripe : un patient qui insiste n'épuise pas le quota du compte.
-CHECKOUT_LIMIT = RateLimit("checkout", "10/minute", "300/minute")
+PAY_LIMIT = RateLimit("pay", "20/minute", "300/minute")
 
 Gateway = Annotated[PaymentGateway, Depends(get_payment_gateway)]
 
@@ -66,21 +66,29 @@ def hold(session: DbSession, actor: CurrentActor, request: HoldRequest) -> HeldA
 
 
 @router.post(
-    "/{appointment_id}/checkout",
+    "/{appointment_id}/pay",
     summary="Payer le dépôt d'une plage retenue",
-    dependencies=[Depends(CHECKOUT_LIMIT)],
+    dependencies=[Depends(PAY_LIMIT)],
 )
-def checkout(
+def pay(
     appointment_id: uuid.UUID, session: DbSession, actor: CurrentActor, gateway: Gateway
-) -> CheckoutStarted:
-    """Renvoie la page de paiement Stripe, la même si on la redemande.
+) -> PaymentStarted:
+    """Prépare le paiement par carte du dépôt, ou dit où il en est.
 
-    Le rendez-vous passe à `pending_payment` pour 35 minutes ; seul le webhook signé de
-    Stripe le confirme. Sans dépôt, il est confirmé tout de suite. 409 `hold_expired`
-    quand la plage a été libérée, 503 `payment_unavailable` si Stripe ne répond pas.
+    Première demande : le rendez-vous passe à `pending_payment` et la réponse donne de quoi
+    afficher le champ carte de Stripe, jusqu'à `pay_until`, la fin des 10 minutes de la
+    retenue. Une fois la carte validée, la même demande relit le paiement chez Stripe et
+    répond `confirmed`. Le webhook signé confirme aussi, si le navigateur ne revient pas.
+    Sans dépôt, le rendez-vous est confirmé tout de suite. 409 `hold_expired` quand le délai
+    est écoulé, 503 `payment_unavailable` si Stripe ne répond pas.
     """
-    started = payments.start_checkout(session, actor, appointment_id, gateway)
-    return CheckoutStarted(status=started.status, checkout_url=started.checkout_url)
+    started = payments.start_payment(session, actor, appointment_id, gateway)
+    return PaymentStarted(
+        status=started.status,
+        client_secret=started.client_secret,
+        publishable_key=started.publishable_key,
+        pay_until=started.pay_until,
+    )
 
 
 @router.post(

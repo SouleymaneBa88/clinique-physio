@@ -34,8 +34,8 @@ async def stripe_webhook(
 ) -> None:
     """Appelée par Stripe seulement : aucune connexion, mais une signature obligatoire.
 
-    `checkout.session.completed` confirme le rendez-vous (ou rembourse si la plage a été
-    libérée) ; `checkout.session.expired` libère la plage. Un événement déjà reçu répond
+    `payment_intent.succeeded` confirme le rendez-vous (ou rembourse si la plage a été
+    libérée) ; `payment_intent.canceled` libère la plage. Un événement déjà reçu répond
     204 sans rien refaire.
     """
     secret = get_settings().stripe_webhook_secret

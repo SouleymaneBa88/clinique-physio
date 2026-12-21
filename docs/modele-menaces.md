@@ -90,7 +90,7 @@ flowchart LR
 | N° | Type | Menace | Gravité | Mesures | Exigences | État |
 |---|---|---|---|---|---|---|
 | R1 | S | Faux webhook pour confirmer sans payer | Moyenne | Signature de Stripe vérifiée sur le corps exact, 5 minutes de tolérance ; le retour du navigateur ne confirme rien (`test_webhook_api.py`) | B-BKG-04 | En place |
-| R2 | T | Modifier le prix ou le dépôt dans la requête | Moyenne | Montants lus dans la base ; le webhook vérifie montant et devise (`test_checkout_api.py`) | B-BKG-01 | En place |
+| R2 | T | Modifier le prix ou le dépôt dans la requête | Moyenne | Montants lus dans la base ; le webhook vérifie montant et devise (`test_payment_api.py`, `test_webhook_api.py`) | B-BKG-01 | En place |
 | R3 | T | Deux patients obtiennent la même plage | Moyenne | Contrainte d'exclusion PostgreSQL | B-BKG-02, RA-B-01 | L1 |
 | R4 | T | Le même webhook traité deux fois | Moyenne | Identifiant d'événement unique, noté avec son effet dans une transaction (`test_webhook_api.py`) | B-BKG-04 | En place |
 | R5 | T | Annuler le rendez-vous d'un autre en changeant l'identifiant | Moyenne | Propriété vérifiée à chaque requête | B-BKG-06, ENF-04 | L2 |
@@ -99,7 +99,7 @@ flowchart LR
 | R8 | I | Reçu d'un autre patient ouvert par son adresse | Moyenne | Propriété vérifiée à chaque téléchargement | B-BKG-10, ENF-04 | L3 |
 | R9 | I | Information clinique dans un rappel | Élevée | Date, heure et adresse seulement | B-BKG-08, RA-B-08 | L3 |
 | R10 | D | Retenir toutes les plages sans payer | Moyenne | Retenue de 10 minutes, paiement de 35 minutes au plus, 3 rendez-vous futurs au plus | B-BKG-03, RA-B-05 | En place |
-| R11 | I | Carte bancaire captée par la clinique | Élevée | Stripe Checkout : la carte est saisie chez Stripe ; seules les clés de test sont acceptées ([ADR 0011](adr/0011-paiement-stripe.md)) | B-BKG-04 | En place |
+| R11 | I | Carte bancaire captée par la clinique | Élevée | Champ carte servi par Stripe dans un cadre : la carte va directement chez Stripe ; la CSP n'ouvre la page qu'aux domaines de Stripe ; seules les clés de test sont acceptées ([ADR 0012](adr/0012-paiement-carte-dans-la-page.md)) | B-BKG-04 | En place |
 
 ## Flux 3 : dossier clinique
 

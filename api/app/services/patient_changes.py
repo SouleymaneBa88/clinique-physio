@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import ConflictError
 from app.models import Appointment, Patient
 from app.services.appointment_status import change_status
-from app.services.appointments import move
+from app.services.appointments import check_notice, move
 from app.services.audit import Actor, record_access
 from app.services.booking import expire_stale_holds
 from app.services.payments import Settlement, refund_due, settle_cancellation
@@ -114,6 +114,8 @@ def reschedule(
         raise NotChangeableError
     if not refund_due(appointment.during.lower, now):
         raise TooLateToRescheduleError
+    # La nouvelle plage suit la règle de la réservation en ligne : 48 h d'avance.
+    check_notice(start)
     move(session, appointment, start, therapist_id)
     record_access(
         session,
