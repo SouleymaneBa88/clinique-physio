@@ -534,7 +534,9 @@
       "next": "Lendemain",
       "today": "Aujourd’hui",
       "empty": "Aucun rendez-vous ce jour-là.",
-      "room": "salle {{room}}"
+      "room": "salle {{room}}",
+      "open": "Séance",
+      "openLabel": "Ouvrir la séance de {{name}}"
     },
     "patients": {
       "title": "Mes patients",
@@ -569,6 +571,68 @@
       "frequency_other": "{{count}} fois par semaine",
       "olderPrograms_one": "{{count}} programme précédent",
       "olderPrograms_other": "{{count}} programmes précédents"
+    },
+    "session": {
+      "title": "Note de séance",
+      "notFound": "Rendez-vous introuvable",
+      "notFoundHint": "Ce rendez-vous n’existe pas, ou ce patient n’est pas suivi par vous.",
+      "arrived": "Le patient est arrivé",
+      "completeHint": "Terminez le rendez-vous à la fin de la séance : la note peut alors s’écrire.",
+      "complete": "Terminer le rendez-vous",
+      "waitArrival": "La note s’écrit une fois le patient arrivé, enregistré par l’accueil, et le rendez-vous terminé.",
+      "noNoteStatus": "Aucune note pour ce rendez-vous.",
+      "colleague": "Seul {{name}} écrit la note de ce rendez-vous.",
+      "noNoteYet": "Aucune note signée pour l’instant.",
+      "signedNote": "Note signée",
+      "addendum": "Addenda {{version}}",
+      "signedBy": "Signée le {{date}} par {{name}}",
+      "newNote": "Rédiger la note",
+      "newAddendum": "Rédiger un addenda",
+      "addAddendum": "Ajouter un addenda",
+      "addendumHint": "La note signée ne change plus. L’addenda la complète ou la corrige, et reste lié à elle.",
+      "notSaved": "Pas encore enregistrée.",
+      "draft": "Brouillon enregistré.",
+      "savedAt": "Brouillon enregistré à {{time}}.",
+      "saveDraft": "Enregistrer le brouillon",
+      "sign": "Signer la note",
+      "confirmSign": "Signer maintenant? La note ne pourra plus être modifiée; une correction se fera par addenda.",
+      "confirm": "Signer",
+      "cancel": "Revenir à la note",
+      "signedRule": "Une note signée ne se modifie plus; une correction devient un addenda.",
+      "errors": {
+        "appointment_not_completed": "Le rendez-vous doit d’abord être terminé.",
+        "note_draft_exists": "Un brouillon existe déjà pour ce rendez-vous. Rechargez la page pour le reprendre.",
+        "note_signed": "Cette note est déjà signée : ajoutez un addenda.",
+        "note_not_found": "Note introuvable. Rechargez la page.",
+        "invalid_transition": "Le rendez-vous ne peut pas être terminé dans son état actuel. Rechargez la page.",
+        "invalid_input": "Chaque partie compte au plus 10 000 caractères, et au moins une doit être remplie."
+      }
+    },
+    "soap": {
+      "subjective": {
+        "letter": "S",
+        "label": "Subjectif",
+        "hint": "Ce que rapporte le patient : douleur, gêne, progrès."
+      },
+      "objective": {
+        "letter": "O",
+        "label": "Objectif",
+        "hint": "Mesures et observations : amplitude, force, tests."
+      },
+      "assessment": {
+        "letter": "A",
+        "label": "Analyse",
+        "hint": "Votre interprétation de l’évolution."
+      },
+      "plan": {
+        "letter": "P",
+        "label": "Plan",
+        "hint": "Suite du traitement, exercices, prochaine visite."
+      }
+    },
+    "idle": {
+      "message": "Session inactive : déconnexion dans {{minutes}} min {{seconds}} s. Un brouillon en cours est enregistré.",
+      "stay": "Rester connecté"
     }
   }
 }

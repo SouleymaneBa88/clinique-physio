@@ -66,6 +66,13 @@ export default function SchedulePage() {
                   <p className={`status-badge status-${item.status}`}>
                     {capitalize(t(`portal.status.${item.status}`, item.status))}
                   </p>
+                  <Link
+                    className="button button-outline staff-open"
+                    to={`${THERAPIST_HOME}/patients/${item.patient_id}/rendez-vous/${item.id}`}
+                    aria-label={t('staff.schedule.openLabel', { name: item.patient_name })}
+                  >
+                    {t('staff.schedule.open')}
+                  </Link>
                 </li>
               ))}
             </ol>

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
 import { isId } from '../../api/me.js';
 import { usePatientHistory, usePatientPrograms, usePatientRecord } from '../../api/therapist.js';
@@ -106,10 +106,13 @@ function History({ patientId }) {
                 {page.items.map((visit) => (
                   <li key={visit.id}>
                     <p>
-                      <strong>
+                      <Link
+                        className="staff-visit-link"
+                        to={`${THERAPIST_HOME}/patients/${patientId}/rendez-vous/${visit.id}`}
+                      >
                         {formatDate(clinicDay(visit.start), i18n.language)},{' '}
                         {formatTime(visit.start, i18n.language)}
-                      </strong>
+                      </Link>
                       <small>
                         {visit[`service_name_${i18n.language}`]} · {visit.therapist_name}
                       </small>

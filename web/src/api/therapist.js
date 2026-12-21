@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from './client.js';
 import { isId } from './me.js';
@@ -53,4 +53,72 @@ export function usePatientPrograms(id) {
     queryFn: ({ signal }) => api(`/therapist/patients/${id}/programs`, { signal }),
     enabled: isId(id),
   });
+}
+
+/** Versions de la note d'un rendez-vous, sans contenu ; un brouillon seulement pour son auteur. */
+export function useAppointmentNotes(appointmentId, enabled = true) {
+  return useQuery({
+    queryKey: ['therapist', 'notes', appointmentId],
+    queryFn: ({ signal }) => api(`/therapist/appointments/${appointmentId}/notes`, { signal }),
+    enabled: enabled && isId(appointmentId),
+  });
+}
+
+/** Contenu d'une note, déchiffré par l'API. Chaque lecture est journalisée. */
+export function useNote(noteId) {
+  return useQuery({
+    queryKey: ['therapist', 'note', noteId],
+    queryFn: ({ signal }) => api(`/therapist/notes/${noteId}`, { signal }),
+    enabled: isId(noteId),
+    // Le contenu ne change qu'à l'enregistrement : pas de relecture (journalisée) à chaque focus.
+    staleTime: Infinity,
+  });
+}
+
+/** Actions sur un rendez-vous et sa note ; chacune rafraîchit ce qu'elle change. */
+export function useNoteActions(patientId, appointmentId) {
+  const client = useQueryClient();
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: ['therapist', 'notes', appointmentId] }),
+      client.invalidateQueries({ queryKey: ['therapist', 'patient', patientId, 'appointments'] }),
+      client.invalidateQueries({ queryKey: ['therapist', 'schedule'] }),
+    ]);
+  const keep = (note) => client.setQueryData(['therapist', 'note', note.id], note);
+  const checked = (id) => {
+    if (!isId(id)) throw new Error('identifiant invalide');
+    return id;
+  };
+
+  return {
+    complete: useMutation({
+      mutationFn: () =>
+        api(`/therapist/appointments/${checked(appointmentId)}/complete`, { method: 'POST' }),
+      onSuccess: refresh,
+    }),
+    /** Première note ou addenda ; `sign` la fige tout de suite. */
+    write: useMutation({
+      mutationFn: ({ content, sign }) =>
+        api(`/therapist/appointments/${checked(appointmentId)}/notes`, {
+          method: 'POST',
+          body: { content, sign },
+        }),
+      onSuccess: (note) => {
+        keep(note);
+        return refresh();
+      },
+    }),
+    update: useMutation({
+      mutationFn: ({ noteId, content }) =>
+        api(`/therapist/notes/${checked(noteId)}`, { method: 'PUT', body: { content } }),
+      onSuccess: keep,
+    }),
+    sign: useMutation({
+      mutationFn: (noteId) => api(`/therapist/notes/${checked(noteId)}/sign`, { method: 'POST' }),
+      onSuccess: (note) => {
+        keep(note);
+        return refresh();
+      },
+    }),
+  };
 }

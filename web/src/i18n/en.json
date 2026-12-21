@@ -534,7 +534,9 @@
       "next": "Next day",
       "today": "Today",
       "empty": "No appointments that day.",
-      "room": "room {{room}}"
+      "room": "room {{room}}",
+      "open": "Session",
+      "openLabel": "Open {{name}}’s session"
     },
     "patients": {
       "title": "My patients",
@@ -569,6 +571,68 @@
       "frequency_other": "{{count}} times a week",
       "olderPrograms_one": "{{count}} earlier program",
       "olderPrograms_other": "{{count}} earlier programs"
+    },
+    "session": {
+      "title": "Session note",
+      "notFound": "Appointment not found",
+      "notFoundHint": "This appointment does not exist, or this patient is not in your care.",
+      "arrived": "The patient has arrived",
+      "completeHint": "Complete the appointment at the end of the session: the note can then be written.",
+      "complete": "Complete the appointment",
+      "waitArrival": "The note is written once the front desk checks the patient in and the appointment is completed.",
+      "noNoteStatus": "No note for this appointment.",
+      "colleague": "Only {{name}} writes the note for this appointment.",
+      "noNoteYet": "No signed note yet.",
+      "signedNote": "Signed note",
+      "addendum": "Addendum {{version}}",
+      "signedBy": "Signed on {{date}} by {{name}}",
+      "newNote": "Write the note",
+      "newAddendum": "Write an addendum",
+      "addAddendum": "Add an addendum",
+      "addendumHint": "A signed note no longer changes. The addendum completes or corrects it, and stays linked to it.",
+      "notSaved": "Not saved yet.",
+      "draft": "Draft saved.",
+      "savedAt": "Draft saved at {{time}}.",
+      "saveDraft": "Save draft",
+      "sign": "Sign the note",
+      "confirmSign": "Sign now? The note can no longer be edited; a correction will be an addendum.",
+      "confirm": "Sign",
+      "cancel": "Back to the note",
+      "signedRule": "A signed note can't be edited; a correction becomes an addendum.",
+      "errors": {
+        "appointment_not_completed": "The appointment must be completed first.",
+        "note_draft_exists": "A draft already exists for this appointment. Reload the page to resume it.",
+        "note_signed": "This note is already signed: add an addendum.",
+        "note_not_found": "Note not found. Reload the page.",
+        "invalid_transition": "The appointment can't be completed in its current state. Reload the page.",
+        "invalid_input": "Each part holds at most 10,000 characters, and at least one must be filled in."
+      }
+    },
+    "soap": {
+      "subjective": {
+        "letter": "S",
+        "label": "Subjective",
+        "hint": "What the patient reports: pain, discomfort, progress."
+      },
+      "objective": {
+        "letter": "O",
+        "label": "Objective",
+        "hint": "Measures and findings: range, strength, tests."
+      },
+      "assessment": {
+        "letter": "A",
+        "label": "Assessment",
+        "hint": "Your reading of the progress."
+      },
+      "plan": {
+        "letter": "P",
+        "label": "Plan",
+        "hint": "Next steps, exercises, next visit."
+      }
+    },
+    "idle": {
+      "message": "Inactive session: logging out in {{minutes}} min {{seconds}} s. Any draft in progress is saved.",
+      "stay": "Stay logged in"
     }
   }
 }

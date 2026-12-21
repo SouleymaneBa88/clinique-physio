@@ -4809,6 +4809,169 @@ main:has(> .portal) {
   text-align: right;
 }
 
+.staff-open {
+  flex: none;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+}
+
+.staff-visit-link {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.session-notes {
+  display: grid;
+  gap: 24px;
+  max-width: 820px;
+}
+
+.session-notes > .button {
+  justify-self: start;
+}
+
+.session-status .button {
+  margin-top: 8px;
+}
+
+.soap-card h2 {
+  margin-bottom: 0.25rem;
+}
+
+.soap-fields {
+  display: grid;
+  gap: 22px;
+  margin-top: 20px;
+}
+
+.soap-field label,
+.soap-read dt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 650;
+}
+
+.soap-letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  background: var(--sage-100);
+  border-radius: 9px;
+}
+
+.soap-hint {
+  margin: 4px 0 8px 42px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.soap-field textarea {
+  display: block;
+  width: calc(100% - 42px);
+  margin-left: 42px;
+  padding: 12px 14px;
+  font: inherit;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--sage-50);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  resize: vertical;
+}
+
+.soap-field textarea:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.soap-read {
+  display: grid;
+  gap: 18px;
+  margin: 20px 0 0;
+}
+
+.soap-read dd {
+  margin: 6px 0 0 42px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.soap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--sage-200);
+}
+
+.soap-confirm {
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--lime-100);
+  border-radius: 18px;
+}
+
+.soap-confirm p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.soap-confirm .soap-actions {
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.soap-note {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.idle-warning {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(440px, calc(100vw - 48px));
+  padding: 16px 16px 16px 20px;
+  color: var(--on-dark);
+  background: var(--green-800);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.idle-warning p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.idle-warning .button {
+  flex: none;
+  min-height: 44px;
+}
+
+@media (width < 560px) {
+  .soap-hint,
+  .soap-read dd {
+    margin-left: 0;
+  }
+
+  .soap-field textarea {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
 @media (width < 1040px) {
   .staff-grid {
     grid-template-columns: minmax(0, 1fr);
