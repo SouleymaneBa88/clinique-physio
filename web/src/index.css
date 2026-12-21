@@ -5121,6 +5121,166 @@ main:has(> .portal) {
   padding: 0.4rem 0.9rem;
 }
 
+.week-days {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-day {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--sage-200);
+}
+
+.week-day h3 {
+  margin: 10px 0 0;
+  font-size: 1rem;
+}
+
+.week-periods {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.week-periods > .muted {
+  margin: 10px 0 0;
+}
+
+.week-period-times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.week-period-times select {
+  width: auto;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+}
+
+.week-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--green-700);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.week-add:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.absence-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.absence-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--sage-200);
+}
+
+.absence-list li p {
+  margin: 0;
+}
+
+.absence-list small {
+  display: block;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.absence-list .button,
+.absence-form .button {
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+}
+
+.absence-confirm {
+  display: flex;
+  gap: 8px;
+}
+
+.absence-ok,
+.absence-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  font-weight: 500;
+  border-radius: 14px;
+}
+
+.absence-ok {
+  background: var(--lime-100);
+}
+
+.absence-warning {
+  color: #a93a12;
+  background: #fbe1d5;
+}
+
+.absence-ok svg,
+.absence-warning svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.absence-form {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--sage-200);
+}
+
+.absence-form h3 {
+  margin: 0 0 12px;
+  font-size: 1.0625rem;
+}
+
+.absence-allday {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.absence-allday input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green-700);
+}
+
+@media (width < 560px) {
+  .week-day {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .week-day h3 {
+    margin: 0;
+  }
+}
+
 @media (width < 1040px) {
   .staff-grid {
     grid-template-columns: minmax(0, 1fr);
