@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { isId } from '../../api/me.js';
 import { usePatientHistory, usePatientPrograms, usePatientRecord } from '../../api/therapist.js';
@@ -139,14 +139,43 @@ function History({ patientId }) {
 function Programs({ patientId }) {
   const { t, i18n } = useTranslation();
   const programs = usePatientPrograms(patientId);
+  const assigned = useLocation().state?.programAssigned;
+  const formPath = `${THERAPIST_HOME}/patients/${patientId}/programme`;
 
   return (
     <section className="area-card staff-program" aria-labelledby="programme">
-      <h2 id="programme">{t('staff.record.program')}</h2>
+      <div className="staff-card-head">
+        <h2 id="programme">{t('staff.record.program')}</h2>
+        {programs.data?.length > 0 && (
+          <Link
+            className="staff-card-action"
+            to={formPath}
+            aria-label={t('staff.record.editProgramLabel')}
+          >
+            {t('staff.record.editProgram')}
+          </Link>
+        )}
+      </div>
+      {assigned && (
+        <p className="staff-assigned" role="status">
+          <Icon name="check" size={16} />
+          {t('staff.record.assigned')}
+        </p>
+      )}
       <QueryState query={programs}>
         {(list) => {
           const [program] = list;
-          if (!program) return <p>{t('staff.record.noProgram')}</p>;
+          if (!program) {
+            return (
+              <>
+                <p>{t('staff.record.noProgram')}</p>
+                <Link className="button button-lime" to={formPath}>
+                  <Icon name="plus" size={16} />
+                  {t('staff.record.newProgram')}
+                </Link>
+              </>
+            );
+          }
           return (
             <>
               <p className="muted">
