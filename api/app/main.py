@@ -16,6 +16,7 @@ from app.routers import (
     health,
     me,
     mfa,
+    payments,
     therapist,
 )
 
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     app.include_router(catalogue.router, prefix="/api/v1")
     app.include_router(me.router, prefix="/api/v1")
     app.include_router(appointments.router, prefix="/api/v1")
+    app.include_router(payments.router, prefix="/api/v1")
     app.include_router(therapist.router, prefix="/api/v1")
     app.include_router(desk.router, prefix="/api/v1")
     app.include_router(admin.router, prefix="/api/v1")

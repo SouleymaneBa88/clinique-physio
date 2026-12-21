@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { addDays, clinicToday, formatTime, mondayOf } from '../src/dates.js';
 import fr from '../src/i18n/fr.json';
@@ -200,5 +200,82 @@ describe('retenir la plage', () => {
     await userEvent.click(button(fr.booking.continue));
     expect(await screen.findByRole('alert')).toHaveTextContent(fr.booking.errors.staff);
     expect(calls.some(({ route }) => route === 'POST /appointments/hold')).toBe(false);
+  });
+});
+
+describe('payer le dépôt', () => {
+  const HELD = {
+    id: 'r1',
+    start: MORNING,
+    end: MORNING,
+    status: 'held',
+    hold_expires_at: new Date(Date.now() + 600_000).toISOString(),
+    therapist_id: 't1',
+    service_id: 's1',
+    price_cents: 11000,
+    deposit_cents: 3000,
+  };
+  let assign;
+
+  beforeEach(() => {
+    localStorage.setItem('session', '1');
+    assign = vi.fn();
+    // jsdom ne change pas de page : on note seulement l'adresse demandée.
+    vi.stubGlobal('location', { ...window.location, assign });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  async function holdThenPay(checkout, extra = {}) {
+    const calls = stubApi({
+      ...ROUTES,
+      'POST /auth/refresh': [200, { access_token: 'a', expires_in: 600 }],
+      'GET /auth/me': [200, PATIENT],
+      'POST /appointments/hold': [
+        201,
+        { ...HELD, hold_expires_at: new Date(Date.now() + 600_000).toISOString() },
+      ],
+      'POST /appointments/r1/checkout': checkout,
+      ...extra,
+    });
+    renderApp(`/reserver?service=s1&semaine=${week}&plage=${encodeURIComponent(MORNING)}`);
+    await screen.findByRole('radio', { name: formatTime(MORNING, 'fr') });
+    await userEvent.click(button(fr.booking.continue));
+    await userEvent.click(await screen.findByRole('button', { name: fr.booking.held.pay }));
+    return calls;
+  }
+
+  test('envoie le patient sur la page de paiement de Stripe', async () => {
+    const url = 'https://checkout.stripe.com/c/pay/cs_test_1';
+    await holdThenPay([200, { status: 'pending_payment', checkout_url: url }]);
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(url));
+  });
+
+  test('refuse une adresse de paiement qui ne vient pas de Stripe', async () => {
+    await holdThenPay([
+      200,
+      { status: 'pending_payment', checkout_url: 'https://pirate.example/' },
+    ]);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      fr.booking.errors.payment_unavailable,
+    );
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  test('explique une retenue expirée', async () => {
+    await holdThenPay([409, failure('hold_expired')]);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(fr.booking.errors.hold_expired);
+    expect(button(fr.booking.held.pay)).toBeDisabled();
+  });
+
+  test('sans dépôt, le rendez-vous est confirmé tout de suite', async () => {
+    await holdThenPay([200, { status: 'confirmed', checkout_url: null }], {
+      'GET /me/appointments': [200, { items: [] }],
+      'GET /me/program': [404, failure('no_program')],
+    });
+
+    expect(await screen.findByText(fr.portal.payment.confirme)).toBeInTheDocument();
   });
 });

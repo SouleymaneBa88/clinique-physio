@@ -24,7 +24,7 @@ from app.models import (
     TherapistService,
     User,
 )
-from app.models.schedule import RELEASED_STATUSES
+from app.models.schedule import AWAITING_PAYMENT_STATUSES, RELEASED_STATUSES
 from app.schemas.availability import AbsenceRequest, WeeklyPeriod
 from app.services.audit import Actor, record_access
 from app.services.booking import lock_therapist
@@ -176,8 +176,11 @@ def find_slots(
                 Appointment.therapist_id.in_(therapist_ids),
                 Appointment.during.overlaps(window),
                 Appointment.status.not_in(RELEASED_STATUSES),
-                # Une retenue de plus de 10 minutes ne bloque plus la plage.
-                or_(Appointment.status != "held", Appointment.hold_expires_at > now),
+                # Une retenue ou un paiement dont le délai est passé ne bloque plus la plage.
+                or_(
+                    Appointment.status.not_in(AWAITING_PAYMENT_STATUSES),
+                    Appointment.hold_expires_at > now,
+                ),
                 Appointment.id != ignore if ignore else true(),
             )
         )

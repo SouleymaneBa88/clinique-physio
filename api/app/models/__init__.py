@@ -4,6 +4,7 @@ from app.models.chat import ChatFeedback, ChatMessage, ChatSession
 from app.models.clinical import ClinicalNote
 from app.models.exercises import Exercise, ExerciseLog, Program, ProgramItem
 from app.models.knowledge import DocumentChunk, KbDocument
+from app.models.payments import Payment, PaymentEvent
 from app.models.people import CareAssignment, Patient, Therapist
 from app.models.privacy import AuditLog, Consent
 from app.models.schedule import (
@@ -37,6 +38,8 @@ __all__ = [
     "ExerciseLog",
     "KbDocument",
     "Patient",
+    "Payment",
+    "PaymentEvent",
     "Program",
     "ProgramItem",
     "RefreshToken",

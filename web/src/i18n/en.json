@@ -359,20 +359,24 @@
       "initial_evaluation_required": "A first visit starts with an initial assessment.",
       "too_many_appointments": "You already have 3 upcoming appointments, the online maximum. Call the clinic to add one.",
       "too_far_ahead": "You can book up to 60 days ahead.",
-      "no_patient_profile": "Your patient file isn't set up yet. Please call the clinic."
+      "no_patient_profile": "Your patient file isn't set up yet. Please call the clinic.",
+      "hold_expired": "The time to pay is up: the slot was released. Please pick a slot again.",
+      "payment_unavailable": "Online payment isn't responding right now. Try again in a moment: your slot is still held.",
+      "not_payable": "This appointment no longer needs a payment. See My space."
     },
     "held": {
       "badge": "Slot held",
       "title": "Your slot is held.",
       "left": "Time left to pay the deposit",
       "body": "No one else can take it for 10 minutes. The appointment is confirmed once the deposit is paid.",
-      "paymentTitle": "Online deposit payment coming soon",
-      "paymentBody": "Secure card payment (Stripe, test mode) arrives in the next stage of the project. Until then, the slot frees itself after 10 minutes.",
+      "paymentTitle": "Secure payment with Stripe",
+      "paymentBody": "You go to Stripe's page to pay the deposit by card. No card data passes through the clinic. Test mode: use card 4242 4242 4242 4242.",
       "pay": "Pay the deposit",
       "expiredBadge": "Slot released",
       "expiredTitle": "The 10 minutes are up.",
       "expiredBody": "The slot is open to everyone again. It may still be free.",
-      "again": "Pick a slot"
+      "again": "Pick a slot",
+      "paying": "Opening payment…"
     },
     "anyoneInline": "the first available therapist"
   },
@@ -496,6 +500,12 @@
       "deposit": "Deposit",
       "rule": "Cancel 24 h or more ahead: deposit refunded. Less than 24 h: deposit kept.",
       "all": "All my appointments"
+    },
+    "payment": {
+      "recu": "Payment received. Your appointment will be confirmed in a moment.",
+      "annule": "Payment stopped. Nothing was charged; the slot frees itself if the deposit isn't paid.",
+      "confirme": "Appointment confirmed. No deposit was needed.",
+      "close": "Close"
     }
   },
   "chat": {

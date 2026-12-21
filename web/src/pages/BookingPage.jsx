@@ -459,15 +459,41 @@ function Summary({ service, slot, therapistLabel, therapistId, onHeld, onTaken }
   );
 }
 
-/** Étape 2 : la plage est retenue 10 minutes. Le paiement Stripe arrive avec L2-03. */
+// Seule la page de paiement de Stripe peut recevoir le patient (ADR 0011).
+const STRIPE_CHECKOUT = 'https://checkout.stripe.com/';
+
+/** Étape 2 : la plage est retenue 10 minutes, le temps d'ouvrir le paiement Stripe. */
 function HeldStep({ held, services, onRestart }) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const [paying, setPaying] = useState(false);
+  const [error, setError] = useState(null);
   const language = i18n.language;
   const service = services.find(({ id }) => id === held.service_id);
   const left = useCountdown(held.hold_expires_at);
   const expired = left <= 0;
   const minutes = Math.floor(left / 60);
   const seconds = String(left % 60).padStart(2, '0');
+
+  async function pay() {
+    setError(null);
+    setPaying(true);
+    try {
+      const started = await api(`/appointments/${held.id}/checkout`, { method: 'POST' });
+      if (started.status === 'confirmed') {
+        navigate('/compte?paiement=confirme');
+      } else if (started.checkout_url?.startsWith(STRIPE_CHECKOUT)) {
+        // Le bouton reste en attente : la page change.
+        window.location.assign(started.checkout_url);
+        return;
+      } else {
+        setError('payment_unavailable');
+      }
+    } catch (problem) {
+      setError(problem.code ?? (problem.status ? 'unknown' : 'network'));
+    }
+    setPaying(false);
+  }
 
   return (
     <div className="booking-grid">
@@ -491,7 +517,7 @@ function HeldStep({ held, services, onRestart }) {
             {t('booking.held.again')}
           </button>
         ) : (
-          <div className="payment-soon">
+          <div className="payment-note">
             <Icon name="card" />
             <div>
               <strong>{t('booking.held.paymentTitle')}</strong>
@@ -523,8 +549,18 @@ function HeldStep({ held, services, onRestart }) {
             <dd>{formatAmount(held.price_cents - held.deposit_cents, language)}</dd>
           </div>
         </dl>
-        <button type="button" className="button button-lime button-block" disabled>
-          {t('booking.held.pay')}
+        {error && (
+          <p className="summary-error" role="alert">
+            {t([`booking.errors.${error}`, `errors.${error}`, 'errors.unknown'])}
+          </p>
+        )}
+        <button
+          type="button"
+          className="button button-lime button-block"
+          disabled={expired || paying || error === 'hold_expired'}
+          onClick={pay}
+        >
+          {paying ? t('booking.held.paying') : t('booking.held.pay')}
         </button>
         <p className="summary-note">{t('booking.rule')}</p>
       </aside>

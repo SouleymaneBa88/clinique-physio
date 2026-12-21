@@ -16,6 +16,9 @@ os.environ["MIGRATION_DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["ENCRYPTION_KEY"] = base64.b64encode(bytes(32)).decode()
 os.environ["SMTP_HOST"] = ""
 os.environ["BREVO_API_KEY"] = ""
+# Aucun test n'appelle le vrai Stripe : la clé de api/.env est ignorée.
+os.environ["STRIPE_SECRET_KEY"] = ""
+os.environ["STRIPE_WEBHOOK_SECRET"] = ""
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402

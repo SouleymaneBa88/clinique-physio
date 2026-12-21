@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { useMyAppointments, useProgram } from '../api/me.js';
 import { appointmentIcs, downloadIcs } from '../calendar.js';
@@ -51,6 +51,7 @@ export default function PortalPage({ account }) {
           </Link>
         </header>
 
+        <PaymentNotice />
         <NextAppointment query={appointments} appointment={next} />
 
         <div className="portal-grid">
@@ -64,6 +65,30 @@ export default function PortalPage({ account }) {
           {t('portal.privacy')} <Link to="/compte/parametres">{t('portal.privacyLink')}</Link>
         </p>
       </div>
+    </div>
+  );
+}
+
+const PAYMENT_RESULTS = ['recu', 'annule', 'confirme'];
+
+/** Retour de la page de Stripe : informe seulement, le webhook confirme le rendez-vous. */
+function PaymentNotice() {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const result = params.get('paiement');
+  if (!PAYMENT_RESULTS.includes(result)) return null;
+
+  return (
+    <div className={`portal-notice portal-notice-${result}`} role="status">
+      <Icon name={result === 'annule' ? 'alert' : 'check'} size={18} />
+      <p>{t(`portal.payment.${result}`)}</p>
+      <button
+        type="button"
+        className="link-button"
+        onClick={() => setParams({}, { replace: true })}
+      >
+        {t('portal.payment.close')}
+      </button>
     </div>
   );
 }

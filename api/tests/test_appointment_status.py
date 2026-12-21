@@ -167,8 +167,12 @@ def test_database_refuses_every_other_transition(session, clinic, before, after)
         session.flush()
         assert history(session, appointment)[-1][:2] == (before, after)
     else:
-        # Revenir à « held » sans fin de retenue est déjà refusé par une contrainte.
-        refused = "transition interdite|ck_appointments_hold_expires_at"
+        # Revenir à « held » ou « pending_payment » sans échéance est déjà refusé par une
+        # contrainte.
+        refused = (
+            "transition interdite|ck_appointments_hold_expires_at"
+            "|ck_appointments_payment_expires_at"
+        )
         with pytest.raises(IntegrityError, match=refused):
             with session.begin_nested():
                 session.flush()

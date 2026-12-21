@@ -87,7 +87,9 @@ def test_appointment_hides_its_slot_and_nothing_else(api, clinic):
     [
         ("held", 5, False),
         ("held", -1, True),
-        ("pending_payment", -1, False),
+        ("pending_payment", 5, False),
+        # Paiement abandonné : la plage se libère à l'échéance, comme une retenue.
+        ("pending_payment", -1, True),
         ("cancelled_by_patient", None, True),
         ("no_show", None, True),
     ],

@@ -1006,6 +1006,101 @@
         ]
       }
     },
+    "/api/v1/appointments/{appointment_id}/checkout": {
+      "post": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Payer le dépôt d'une plage retenue",
+        "description": "Renvoie la page de paiement Stripe, la même si on la redemande.\n\nLe rendez-vous passe à `pending_payment` pour 35 minutes ; seul le webhook signé de\nStripe le confirme. Sans dépôt, il est confirmé tout de suite. 409 `hold_expired`\nquand la plage a été libérée, 503 `payment_unavailable` si Stripe ne répond pas.",
+        "operationId": "checkout_api_v1_appointments__appointment_id__checkout_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutStarted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/webhook": {
+      "post": {
+        "tags": [
+          "Paiements"
+        ],
+        "summary": "Recevoir un événement de Stripe",
+        "description": "Appelée par Stripe seulement : aucune connexion, mais une signature obligatoire.\n\n`checkout.session.completed` confirme le rendez-vous (ou rembourse si la plage a été\nlibérée) ; `checkout.session.expired` libère la plage. Un événement déjà reçu répond\n204 sans rien refaire.",
+        "operationId": "stripe_webhook_api_v1_payments_webhook_post",
+        "parameters": [
+          {
+            "name": "stripe-signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stripe-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Signature absente, fausse ou trop ancienne"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/therapist/schedule": {
       "get": {
         "tags": [
@@ -2983,6 +3078,38 @@
           "document_id"
         ],
         "title": "ChatSource"
+      },
+      "CheckoutStarted": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_payment",
+              "confirmed"
+            ],
+            "title": "Status",
+            "description": "`confirmed` si aucun dépôt n'est demandé"
+          },
+          "checkout_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout Url",
+            "description": "Page de paiement Stripe ; vide sans dépôt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "checkout_url"
+        ],
+        "title": "CheckoutStarted",
+        "description": "Où envoyer le patient pour payer le dépôt."
       },
       "CreatedAbsence": {
         "properties": {

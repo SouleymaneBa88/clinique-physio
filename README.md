@@ -71,6 +71,14 @@ Le contrat de l'API est dans [docs/openapi.json](docs/openapi.json), avec les ro
 
 Les courriels envoyés en local arrivent dans Mailpit, sur http://localhost:8025.
 
+Paiement du dépôt, en mode test seulement ([ADR 0011](docs/adr/0011-paiement-stripe.md)). Mettre `STRIPE_SECRET_KEY` (`sk_test_…`) dans `api/.env`, puis faire suivre les événements de Stripe vers l'API locale avec la [Stripe CLI](https://docs.stripe.com/stripe-cli) :
+
+```bash
+stripe listen --forward-to localhost:8010/api/v1/payments/webhook
+```
+
+La commande affiche un secret `whsec_…`, à mettre dans `STRIPE_WEBHOOK_SECRET`. Carte de test : `4242 4242 4242 4242`, date future, n'importe quel code.
+
 Web, sur http://localhost:5175 :
 
 ```bash
@@ -110,6 +118,8 @@ dotnet run --project Clinique.Desktop
 | `BREVO_API_KEY` | Envoi des courriels en ligne |
 | `EMAIL_FROM` | Expéditeur des courriels, à valider chez Brevo |
 | `SMTP_HOST`, `SMTP_PORT` | Envoi des courriels en local, vers Mailpit |
+| `STRIPE_SECRET_KEY` | Paiement du dépôt ; clé de test seulement (`sk_test_`), sinon l'API refuse de démarrer ([ADR 0011](docs/adr/0011-paiement-stripe.md)) |
+| `STRIPE_WEBHOOK_SECRET` | Signature des webhooks de Stripe |
 | `LOG_LEVEL` | Niveau des journaux, `INFO` par défaut |
 
 ## Tests
@@ -137,6 +147,7 @@ En ligne, l'API n'utilise pas le compte propriétaire de la base. À faire une s
 2. Dans Render, page « Environment » de l'API, donner à `DATABASE_URL` et `MIGRATION_DATABASE_URL` les valeurs écrites dans `api/.env.render`, puis effacer ce fichier.
 3. Au même endroit, régler `BREVO_API_KEY` et `EMAIL_FROM`.
 4. Assistant : dans Render, régler `GEMINI_API_KEY`. Puis charger la base de connaissances en ligne, depuis `api` : `DATABASE_URL='<URL de clinique_app sur Neon>' .venv/bin/python -m scripts.ingest_knowledge`. Relancer après chaque changement de `rag/sources` : seuls les documents modifiés sont revectorisés.
+5. Dans le tableau de bord Stripe, en mode test : Développeurs, Webhooks, ajouter l'endpoint `https://clinique-api-v4m1.onrender.com/api/v1/payments/webhook` avec les événements `checkout.session.completed` et `checkout.session.expired`. Dans Render, régler `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`, le secret de signature de cet endpoint.
 
 Les comptes de démonstration sont accessibles à tous sur Internet : leur donner un mot de passe long et unique, jamais écrit dans le dépôt. Configurer ensuite la vérification en deux étapes de chaque compte du personnel utilisé.
 
