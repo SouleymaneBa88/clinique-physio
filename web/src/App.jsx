@@ -16,9 +16,13 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import TherapistsPage from './pages/TherapistsPage.jsx';
+import AvailabilityPage from './pages/therapist/AvailabilityPage.jsx';
+import ExercisesPage from './pages/therapist/ExercisesPage.jsx';
 import PatientRecordPage from './pages/therapist/PatientRecordPage.jsx';
 import PatientsPage from './pages/therapist/PatientsPage.jsx';
+import ProgramFormPage from './pages/therapist/ProgramFormPage.jsx';
 import SchedulePage from './pages/therapist/SchedulePage.jsx';
+import SessionPage from './pages/therapist/SessionPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 
 export default function App() {
@@ -55,7 +59,11 @@ export default function App() {
       <Route path="espace-therapeute" element={<TherapistArea />}>
         <Route index element={<SchedulePage />} />
         <Route path="patients" element={<PatientsPage />} />
+        <Route path="disponibilites" element={<AvailabilityPage />} />
+        <Route path="exercices" element={<ExercisesPage />} />
         <Route path="patients/:patientId" element={<PatientRecordPage />} />
+        <Route path="patients/:patientId/programme" element={<ProgramFormPage />} />
+        <Route path="patients/:patientId/rendez-vous/:appointmentId" element={<SessionPage />} />
       </Route>
     </Routes>
   );
