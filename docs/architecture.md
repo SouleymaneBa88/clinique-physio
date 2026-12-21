@@ -144,5 +144,7 @@ La base de connaissances (`rag/sources`) ne contient donc jamais de renseignemen
 | [0006](adr/0006-hebergement.md) | Héberger sur Vercel, Render et Neon | Acceptée |
 | [0009](adr/0009-machine-etats.md) | Faire garder la machine à états du rendez-vous par PostgreSQL | Acceptée |
 | [0010](adr/0010-assistant-rag.md) | Construire l'assistant avec Gemini, pgvector et des garde-fous avant le modèle | Acceptée |
-| [0011](adr/0011-paiement-stripe.md) | Encaisser le dépôt avec Stripe Checkout, confirmé par le webhook seulement | Acceptée |
+| [0011](adr/0011-paiement-stripe.md) | Encaisser le dépôt avec Stripe Checkout, confirmé par le webhook seulement | Remplacée par 0012 |
+| [0012](adr/0012-paiement-carte-dans-la-page.md) | Payer le dépôt par carte dans la page, pendant les 10 minutes de la retenue | Acceptée |
+| [0013](adr/0013-reservation-48-h.md) | Réserver en ligne au moins 48 h d'avance | Acceptée |
 | [0007](adr/0007-postgresql-18.md) | Utiliser PostgreSQL 18 | En attente de l'enseignant |

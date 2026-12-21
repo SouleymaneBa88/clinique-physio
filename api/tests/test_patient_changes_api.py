@@ -21,7 +21,6 @@ from app.models import (
 )
 from app.services.payments import refund_due
 from app.services.stripe_client import (
-    CheckoutSession,
     PaymentUnavailableError,
     Refund,
     get_gateway_factory,
@@ -39,12 +38,7 @@ def at(hour, minute=0, day=DAY):
 class FakeStripe:
     def __init__(self):
         self.refunds: list[tuple[str, int, str]] = []
-        self.read: list[str] = []
         self.failing = False
-
-    def read_checkout(self, session_id: str) -> CheckoutSession:
-        self.read.append(session_id)
-        return CheckoutSession(id=session_id, url=None, status="complete", payment_intent="pi_lu")
 
     def refund(self, payment_intent: str, amount_cents: int, idempotency_key: str) -> Refund:
         if self.failing:
@@ -127,7 +121,7 @@ def booked(session, anne, clinic):
                     type="deposit",
                     method="stripe",
                     status="succeeded",
-                    stripe_id=f"cs_test_{appointment.id}",
+                    stripe_id=f"pi_test_{appointment.id}",
                     stripe_payment_intent=intent,
                 ),
             )
@@ -256,14 +250,14 @@ def test_stripe_down_cancels_nothing(api, session, stripe, booked, as_anne):
     assert payments_of(session, appointment, "refund") == []
 
 
-def test_deposit_without_noted_intent_is_found_at_stripe(api, stripe, booked, as_anne):
+def test_deposit_is_refunded_through_its_own_stripe_payment(api, stripe, booked, as_anne):
+    # Le paiement Stripe du dépôt porte aussi son identifiant : il suffit pour rembourser.
     appointment = booked(at(10), intent=None)
 
     response = api.post(f"{API}/{appointment.id}/cancel", headers=as_anne)
 
     assert response.json()["deposit"] == "refunded"
-    assert stripe.read == [f"cs_test_{appointment.id}"]
-    assert stripe.refunds[0][0] == "pi_lu"
+    assert stripe.refunds[0][0] == f"pi_test_{appointment.id}"
 
 
 def test_another_patients_appointment_is_not_found(api, session, stripe, clinic, booked, connect):
@@ -355,6 +349,22 @@ def test_rescheduling_within_24_hours_is_refused(api, session, booked, as_anne):
     assert refusal(response) == (409, "too_late_to_reschedule")
     session.refresh(appointment)
     assert appointment.during.lower == start
+
+
+def test_new_slot_needs_48_hours_notice(api, session, booked, as_anne):
+    # Le rendez-vous est dans 7 jours ; la nouvelle plage serait demain : trop tôt en ligne.
+    appointment = booked(at(10))
+    tomorrow = at(14, day=clinic_today() + timedelta(days=1))
+
+    response = api.post(
+        f"{API}/{appointment.id}/reschedule",
+        json={"start": tomorrow.isoformat()},
+        headers=as_anne,
+    )
+
+    assert refusal(response) == (422, "too_soon")
+    session.refresh(appointment)
+    assert appointment.during.lower == at(10)
 
 
 def test_rescheduling_to_a_taken_slot_changes_nothing(api, session, clinic, booked, as_anne):

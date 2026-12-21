@@ -17,7 +17,13 @@ import {
   formatTime,
   mondayOf,
 } from '../dates.js';
-import { BOOKING_DAYS, DayPicker, TimePicker, groupByDay } from './BookingPage.jsx';
+import {
+  BOOKING_DAYS,
+  DayPicker,
+  TimePicker,
+  firstBookableDay,
+  groupByDay,
+} from './BookingPage.jsx';
 
 /** Reporter un rendez-vous : même service, une autre plage libre, 24 h avant au plus tard. */
 export default function ReschedulePage() {
@@ -64,8 +70,9 @@ function SlotChooser({ appointment, back }) {
   const navigate = useNavigate();
   const language = i18n.language;
   const today = clinicToday();
+  const firstDay = firstBookableDay(today);
   const lastDay = addDays(today, BOOKING_DAYS);
-  const firstMonday = mondayOf(today);
+  const firstMonday = mondayOf(firstDay);
   const [monday, setMonday] = useState(() => mondayOf(clinicDay(appointment.start)));
   const [therapistId, setTherapistId] = useState(appointment.therapist_id);
   const [openDay, setOpenDay] = useState(null);
@@ -74,7 +81,7 @@ function SlotChooser({ appointment, back }) {
   const move = useRescheduleAppointment(appointment.id);
 
   const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
-  const from = days.find((day) => day >= today) ?? monday;
+  const from = days.find((day) => day >= firstDay) ?? monday;
   const to = days.at(-1) < lastDay ? days.at(-1) : lastDay;
   const slots = useSlots({ service: appointment.service_id, therapist: therapistId, from, to });
   const byDay = groupByDay(slots.data ?? []);
@@ -168,7 +175,7 @@ function SlotChooser({ appointment, back }) {
           <DayPicker
             days={days}
             byDay={byDay}
-            today={today}
+            firstDay={firstDay}
             lastDay={lastDay}
             loading={slots.isPending}
             selected={selectedDay}

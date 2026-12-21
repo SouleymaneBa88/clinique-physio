@@ -633,7 +633,7 @@
           "Information publique"
         ],
         "summary": "Lister les plages libres",
-        "description": "Au plus 14 jours par demande et 60 jours à l'avance. Heures de Montréal.",
+        "description": "Au plus 14 jours par demande, de 48 h à 60 jours à l'avance. Heures de Montréal.",
         "operationId": "list_slots_api_v1_availability_get",
         "parameters": [
           {
@@ -1006,14 +1006,14 @@
         ]
       }
     },
-    "/api/v1/appointments/{appointment_id}/checkout": {
+    "/api/v1/appointments/{appointment_id}/pay": {
       "post": {
         "tags": [
           "Patient"
         ],
         "summary": "Payer le dépôt d'une plage retenue",
-        "description": "Renvoie la page de paiement Stripe, la même si on la redemande.\n\nLe rendez-vous passe à `pending_payment` pour 35 minutes ; seul le webhook signé de\nStripe le confirme. Sans dépôt, il est confirmé tout de suite. 409 `hold_expired`\nquand la plage a été libérée, 503 `payment_unavailable` si Stripe ne répond pas.",
-        "operationId": "checkout_api_v1_appointments__appointment_id__checkout_post",
+        "description": "Prépare le paiement par carte du dépôt, ou dit où il en est.\n\nPremière demande : le rendez-vous passe à `pending_payment` et la réponse donne de quoi\nafficher le champ carte de Stripe, jusqu'à `pay_until`, la fin des 10 minutes de la\nretenue. Une fois la carte validée, la même demande relit le paiement chez Stripe et\nrépond `confirmed`. Le webhook signé confirme aussi, si le navigateur ne revient pas.\nSans dépôt, le rendez-vous est confirmé tout de suite. 409 `hold_expired` quand le délai\nest écoulé, 503 `payment_unavailable` si Stripe ne répond pas.",
+        "operationId": "pay_api_v1_appointments__appointment_id__pay_post",
         "security": [
           {
             "HTTPBearer": []
@@ -1037,7 +1037,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CheckoutStarted"
+                  "$ref": "#/components/schemas/PaymentStarted"
                 }
               }
             }
@@ -1169,7 +1169,7 @@
           "Paiements"
         ],
         "summary": "Recevoir un événement de Stripe",
-        "description": "Appelée par Stripe seulement : aucune connexion, mais une signature obligatoire.\n\n`checkout.session.completed` confirme le rendez-vous (ou rembourse si la plage a été\nlibérée) ; `checkout.session.expired` libère la plage. Un événement déjà reçu répond\n204 sans rien refaire.",
+        "description": "Appelée par Stripe seulement : aucune connexion, mais une signature obligatoire.\n\n`payment_intent.succeeded` confirme le rendez-vous (ou rembourse si la plage a été\nlibérée) ; `payment_intent.canceled` libère la plage. Un événement déjà reçu répond\n204 sans rien refaire.",
         "operationId": "stripe_webhook_api_v1_payments_webhook_post",
         "parameters": [
           {
@@ -2208,7 +2208,7 @@
           "Accueil"
         ],
         "summary": "Réserver pour un patient au téléphone",
-        "description": "Confirmé tout de suite ; le dépôt se paie à l'arrivée (RA-B-02).\n\nMêmes règles que la réservation en ligne : plage libre selon /availability,\nau plus 60 jours à l'avance, 3 rendez-vous à venir, évaluation initiale d'abord.",
+        "description": "Confirmé tout de suite ; le dépôt se paie à l'arrivée (RA-B-02).\n\nMêmes règles que la réservation en ligne (plage libre, au plus 60 jours à l'avance,\n3 rendez-vous à venir, évaluation initiale d'abord), sauf le délai de 48 h : l'accueil\npeut réserver le jour même.",
         "operationId": "book_api_v1_desk_appointments_post",
         "requestBody": {
           "content": {
@@ -2641,31 +2641,6 @@
             }
           }
         }
-      }
-    },
-    "/api/v1/appointments/{id}/pay": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Payer le dépôt",
-        "description": "Prévu pour L2. Accès : Patient (propriétaire).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
       }
     },
     "/api/v1/webhooks/stripe": {
@@ -3167,38 +3142,6 @@
           "document_id"
         ],
         "title": "ChatSource"
-      },
-      "CheckoutStarted": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending_payment",
-              "confirmed"
-            ],
-            "title": "Status",
-            "description": "`confirmed` si aucun dépôt n'est demandé"
-          },
-          "checkout_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Checkout Url",
-            "description": "Page de paiement Stripe ; vide sans dépôt"
-          }
-        },
-        "type": "object",
-        "required": [
-          "status",
-          "checkout_url"
-        ],
-        "title": "CheckoutStarted",
-        "description": "Où envoyer le patient pour payer le dépôt."
       },
       "CreatedAbsence": {
         "properties": {
@@ -4514,6 +4457,65 @@
         ],
         "title": "PatientVisit",
         "description": "Rendez-vous de l'historique d'un patient, avec n'importe quel thérapeute."
+      },
+      "PaymentStarted": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_payment",
+              "confirmed"
+            ],
+            "title": "Status",
+            "description": "`confirmed` : dépôt payé, ou aucun dépôt demandé"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Secret",
+            "description": "Secret du paiement Stripe, pour le champ carte ; vide une fois confirmé"
+          },
+          "publishable_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishable Key",
+            "description": "Clé publique Stripe, en mode test"
+          },
+          "pay_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pay Until",
+            "description": "Fin des 10 minutes de la retenue : le champ carte se ferme"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "client_secret",
+          "publishable_key",
+          "pay_until"
+        ],
+        "title": "PaymentStarted",
+        "description": "De quoi afficher le champ carte de Stripe, ou l'état du paiement."
       },
       "Program": {
         "properties": {

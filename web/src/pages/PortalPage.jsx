@@ -69,9 +69,9 @@ export default function PortalPage({ account }) {
   );
 }
 
-const PAYMENT_RESULTS = ['recu', 'annule', 'confirme'];
+const PAYMENT_RESULTS = ['paye', 'recu', 'annule', 'confirme'];
 
-/** Retour de la page de Stripe : informe seulement, le webhook confirme le rendez-vous. */
+/** Retour du paiement : informe seulement ; Stripe confirme le rendez-vous, pas le navigateur. */
 function PaymentNotice() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();

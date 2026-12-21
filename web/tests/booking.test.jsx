@@ -7,6 +7,28 @@ import fr from '../src/i18n/fr.json';
 import i18n from '../src/i18n/index.js';
 import { failure, renderApp, stubApi } from './render.jsx';
 
+// Stripe simulé : le vrai champ carte est un cadre servi par Stripe.
+const stripe = vi.hoisted(() => ({ confirmPayment: null, loaded: [], options: null }));
+vi.mock('@stripe/stripe-js', () => ({
+  loadStripe: async (key) => {
+    stripe.loaded.push(key);
+    return { confirmPayment: (...args) => stripe.confirmPayment(...args) };
+  },
+}));
+vi.mock('@stripe/react-stripe-js', async () => {
+  const { createContext, useContext } = await import('react');
+  const Context = createContext(null);
+  return {
+    Elements: ({ stripe: instance, options, children }) => {
+      stripe.options = options;
+      return <Context.Provider value={instance}>{children}</Context.Provider>;
+    },
+    PaymentElement: () => <div data-testid="champ-carte" />,
+    useStripe: () => useContext(Context),
+    useElements: () => ({}),
+  };
+});
+
 const service = (id, name, extra = {}) => ({
   id,
   name_fr: name,
@@ -30,7 +52,8 @@ const therapist = (id, first_name) => ({
   bio_en: null,
 });
 const page = (items) => [200, { items, total: items.length, limit: 50, offset: 0 }];
-const day = addDays(clinicToday(), 2);
+// Au moins 48 h d'avance : le surlendemain peut être trop tôt selon l'heure du test.
+const day = addDays(clinicToday(), 3);
 const week = mondayOf(day);
 const slot = (time, therapist_id) => ({ start: `${day}T${time}:00-05:00`, therapist_id });
 const MORNING = slot('09:30', 't1').start;
@@ -104,9 +127,23 @@ describe('choisir une plage', () => {
       const calls = stubApi(ROUTES);
       renderApp(`/reserver?service=s1&${query}`);
       await screen.findByRole('radio', { name: /Paul Fictif/ });
-      expect(availability(calls)[0]).toContain(`from=${clinicToday()}`);
+      expect(availability(calls)[0]).toContain(`from=${addDays(clinicToday(), 2)}`);
     },
   );
+
+  test('48 h d’avance : aujourd’hui et demain ne sont pas offerts, une plage trop proche non plus', async () => {
+    const soon = new Date(Date.now() + 47 * 3600 * 1000).toISOString();
+    const calls = stubApi({
+      ...ROUTES,
+      'GET /availability': [200, { slots: [{ start: soon, therapist_id: 't1' }] }],
+    });
+    renderApp('/reserver?service=s1');
+    await vi.waitFor(() => expect(availability(calls).length).toBeGreaterThan(0));
+
+    expect(availability(calls)[0]).toContain(`from=${addDays(clinicToday(), 2)}`);
+    expect(screen.getByText(/au moins 48 h d’avance/)).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: formatTime(soon, 'fr') })).not.toBeInTheDocument();
+  });
 
   test('propose de réessayer quand l’API ne répond pas', async () => {
     let answer = [503];
@@ -203,7 +240,7 @@ describe('retenir la plage', () => {
   });
 });
 
-describe('payer le dépôt', () => {
+describe('payer le dépôt par carte', () => {
   const HELD = {
     id: 'r1',
     start: MORNING,
@@ -215,67 +252,116 @@ describe('payer le dépôt', () => {
     price_cents: 11000,
     deposit_cents: 3000,
   };
-  let assign;
+  const STARTED = {
+    status: 'pending_payment',
+    client_secret: 'pi_1_secret_x',
+    publishable_key: 'pk_test_public',
+    pay_until: new Date(Date.now() + 600_000).toISOString(),
+  };
+  const CONFIRMED = { status: 'confirmed', client_secret: null, publishable_key: null };
+  const PORTAL = {
+    'GET /me/appointments': [200, { items: [] }],
+    'GET /me/program': [404, failure('no_program')],
+  };
 
   beforeEach(() => {
     localStorage.setItem('session', '1');
-    assign = vi.fn();
-    // jsdom ne change pas de page : on note seulement l'adresse demandée.
-    vi.stubGlobal('location', { ...window.location, assign });
+    stripe.loaded = [];
+    stripe.confirmPayment = vi.fn(async () => ({ paymentIntent: { status: 'succeeded' } }));
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  async function holdThenPay(checkout, extra = {}) {
+  async function hold(pay, extra = {}, held = HELD) {
     const calls = stubApi({
       ...ROUTES,
+      ...PORTAL,
       'POST /auth/refresh': [200, { access_token: 'a', expires_in: 600 }],
       'GET /auth/me': [200, PATIENT],
       'POST /appointments/hold': [
         201,
-        { ...HELD, hold_expires_at: new Date(Date.now() + 600_000).toISOString() },
+        { ...held, hold_expires_at: new Date(Date.now() + 600_000).toISOString() },
       ],
-      'POST /appointments/r1/checkout': checkout,
+      'POST /appointments/r1/pay': pay,
       ...extra,
     });
     renderApp(`/reserver?service=s1&semaine=${week}&plage=${encodeURIComponent(MORNING)}`);
     await screen.findByRole('radio', { name: formatTime(MORNING, 'fr') });
     await userEvent.click(button(fr.booking.continue));
-    await userEvent.click(await screen.findByRole('button', { name: fr.booking.held.pay }));
     return calls;
   }
 
-  test('envoie le patient sur la page de paiement de Stripe', async () => {
-    const url = 'https://checkout.stripe.com/c/pay/cs_test_1';
-    await holdThenPay([200, { status: 'pending_payment', checkout_url: url }]);
+  const pays = (calls) => calls.filter(({ route }) => route === 'POST /appointments/r1/pay');
 
-    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(url));
+  test('le champ carte s’ouvre dans la page, avec la clé de test', async () => {
+    await hold([200, STARTED]);
+
+    expect(await screen.findByTestId('champ-carte')).toBeInTheDocument();
+    expect(screen.getByText(fr.booking.held.card)).toBeInTheDocument();
+    expect(stripe.loaded).toContain('pk_test_public');
+    expect(stripe.options).toMatchObject({ clientSecret: 'pi_1_secret_x', locale: 'fr-CA' });
+    expect(screen.getByRole('timer')).toHaveTextContent(/[0-9]:[0-5][0-9]/);
   });
 
-  test('refuse une adresse de paiement qui ne vient pas de Stripe', async () => {
-    await holdThenPay([
-      200,
-      { status: 'pending_payment', checkout_url: 'https://pirate.example/' },
-    ]);
+  test('carte acceptée : l’API confirme et le patient arrive dans son espace', async () => {
+    let answer = STARTED;
+    const calls = await hold(() => [200, answer]);
+    const pay = await screen.findByRole('button', { name: fr.booking.held.pay });
+    await vi.waitFor(() => expect(pay).toBeEnabled());
+    answer = CONFIRMED;
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      fr.booking.errors.payment_unavailable,
+    await userEvent.click(pay);
+
+    expect(await screen.findByText(fr.portal.payment.paye)).toBeInTheDocument();
+    expect(stripe.confirmPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ redirect: 'if_required' }),
     );
-    expect(assign).not.toHaveBeenCalled();
+    // Une demande pour ouvrir le champ, une après la carte : c'est l'API qui confirme.
+    expect(pays(calls).length).toBeGreaterThanOrEqual(2);
   });
 
-  test('explique une retenue expirée', async () => {
-    await holdThenPay([409, failure('hold_expired')]);
+  test('carte refusée : le message de Stripe, et la plage reste retenue', async () => {
+    stripe.confirmPayment = vi.fn(async () => ({
+      error: { type: 'card_error', message: 'Votre carte a été refusée.' },
+    }));
+    await hold([200, STARTED]);
+    const pay = await screen.findByRole('button', { name: fr.booking.held.pay });
+    await vi.waitFor(() => expect(pay).toBeEnabled());
+
+    await userEvent.click(pay);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Votre carte a été refusée.');
+    expect(screen.getByTestId('champ-carte')).toBeInTheDocument();
+    expect(pay).toBeEnabled();
+  });
+
+  test('après les 10 minutes, la carte n’est plus proposée', async () => {
+    await hold([409, failure('hold_expired')]);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(fr.booking.errors.hold_expired);
+    expect(screen.getByText(fr.booking.held.expiredTitle)).toBeInTheDocument();
+    expect(screen.queryByTestId('champ-carte')).not.toBeInTheDocument();
     expect(button(fr.booking.held.pay)).toBeDisabled();
   });
 
-  test('sans dépôt, le rendez-vous est confirmé tout de suite', async () => {
-    await holdThenPay([200, { status: 'confirmed', checkout_url: null }], {
-      'GET /me/appointments': [200, { items: [] }],
-      'GET /me/program': [404, failure('no_program')],
-    });
+  test('Stripe injoignable : on peut réessayer, la plage reste retenue', async () => {
+    let answer = [503, failure('payment_unavailable')];
+    await hold(() => answer);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      fr.booking.errors.payment_unavailable,
+    );
+
+    answer = [200, STARTED];
+    await userEvent.click(button(fr.booking.held.retry));
+
+    expect(await screen.findByTestId('champ-carte')).toBeInTheDocument();
+  });
+
+  test('sans dépôt, le patient confirme sans carte', async () => {
+    await hold([200, CONFIRMED], {}, { ...HELD, deposit_cents: 0 });
+
+    await userEvent.click(await screen.findByRole('button', { name: fr.booking.held.confirmFree }));
 
     expect(await screen.findByText(fr.portal.payment.confirme)).toBeInTheDocument();
+    expect(stripe.loaded).toEqual([]);
   });
 });

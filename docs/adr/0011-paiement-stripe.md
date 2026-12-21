@@ -1,6 +1,6 @@
 # 0011 : Encaisser le dépôt avec Stripe Checkout, confirmé par le webhook seulement
 
-**Statut :** acceptée · **Date :** 2026-12-21 · **Exigences :** B-BKG-03, B-BKG-04, B-BKG-05
+**Statut :** remplacée par [0012](0012-paiement-carte-dans-la-page.md) · **Date :** 2026-12-21 · **Exigences :** B-BKG-03, B-BKG-04, B-BKG-05
 
 ## Contexte
 

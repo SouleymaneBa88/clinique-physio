@@ -59,11 +59,16 @@ def list_slots(
     to_day: Annotated[IsoDate, Query(alias="to", description="Dernier jour, inclus")],
     therapist: Annotated[uuid.UUID | None, Query(description="Vide : premier disponible")] = None,
 ) -> SlotsResponse:
-    """Au plus 14 jours par demande et 60 jours à l'avance. Heures de Montréal."""
+    """Au plus 14 jours par demande, de 48 h à 60 jours à l'avance. Heures de Montréal."""
     if not 0 <= (to_day - from_day).days < MAX_DAYS:
         raise InvalidPeriodError
     found = availability.find_slots(
-        session, catalogue.get_service(session, service), therapist, earliest(from_day), to_day
+        session,
+        catalogue.get_service(session, service),
+        therapist,
+        earliest(from_day),
+        to_day,
+        notice=availability.BOOKING_NOTICE,
     )
     return SlotsResponse(
         service_id=service,

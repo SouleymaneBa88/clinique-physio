@@ -2508,6 +2508,44 @@ fieldset.booking-card > legend + * {
   color: var(--muted);
 }
 
+/* Champ carte de Stripe : le cadre est servi par Stripe, la carte ne passe pas par la clinique. */
+.card-field {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.card-field h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+
+.card-field h3 svg {
+  color: var(--green-700);
+}
+
+.card-note {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.summary .button-retry {
+  margin-top: 0.6rem;
+  color: var(--white);
+  background: transparent;
+  border-color: rgb(255 255 255 / 35%);
+}
+
+.summary .button-retry:hover {
+  border-color: var(--lime);
+}
+
 @media (width < 960px) {
   .booking-grid {
     grid-template-columns: minmax(0, 1fr);
