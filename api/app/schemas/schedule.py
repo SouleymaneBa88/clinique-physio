@@ -39,11 +39,28 @@ class PatientAppointment(BaseModel):
     start: ClinicDatetime
     end: ClinicDatetime
     status: str
+    therapist_id: uuid.UUID
     therapist_name: str
+    service_id: uuid.UUID
     service_name_fr: str
     service_name_en: str
     price_cents: int
     deposit_cents: int
+    deposit_paid_cents: int = Field(description="Dépôt payé en ligne ; 0 s'il se paie à l'arrivée")
+    free_change_until: ClinicDatetime = Field(
+        description="Report ou annulation sans frais jusqu'à cet instant : 24 h avant le début"
+    )
+    can_change: bool = Field(description="Confirmé et pas encore commencé : annulable en ligne")
+
+
+class CancelResult(BaseModel):
+    """Annulation faite par le patient, et ce qu'il advient de son dépôt (RA-B-03)."""
+
+    status: Literal["cancelled_by_patient"]
+    deposit: Literal["none", "refunded", "kept"] = Field(
+        description="`none` : rien de payé en ligne ; `kept` : moins de 24 h, frais d'annulation"
+    )
+    refund_cents: int
 
 
 class HoldRequest(StrictModel):
@@ -66,13 +83,19 @@ class HeldAppointment(BaseModel):
     deposit_cents: int
 
 
-class CheckoutStarted(BaseModel):
-    """Où envoyer le patient pour payer le dépôt."""
+class PaymentStarted(BaseModel):
+    """De quoi afficher le champ carte de Stripe, ou l'état du paiement."""
 
     status: Literal["pending_payment", "confirmed"] = Field(
-        description="`confirmed` si aucun dépôt n'est demandé"
+        description="`confirmed` : dépôt payé, ou aucun dépôt demandé"
     )
-    checkout_url: str | None = Field(description="Page de paiement Stripe ; vide sans dépôt")
+    client_secret: str | None = Field(
+        description="Secret du paiement Stripe, pour le champ carte ; vide une fois confirmé"
+    )
+    publishable_key: str | None = Field(description="Clé publique Stripe, en mode test")
+    pay_until: ClinicDatetime | None = Field(
+        description="Fin des 10 minutes de la retenue : le champ carte se ferme"
+    )
 
 
 class TherapistAppointment(BaseModel):

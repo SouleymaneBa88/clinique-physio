@@ -1,14 +1,16 @@
-"""Client de l'API Stripe, appelée en REST (ADR 0011).
+"""Client de l'API Stripe, appelée en REST (ADR 0012).
 
 Une petite classe, remplaçable dans les tests : la CI n'a jamais besoin de la clé.
-Aucune donnée de carte ne passe par l'API : le patient la saisit sur la page de Stripe.
+Aucune donnée de carte ne passe par l'API : le patient la saisit dans un champ servi par
+Stripe (Payment Element), qui l'envoie directement à Stripe.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Protocol
+from typing import Annotated, Protocol
 
 import httpx
+from fastapi import Depends
 
 from app.core.config import get_settings
 from app.core.errors import AppError
@@ -23,24 +25,23 @@ class PaymentUnavailableError(AppError):
 
 
 @dataclass(frozen=True)
-class CheckoutRequest:
+class IntentRequest:
     amount_cents: int
-    product_name: str
-    language: str
-    success_url: str
-    cancel_url: str
-    expires_at: datetime
+    description: str
     # Identifiants internes, relus par le webhook. Aucune donnée personnelle.
     metadata: dict[str, str]
-    # Même clé pour un nouvel essai : Stripe renvoie la même session au lieu d'en créer une.
+    # Même clé pour un nouvel essai : Stripe renvoie le même paiement au lieu d'en créer un.
     idempotency_key: str
 
 
 @dataclass(frozen=True)
-class CheckoutSession:
+class PaymentIntent:
     id: str
-    url: str | None
     status: str
+    # Remis au navigateur seulement : il permet de payer ce paiement-là, rien d'autre.
+    client_secret: str | None = None
+    amount_received: int = 0
+    currency: str | None = None
 
 
 @dataclass(frozen=True)
@@ -50,11 +51,22 @@ class Refund:
 
 
 class PaymentGateway(Protocol):
-    def create_checkout(self, request: CheckoutRequest) -> CheckoutSession: ...
+    def create_intent(self, request: IntentRequest) -> PaymentIntent: ...
 
-    def read_checkout(self, session_id: str) -> CheckoutSession: ...
+    def read_intent(self, intent_id: str) -> PaymentIntent: ...
 
     def refund(self, payment_intent: str, amount_cents: int, idempotency_key: str) -> Refund: ...
+
+
+def intent_of(body: dict) -> PaymentIntent:
+    secret, received = body.get("client_secret"), body.get("amount_received")
+    return PaymentIntent(
+        id=body["id"],
+        status=body["status"],
+        client_secret=secret if isinstance(secret, str) else None,
+        amount_received=received if isinstance(received, int) else 0,
+        currency=body.get("currency"),
+    )
 
 
 class StripeClient:
@@ -62,35 +74,28 @@ class StripeClient:
         self.secret_key = secret_key
         self.api_url = api_url.rstrip("/")
 
-    def create_checkout(self, request: CheckoutRequest) -> CheckoutSession:
+    def create_intent(self, request: IntentRequest) -> PaymentIntent:
         form = {
-            "mode": "payment",
-            "line_items[0][quantity]": "1",
-            "line_items[0][price_data][currency]": "cad",
-            # Le dépôt se paie en dollars canadiens, sans conversion proposée par Stripe.
-            "adaptive_pricing[enabled]": "false",
-            "line_items[0][price_data][unit_amount]": str(request.amount_cents),
-            "line_items[0][price_data][product_data][name]": request.product_name,
-            "locale": request.language,
-            "success_url": request.success_url,
-            "cancel_url": request.cancel_url,
-            "expires_at": str(int(request.expires_at.timestamp())),
+            "amount": str(request.amount_cents),
+            "currency": "cad",
+            # Moyens choisis dans le tableau de bord de Stripe, sauf ceux qui quittent la page :
+            # la carte (et Link, qui la garde en mémoire chez Stripe).
+            "automatic_payment_methods[enabled]": "true",
+            "automatic_payment_methods[allow_redirects]": "never",
+            "description": request.description,
         }
         for key, value in request.metadata.items():
             form[f"metadata[{key}]"] = value
-            # Recopiées sur le paiement : un remboursement les retrouvera (L2-06).
-            form[f"payment_intent_data[metadata][{key}]"] = value
         body = self.send(
             "POST",
-            "/v1/checkout/sessions",
+            "/v1/payment_intents",
             data=form,
             headers={"Idempotency-Key": request.idempotency_key},
         )
-        return CheckoutSession(id=body["id"], url=body.get("url"), status=body["status"])
+        return intent_of(body)
 
-    def read_checkout(self, session_id: str) -> CheckoutSession:
-        body = self.send("GET", f"/v1/checkout/sessions/{session_id}")
-        return CheckoutSession(id=body["id"], url=body.get("url"), status=body["status"])
+    def read_intent(self, intent_id: str) -> PaymentIntent:
+        return intent_of(self.send("GET", f"/v1/payment_intents/{intent_id}"))
 
     def refund(self, payment_intent: str, amount_cents: int, idempotency_key: str) -> Refund:
         body = self.send(
@@ -127,3 +132,14 @@ def get_payment_gateway() -> PaymentGateway:
     if settings.stripe_secret_key is None:
         raise PaymentUnavailableError
     return StripeClient(settings.stripe_secret_key.get_secret_value(), settings.stripe_api_url)
+
+
+def get_gateway_factory() -> Callable[[], PaymentGateway]:
+    """Stripe n'est appelé que pour un remboursement : la clé n'est lue qu'à ce moment.
+
+    Sans clé, une annulation sans dépôt à rendre fonctionne donc quand même.
+    """
+    return get_payment_gateway
+
+
+GatewayFactory = Annotated[Callable[[], PaymentGateway], Depends(get_gateway_factory)]

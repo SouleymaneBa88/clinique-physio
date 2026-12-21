@@ -15,6 +15,7 @@ from app.schemas.schedule import (
     RescheduleRequest,
 )
 from app.services import desk, schedule
+from app.services.stripe_client import GatewayFactory
 
 router = APIRouter(
     prefix="/desk", tags=["Accueil"], dependencies=[Depends(require_role("receptionist"))]
@@ -74,8 +75,9 @@ def search_patients(
 def book(session: DbSession, actor: CurrentActor, request: DeskBookingRequest) -> DeskAppointment:
     """Confirmé tout de suite ; le dépôt se paie à l'arrivée (RA-B-02).
 
-    Mêmes règles que la réservation en ligne : plage libre selon /availability,
-    au plus 60 jours à l'avance, 3 rendez-vous à venir, évaluation initiale d'abord.
+    Mêmes règles que la réservation en ligne (plage libre, au plus 60 jours à l'avance,
+    3 rendez-vous à venir, évaluation initiale d'abord), sauf le délai de 48 h : l'accueil
+    peut réserver le jour même.
     """
     return desk_body(*desk.book(session, actor, request))
 
@@ -97,9 +99,15 @@ def cancel(
     session: DbSession,
     actor: CurrentActor,
     request: CancelRequest,
+    gateway: GatewayFactory,
 ) -> DeskAppointment:
-    """Avant le début du rendez-vous ; ensuite, c'est une arrivée ou une absence."""
-    return desk_body(*desk.cancel(session, actor, appointment_id, request))
+    """Avant le début du rendez-vous ; ensuite, c'est une arrivée ou une absence.
+
+    Le dépôt payé en ligne est remboursé si la clinique annule, ou si le patient annule au
+    moins 24 h avant ; sinon il est gardé comme frais. 503 `payment_unavailable` si Stripe
+    ne répond pas : rien n'est annulé.
+    """
+    return desk_body(*desk.cancel(session, actor, appointment_id, request, gateway))
 
 
 @router.post("/appointments/{appointment_id}/check-in", summary="Enregistrer une arrivée")

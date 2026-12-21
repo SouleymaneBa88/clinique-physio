@@ -117,6 +117,20 @@ def test_booking_stops_after_60_days(api, clinic):
     assert clinic.search(api, last + timedelta(days=1)).json()["slots"] == []
 
 
+def test_slots_start_48_hours_ahead(api, clinic):
+    today = clinic_today()
+    before = datetime.now(UTC)
+    slots = clinic.search(api, today, today + timedelta(days=3)).json()["slots"]
+
+    starts = [datetime.fromisoformat(slot["start"]) for slot in slots]
+    assert min(starts) >= before + timedelta(hours=48)
+    # Le jour même et le lendemain sont vides ; le surlendemain et la suite restent offerts.
+    days = {slot["start"][:10] for slot in slots}
+    assert str(today) not in days
+    assert str(today + timedelta(days=1)) not in days
+    assert str(today + timedelta(days=3)) in days
+
+
 def test_past_days_are_ignored(api, clinic):
     yesterday = clinic_today() - timedelta(days=1)
     assert clinic.search(api, yesterday).json()["slots"] == []

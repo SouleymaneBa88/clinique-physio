@@ -70,3 +70,40 @@ export function useRemoveLog() {
     onSuccess: () => client.invalidateQueries({ queryKey: ['me', 'program'] }),
   });
 }
+
+/** Rafraîchit ce qui montre ses rendez-vous, après un report ou une annulation. */
+function refreshAppointments(client) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: ['me', 'appointments'] }),
+    client.invalidateQueries({ queryKey: ['me', 'appointment'] }),
+    // Une plage libérée ou prise change les disponibilités.
+    client.invalidateQueries({ queryKey: ['slots'] }),
+  ]);
+}
+
+/** Annule un de ses rendez-vous ; la réponse dit si le dépôt est remboursé ou gardé. */
+export function useCancelAppointment() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => {
+      if (!isId(id)) throw new Error('identifiant invalide');
+      return api(`/appointments/${id}/cancel`, { method: 'POST' });
+    },
+    onSuccess: () => refreshAppointments(client),
+  });
+}
+
+/** Déplace un de ses rendez-vous vers une plage libre, au moins 24 h avant. */
+export function useRescheduleAppointment(id) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ start, therapistId }) => {
+      if (!isId(id)) throw new Error('identifiant invalide');
+      return api(`/appointments/${id}/reschedule`, {
+        method: 'POST',
+        body: { start, ...(therapistId ? { therapist_id: therapistId } : {}) },
+      });
+    },
+    onSuccess: () => refreshAppointments(client),
+  });
+}

@@ -4,6 +4,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import ColumnElement, and_, exists, func, or_, select
+from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session, aliased
 
 from app.core.clinic_time import CLINIC_TIMEZONE, clinic_today
@@ -11,12 +12,13 @@ from app.core.errors import AppError, ConflictError
 from app.models import Appointment, Patient, Service
 from app.models.schedule import AWAITING_PAYMENT_STATUSES
 from app.services.audit import Actor, record_access
-from app.services.availability import BOOKING_DAYS, find_slots
+from app.services.availability import BOOKING_DAYS, BOOKING_NOTICE, find_slots
 from app.services.booking import (
     SlotUnavailableError,
     expire_stale_holds,
     hold_slot,
     lock_therapist,
+    slot_guard,
 )
 from app.services.schedule import NoPatientProfileError
 
@@ -29,6 +31,12 @@ class TooFarAheadError(AppError):
     status_code = 422
     code = "too_far_ahead"
     message = f"Réservez au plus {BOOKING_DAYS} jours à l'avance"
+
+
+class TooSoonError(AppError):
+    status_code = 422
+    code = "too_soon"
+    message = "Réservez en ligne au moins 48 h d'avance, ou appelez la clinique"
 
 
 class TooManyAppointmentsError(ConflictError):
@@ -55,6 +63,7 @@ def hold(
     disponible à cette heure est choisi.
     """
     check_not_too_far(start)
+    check_notice(start)
     # Enregistré à part : le ménage tient même si cette demande est refusée ensuite.
     expire_stale_holds(session, datetime.now(UTC))
     session.commit()
@@ -89,6 +98,12 @@ def hold(
 def check_not_too_far(start: datetime) -> None:
     if start.astimezone(CLINIC_TIMEZONE).date() > clinic_today() + timedelta(days=BOOKING_DAYS):
         raise TooFarAheadError
+
+
+def check_notice(start: datetime) -> None:
+    """Délai de réservation en ligne (BOOKING_NOTICE) ; l'accueil n'y est pas tenu."""
+    if start - datetime.now(UTC) < BOOKING_NOTICE:
+        raise TooSoonError
 
 
 def first_free(
@@ -169,3 +184,35 @@ def still_active(now: datetime) -> ColumnElement[bool]:
             Appointment.hold_expires_at > now,
         ),
     )
+
+
+def move(
+    session: Session,
+    appointment: Appointment,
+    start: datetime,
+    therapist_id: uuid.UUID | None,
+) -> None:
+    """Déplace un rendez-vous confirmé et verrouillé vers une plage libre (report).
+
+    Mêmes règles qu'une réservation : au plus 60 jours à l'avance, plage libre selon
+    l'horaire et les absences, évaluation initiale avant chaque suivi. La salle est
+    libérée : elle se réattribue pour la nouvelle heure. Le dépôt suit le rendez-vous.
+    """
+    check_not_too_far(start)
+    # Même ordre de verrous partout : rendez-vous, patient, puis thérapeute.
+    session.execute(
+        select(Patient.id).where(Patient.id == appointment.patient_id).with_for_update()
+    )
+    service = session.get_one(Service, appointment.service_id)
+    therapist_id = therapist_id or appointment.therapist_id
+    lock_therapist(session, therapist_id)
+    first_free(session, service, therapist_id, start, ignore=appointment.id)
+
+    # Dans le point de sauvegarde : un report refusé laisse le rendez-vous à sa place.
+    with slot_guard(session):
+        appointment.therapist_id = therapist_id
+        appointment.room_id = None
+        length = appointment.during.upper - appointment.during.lower
+        appointment.during = Range(start, start + length, bounds="[)")
+        session.flush()
+        check_evaluation_order(session, appointment.patient_id, datetime.now(UTC))

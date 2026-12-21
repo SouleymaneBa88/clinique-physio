@@ -345,6 +345,7 @@
     "morning": "Matin",
     "afternoon": "Après-midi",
     "footnote": "Seules les plages libres sont affichées. Salle de traitement incluse. Heures de Montréal.",
+    "notice": "Réservation en ligne au moins 48 h d’avance, pour recevoir les rappels et pouvoir annuler sans frais. Plus tôt ? Appelez la clinique au {{phone}}.",
     "pickTime": "Choisissez une heure",
     "depositToday": "Dépôt aujourd'hui",
     "balance": "Solde à la clinique",
@@ -362,21 +363,26 @@
       "no_patient_profile": "Votre dossier patient n'est pas encore créé. Appelez la clinique.",
       "hold_expired": "Le délai pour payer est écoulé : la plage a été libérée. Choisissez une plage de nouveau.",
       "payment_unavailable": "Le paiement en ligne ne répond pas pour le moment. Réessayez dans un instant : votre plage reste retenue.",
-      "not_payable": "Ce rendez-vous n'attend plus de paiement. Consultez Mon espace."
+      "not_payable": "Ce rendez-vous n'attend plus de paiement. Consultez Mon espace.",
+      "too_soon": "Réservez en ligne au moins 48 h d’avance. Pour une plage plus proche, appelez la clinique.",
+      "card": "La carte n’a pas été acceptée. Vérifiez les informations ou essayez une autre carte."
     },
     "held": {
       "badge": "Plage retenue",
       "title": "Votre plage est retenue.",
       "left": "Temps restant pour payer le dépôt",
-      "body": "Personne d'autre ne peut la prendre pendant 10 minutes. Le rendez-vous sera confirmé dès le dépôt payé.",
-      "paymentTitle": "Paiement sécurisé par Stripe",
-      "paymentBody": "Vous passez sur la page de Stripe pour payer le dépôt par carte. Aucune donnée de carte ne passe par la clinique. Mode test : utilisez la carte 4242 4242 4242 4242.",
+      "body": "Personne d’autre ne peut la prendre pendant 10 minutes. Payez le dépôt par carte ci-dessous : le rendez-vous est confirmé aussitôt.",
       "pay": "Payer le dépôt",
       "expiredBadge": "Plage libérée",
       "expiredTitle": "Le délai de 10 minutes est écoulé.",
       "expiredBody": "La plage est de nouveau offerte à tous. Elle est peut-être encore libre.",
       "again": "Choisir une plage",
-      "paying": "Ouverture du paiement…"
+      "paying": "Paiement en cours…",
+      "card": "Carte (Stripe, mode test)",
+      "cardLoading": "Chargement du paiement sécurisé…",
+      "cardNote": "La carte va directement chez Stripe : la clinique ne la voit jamais. Mode test : carte 4242 4242 4242 4242, une date d’expiration future et n’importe quel code.",
+      "confirmFree": "Confirmer le rendez-vous",
+      "retry": "Réessayer"
     },
     "anyoneInline": "le premier thérapeute disponible"
   },
@@ -470,12 +476,27 @@
     "privacy": "Vos données sont chiffrées.",
     "privacyLink": "Vie privée et consentements",
     "change": {
-      "late": "À moins de 24 h, le dépôt de {{amount}} est conservé, même si vous reportez.",
-      "early": "Jusqu’au {{deadline}}, le dépôt de {{amount}} est remboursé si vous reportez ou annulez.",
+      "early": "Sans frais jusqu’au {{deadline}} : si vous annulez, votre dépôt de {{amount}} vous est remboursé.",
+      "earlyUnpaid": "Sans frais jusqu’au {{deadline}} : aucun dépôt n’a été payé en ligne.",
+      "late": "Moins de 24 h avant : le report en ligne n’est plus possible, et une annulation garde votre dépôt de {{amount}} comme frais.",
+      "lateUnpaid": "Moins de 24 h avant : le report en ligne n’est plus possible. Aucun dépôt n’a été payé en ligne.",
       "unpaid": "Aucun dépôt n’est encore payé : vous pouvez annuler sans frais.",
-      "byPhone": "Pour l’instant, la clinique s’en occupe par téléphone.",
+      "notChangeable": "Ce rendez-vous ne peut plus changer en ligne.",
+      "byPhone": "Pour un autre moment, appelez la clinique.",
       "keep": "Garder mon rendez-vous",
-      "call": "Appeler le {{phone}}"
+      "reschedule": "Choisir une autre plage",
+      "cancel": "Annuler quand même",
+      "call": "Appeler le {{phone}}",
+      "errors": {
+        "not_changeable": "Ce rendez-vous ne peut plus être annulé en ligne. Rechargez la page.",
+        "payment_unavailable": "Le remboursement est indisponible pour le moment : rien n’a été annulé. Réessayez dans un instant.",
+        "appointment_not_found": "Rendez-vous introuvable. Rechargez la page."
+      },
+      "done": {
+        "refunded": "Rendez-vous annulé. Votre dépôt de {{amount}} vous est remboursé sur votre carte (paiement de test).",
+        "kept": "Rendez-vous annulé. Le dépôt de {{amount}} est conservé comme frais d’annulation.",
+        "none": "Rendez-vous annulé. Aucuns frais."
+      }
     },
     "settings": {
       "title": "Vie privée et sécurité",
@@ -505,7 +526,29 @@
       "recu": "Paiement reçu. Votre rendez-vous sera confirmé dans un instant.",
       "annule": "Paiement interrompu. Rien n'a été débité ; la plage se libère d'elle-même si le dépôt n'est pas payé.",
       "confirme": "Rendez-vous confirmé. Aucun dépôt n'était demandé.",
-      "close": "Fermer"
+      "close": "Fermer",
+      "paye": "Dépôt payé : votre rendez-vous est confirmé. Un courriel suit."
+    },
+    "reschedule": {
+      "title": "Reporter le rendez-vous",
+      "intro": "Même service, une autre plage libre. Votre dépôt suit le rendez-vous.",
+      "current": "Actuellement : {{when}} · {{service}} · {{name}}",
+      "summary": "Nouvelle plage",
+      "pick": "Choisissez un jour, puis une heure.",
+      "deposit": "Le dépôt déjà payé reste valable pour la nouvelle plage.",
+      "confirm": "Confirmer le report",
+      "cancel": "Garder l’heure actuelle",
+      "back": "Retour au rendez-vous",
+      "tooLate": "Ce rendez-vous ne peut plus être reporté en ligne : il commence dans moins de 24 h, ou il n’est plus confirmé. Appelez la clinique.",
+      "done": "Rendez-vous reporté. Votre dépôt reste valable.",
+      "errors": {
+        "slot_unavailable": "Cette plage vient d’être prise. Les plages libres sont à jour : choisissez-en une autre.",
+        "too_late_to_reschedule": "Il reste moins de 24 h avant le rendez-vous : le report en ligne n’est plus possible.",
+        "not_changeable": "Ce rendez-vous ne peut plus être reporté. Rechargez la page.",
+        "too_far_ahead": "Choisissez une plage dans les 60 prochains jours.",
+        "initial_evaluation_required": "Ce suivi doit rester après votre évaluation initiale.",
+        "too_soon": "Choisissez une plage au moins 48 h à l’avance. Pour plus tôt, appelez la clinique."
+      }
     }
   },
   "chat": {

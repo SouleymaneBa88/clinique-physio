@@ -28,7 +28,8 @@ const therapist = (id, first_name) => ({
   bio_en: null,
 });
 const page = (items) => [200, { items, total: items.length, limit: 50, offset: 0 }];
-const day = addDays(clinicToday(), 2);
+// Au moins 48 h d'avance : le surlendemain peut être trop tôt selon l'heure du test.
+const day = addDays(clinicToday(), 3);
 const slot = (time, therapist_id) => ({ start: `${day}T${time}:00-05:00`, therapist_id });
 
 const ROUTES = {

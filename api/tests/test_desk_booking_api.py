@@ -173,6 +173,13 @@ def test_search_needs_a_reasonable_query(api, desk, query):
 # Réservation au téléphone
 
 
+def test_desk_is_not_bound_by_the_48_hours_notice(book, clinic):
+    # Au téléphone, l'accueil peut proposer une plage du lendemain (BOOKING_NOTICE).
+    tomorrow = clinic_today() + timedelta(days=1)
+
+    assert book(at(10, day=tomorrow), therapist=clinic.paul).status_code == 201
+
+
 def test_phone_booking_is_confirmed_with_deposit_due_at_arrival(
     api, session, book, clinic, anne, receptionist
 ):

@@ -147,7 +147,7 @@ En ligne, l'API n'utilise pas le compte propriétaire de la base. À faire une s
 2. Dans Render, page « Environment » de l'API, donner à `DATABASE_URL` et `MIGRATION_DATABASE_URL` les valeurs écrites dans `api/.env.render`, puis effacer ce fichier.
 3. Au même endroit, régler `BREVO_API_KEY` et `EMAIL_FROM`.
 4. Assistant : dans Render, régler `GEMINI_API_KEY`. Puis charger la base de connaissances en ligne, depuis `api` : `DATABASE_URL='<URL de clinique_app sur Neon>' .venv/bin/python -m scripts.ingest_knowledge`. Relancer après chaque changement de `rag/sources` : seuls les documents modifiés sont revectorisés.
-5. Dans le tableau de bord Stripe, en mode test : Développeurs, Webhooks, ajouter l'endpoint `https://clinique-api-v4m1.onrender.com/api/v1/payments/webhook` avec les événements `checkout.session.completed` et `checkout.session.expired`. Dans Render, régler `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`, le secret de signature de cet endpoint.
+5. Dans le tableau de bord Stripe, en mode test : Développeurs, Webhooks, ajouter l'endpoint `https://clinique-api-v4m1.onrender.com/api/v1/payments/webhook` avec les événements `payment_intent.succeeded` et `payment_intent.canceled`. Dans Render, régler `STRIPE_SECRET_KEY` (`sk_test_…`), `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`, remise au navigateur pour le champ carte) et `STRIPE_WEBHOOK_SECRET`, le secret de signature de cet endpoint ([ADR 0012](docs/adr/0012-paiement-carte-dans-la-page.md)).
 
 Les comptes de démonstration sont accessibles à tous sur Internet : leur donner un mot de passe long et unique, jamais écrit dans le dépôt. Configurer ensuite la vérification en deux étapes de chaque compte du personnel utilisé.
 

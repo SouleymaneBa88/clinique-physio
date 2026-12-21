@@ -1,4 +1,4 @@
-"""Webhook Stripe signé et idempotent (L2-04, B-BKG-04, ADR 0011). Stripe est simulé."""
+"""Webhook Stripe signé et idempotent (L2-04, B-BKG-04, ADR 0012). Stripe est simulé."""
 
 import json
 import time
@@ -13,8 +13,7 @@ from app.core.config import Settings
 from app.core.stripe_signature import InvalidSignatureError, sign, verify_signature
 from app.main import app
 from app.models import AppointmentStatusHistory, Payment, PaymentEvent
-from app.routers.payments import get_gateway_factory
-from app.services.stripe_client import PaymentUnavailableError, Refund
+from app.services.stripe_client import PaymentUnavailableError, Refund, get_gateway_factory
 from tests.factories import add, add_appointment, add_patient, add_service, add_therapist, add_user
 
 URL = "/api/v1/payments/webhook"
@@ -46,7 +45,7 @@ def stripe(api, monkeypatch):
 
 @pytest.fixture
 def pending(session):
-    """Rendez-vous en attente de paiement, avec sa session Stripe cs_test_1."""
+    """Rendez-vous en attente de paiement, avec son paiement Stripe pi_test_1."""
     anne = add_patient(session, add_user(session))
     appointment = add_appointment(
         session,
@@ -65,21 +64,22 @@ def pending(session):
             type="deposit",
             method="stripe",
             status="pending",
-            stripe_id="cs_test_1",
+            stripe_id="pi_test_1",
+            stripe_payment_intent="pi_test_1",
         ),
     )
     return appointment, payment
 
 
-def event(kind="checkout.session.completed", event_id="evt_1", **checkout):
+def event(kind="payment_intent.succeeded", event_id="evt_1", **intent):
     body = {
-        "id": "cs_test_1",
-        "payment_status": "paid",
-        "amount_total": 2500,
+        "id": "pi_test_1",
+        "object": "payment_intent",
+        "status": "succeeded",
+        "amount_received": 2500,
         "currency": "cad",
-        "payment_intent": "pi_test_1",
     }
-    return {"id": event_id, "type": kind, "data": {"object": body | checkout}}
+    return {"id": event_id, "type": kind, "data": {"object": body | intent}}
 
 
 def send(api, body, secret=SECRET, timestamp=None, header=None):
@@ -108,6 +108,8 @@ def test_un_depot_paye_confirme_le_rendez_vous(api, session, stripe, pending):
     session.refresh(payment)
     assert appointment.status == "confirmed"
     assert payment.status == "succeeded"
+    # Noté pour un remboursement éventuel (annulation 24 h avant, B-BKG-06).
+    assert payment.stripe_payment_intent == "pi_test_1"
     [recorded] = session.scalars(select(PaymentEvent)).all()
     assert (recorded.stripe_event_id, recorded.payment_id) == ("evt_1", payment.id)
     assert recorded.processed_at is not None
@@ -163,7 +165,7 @@ def test_une_signature_fausse_est_refusee(api, session, stripe, pending):
 
 
 def test_un_corps_modifie_apres_signature_est_refuse(api, stripe, pending):
-    signed = json.dumps(event(amount_total=1)).encode()
+    signed = json.dumps(event(amount_received=1)).encode()
     header = sign(signed, SECRET, int(time.time()))
 
     response = api.post(
@@ -187,10 +189,10 @@ def test_sans_secret_le_webhook_est_indisponible(api, monkeypatch, pending):
     assert send(api, event()).status_code == 503
 
 
-def test_une_page_expiree_libere_la_plage(api, session, stripe, pending):
+def test_un_paiement_annule_libere_la_plage(api, session, stripe, pending):
     appointment, payment = pending
 
-    send(api, event("checkout.session.expired", payment_status="unpaid"))
+    send(api, event("payment_intent.canceled", status="canceled", amount_received=0))
 
     session.refresh(appointment)
     session.refresh(payment)
@@ -232,7 +234,7 @@ def test_un_remboursement_impossible_sera_retente(api, session, stripe, pending)
 
 
 def test_un_montant_inattendu_ne_confirme_rien(api, session, stripe, pending):
-    send(api, event(amount_total=100))
+    send(api, event(amount_received=100))
 
     session.refresh(pending[0])
     assert pending[0].status == "pending_payment"
@@ -240,7 +242,7 @@ def test_un_montant_inattendu_ne_confirme_rien(api, session, stripe, pending):
 
 def test_un_evenement_sans_rapport_est_note_et_ignore(api, session, stripe, pending):
     assert send(api, event("customer.created", event_id="evt_2")).status_code == 204
-    assert send(api, event(id="cs_test_inconnu", event_id="evt_3")).status_code == 204
+    assert send(api, event(id="pi_test_inconnu", event_id="evt_3")).status_code == 204
 
     session.refresh(pending[0])
     assert pending[0].status == "pending_payment"
@@ -265,3 +267,14 @@ def test_une_seule_bonne_signature_parmi_plusieurs_suffit():
     verify_signature(payload, f"t={now},v1={'0' * 64},v1={good}", SECRET)
     with pytest.raises(InvalidSignatureError):
         verify_signature(payload, f"t={now},v1={'0' * 64}", SECRET)
+
+
+def test_une_carte_refusee_laisse_le_patient_reessayer(api, session, stripe, pending):
+    appointment, payment = pending
+
+    failed = event("payment_intent.payment_failed", status="requires_payment_method")
+    assert send(api, failed).status_code == 204
+
+    session.refresh(appointment)
+    session.refresh(payment)
+    assert (appointment.status, payment.status) == ("pending_payment", "pending")
