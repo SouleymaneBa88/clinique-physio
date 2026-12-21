@@ -136,6 +136,7 @@ En ligne, l'API n'utilise pas le compte propriétaire de la base. À faire une s
 1. Depuis `api`, lancer `.venv/bin/python -m scripts.setup_online`. Le script demande l'URL du propriétaire (Neon, bouton « Connect »), crée le compte restreint `clinique_app`, vérifie ses droits et propose d'ajouter les données de démonstration.
 2. Dans Render, page « Environment » de l'API, donner à `DATABASE_URL` et `MIGRATION_DATABASE_URL` les valeurs écrites dans `api/.env.render`, puis effacer ce fichier.
 3. Au même endroit, régler `BREVO_API_KEY` et `EMAIL_FROM`.
+4. Assistant : dans Render, régler `GEMINI_API_KEY`. Puis charger la base de connaissances en ligne, depuis `api` : `DATABASE_URL='<URL de clinique_app sur Neon>' .venv/bin/python -m scripts.ingest_knowledge`. Relancer après chaque changement de `rag/sources` : seuls les documents modifiés sont revectorisés.
 
 Les comptes de démonstration sont accessibles à tous sur Internet : leur donner un mot de passe long et unique, jamais écrit dans le dépôt. Configurer ensuite la vérification en deux étapes de chaque compte du personnel utilisé.
 
