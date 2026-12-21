@@ -137,11 +137,31 @@ def test_without_therapist_the_first_free_one_is_chosen(ask, clinic, session, co
         pytest.param(at(10, 5), id="hors de la grille de 15 min"),
         pytest.param(at(8), id="avant l'ouverture"),
         pytest.param(at(16, 30), id="finirait après la fermeture"),
-        pytest.param(datetime.now(UTC).replace(microsecond=0) - timedelta(days=1), id="passé"),
     ],
 )
 def test_only_a_real_free_slot_can_be_held(ask, clinic, start):
     assert refusal(ask(start, therapist=clinic.paul)) == (409, "slot_unavailable")
+
+
+@pytest.mark.parametrize(
+    "start",
+    [
+        pytest.param(datetime.now(UTC).replace(microsecond=0) - timedelta(days=1), id="passé"),
+        pytest.param(at(10, day=clinic_today()), id="aujourd'hui"),
+        pytest.param(at(10, day=clinic_today() + timedelta(days=1)), id="demain"),
+        pytest.param(
+            datetime.now(UTC).replace(microsecond=0) + timedelta(hours=47, minutes=59),
+            id="47 h 59",
+        ),
+    ],
+)
+def test_online_booking_needs_48_hours_notice(ask, clinic, session, start):
+    assert refusal(ask(start, therapist=clinic.paul)) == (422, "too_soon")
+    assert session.scalar(select(Appointment.id)) is None
+
+
+def test_two_days_ahead_can_be_held(ask, clinic):
+    assert ask(at(10, day=clinic_today() + timedelta(days=3))).status_code == 201
 
 
 def test_taken_slot_and_its_margin_are_refused(ask, clinic, existing, session):

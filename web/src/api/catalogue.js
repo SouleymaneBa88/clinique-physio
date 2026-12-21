@@ -23,14 +23,19 @@ export function useTherapists(serviceId) {
   });
 }
 
+// Réservation en ligne : au moins 48 h d'avance, comme l'API.
+const NOTICE = 48 * 3600 * 1000;
+
 export function useSlots({ service, therapist, from, to }) {
   const query = new URLSearchParams({ service, from, to });
   if (therapist) query.set('therapist', therapist);
   return useQuery({
     queryKey: ['slots', service, therapist, from, to],
     queryFn: ({ signal }) => api(`/availability?${query}`, { signal }),
-    select: (data) => data.slots,
-    // Une plage peut être prise à tout moment : elle est redemandée à chaque visite.
+    // Une page restée ouverte n'offre jamais une plage devenue trop proche : 48 h d'avance.
+    select: (data) => data.slots.filter(({ start }) => Date.parse(start) >= Date.now() + NOTICE),
+    // Une plage peut être prise à tout moment : redemandée à chaque visite, et chaque minute.
     staleTime: 0,
+    refetchInterval: 60_000,
   });
 }

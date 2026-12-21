@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -10,6 +10,7 @@ import Icon from '../components/Icon.jsx';
 import { usePageHeading } from '../components/Page.jsx';
 import QueryState from '../components/QueryState.jsx';
 import { initials } from '../components/TherapistCard.jsx';
+import HeldStep from './HeldStep.jsx';
 import {
   addDays,
   clinicDay,
@@ -23,8 +24,10 @@ import {
   weekday,
 } from '../dates.js';
 
-// Mêmes limites que l'API : 60 jours à l'avance, 14 jours par recherche.
+// Mêmes limites que l'API : de 48 h à 60 jours à l'avance, 14 jours par recherche.
 export const BOOKING_DAYS = 60;
+/** Premier jour qui peut avoir une plage : 48 h d'avance laissent vides aujourd'hui et demain. */
+export const firstBookableDay = (today) => addDays(today, 2);
 const SEARCH_DAYS = 14;
 const AFTERNOON = 12;
 
@@ -85,6 +88,7 @@ function Wizard({ services, onHeld }) {
   const { t, i18n } = useTranslation();
   const [search, setSearch] = useSearchParams();
   const today = clinicToday();
+  const firstDay = firstBookableDay(today);
   const lastDay = addDays(today, BOOKING_DAYS);
 
   const service = services.find(({ id }) => id === search.get('service')) ?? services[0];
@@ -92,7 +96,7 @@ function Wizard({ services, onHeld }) {
   const therapistId = therapists.data?.some(({ id }) => id === search.get('therapeute'))
     ? search.get('therapeute')
     : '';
-  const firstMonday = mondayOf(today);
+  const firstMonday = mondayOf(firstDay);
   const monday = validMonday(search.get('semaine'), firstMonday, lastDay);
   const chosen = search.get('plage');
 
@@ -107,14 +111,14 @@ function Wizard({ services, onHeld }) {
   }
 
   const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
-  const from = days.find((day) => day >= today) ?? monday;
+  const from = days.find((day) => day >= firstDay) ?? monday;
   const to = days.at(-1) < lastDay ? days.at(-1) : lastDay;
   const slots = useSlots({ service: service.id, therapist: therapistId, from, to });
   const earliest = useSlots({
     service: service.id,
     therapist: therapistId,
-    from: today,
-    to: addDays(today, SEARCH_DAYS - 1),
+    from: firstDay,
+    to: addDays(firstDay, SEARCH_DAYS - 1),
   });
 
   const byDay = groupByDay(slots.data ?? []);
@@ -245,7 +249,7 @@ function Wizard({ services, onHeld }) {
           <DayPicker
             days={days}
             byDay={byDay}
-            today={today}
+            firstDay={firstDay}
             lastDay={lastDay}
             loading={slots.isPending}
             selected={selectedDay}
@@ -277,6 +281,7 @@ function Wizard({ services, onHeld }) {
             />
           )}
           <p className="small muted">{t('booking.footnote')}</p>
+          <p className="small muted">{t('booking.notice', { phone: CLINIC.phone })}</p>
         </section>
       </div>
 
@@ -296,7 +301,7 @@ function Wizard({ services, onHeld }) {
   );
 }
 
-export function DayPicker({ days, byDay, today, lastDay, loading, selected, onSelect }) {
+export function DayPicker({ days, byDay, firstDay, lastDay, loading, selected, onSelect }) {
   const { t, i18n } = useTranslation();
 
   return (
@@ -304,7 +309,7 @@ export function DayPicker({ days, byDay, today, lastDay, loading, selected, onSe
       {days.map((day) => {
         const parts = dayParts(day, i18n.language);
         const count = byDay[day]?.length ?? 0;
-        const outside = day < today || day > lastDay;
+        const outside = day < firstDay || day > lastDay;
         const weekend = weekday(day) === 0 || weekday(day) === 6;
         let note;
         if (loading) note = '…';
@@ -457,129 +462,6 @@ function Summary({ service, slot, therapistLabel, therapistId, onHeld, onTaken }
       <p className="summary-note">{t('booking.rule')}</p>
     </aside>
   );
-}
-
-// Seule la page de paiement de Stripe peut recevoir le patient (ADR 0011).
-const STRIPE_CHECKOUT = 'https://checkout.stripe.com/';
-
-/** Étape 2 : la plage est retenue 10 minutes, le temps d'ouvrir le paiement Stripe. */
-function HeldStep({ held, services, onRestart }) {
-  const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const [paying, setPaying] = useState(false);
-  const [error, setError] = useState(null);
-  const language = i18n.language;
-  const service = services.find(({ id }) => id === held.service_id);
-  const left = useCountdown(held.hold_expires_at);
-  const expired = left <= 0;
-  const minutes = Math.floor(left / 60);
-  const seconds = String(left % 60).padStart(2, '0');
-
-  async function pay() {
-    setError(null);
-    setPaying(true);
-    try {
-      const started = await api(`/appointments/${held.id}/checkout`, { method: 'POST' });
-      if (started.status === 'confirmed') {
-        navigate('/compte?paiement=confirme');
-      } else if (started.checkout_url?.startsWith(STRIPE_CHECKOUT)) {
-        // Le bouton reste en attente : la page change.
-        window.location.assign(started.checkout_url);
-        return;
-      } else {
-        setError('payment_unavailable');
-      }
-    } catch (problem) {
-      setError(problem.code ?? (problem.status ? 'unknown' : 'network'));
-    }
-    setPaying(false);
-  }
-
-  return (
-    <div className="booking-grid">
-      <section className="booking-card held-card" aria-labelledby="retenue">
-        <span className={expired ? 'held-badge expired' : 'held-badge'}>
-          <Icon name={expired ? 'clock' : 'lock'} size={16} />
-          {expired ? t('booking.held.expiredBadge') : t('booking.held.badge')}
-        </span>
-        <h2 id="retenue">{t(expired ? 'booking.held.expiredTitle' : 'booking.held.title')}</h2>
-        {!expired && (
-          <p className="countdown" role="timer" aria-live="off">
-            <span>{t('booking.held.left')}</span>
-            <strong>
-              {minutes}:{seconds}
-            </strong>
-          </p>
-        )}
-        <p className="muted">{t(expired ? 'booking.held.expiredBody' : 'booking.held.body')}</p>
-        {expired ? (
-          <button type="button" className="button button-lime" onClick={onRestart}>
-            {t('booking.held.again')}
-          </button>
-        ) : (
-          <div className="payment-note">
-            <Icon name="card" />
-            <div>
-              <strong>{t('booking.held.paymentTitle')}</strong>
-              <p>{t('booking.held.paymentBody')}</p>
-            </div>
-          </div>
-        )}
-      </section>
-      <aside className="summary band-dark">
-        <div className="summary-head">
-          <p className="summary-kicker">
-            {service?.[`name_${language}`]} ·{' '}
-            {t('services.duration', { minutes: service?.duration_min })}
-          </p>
-          <p className="summary-when">
-            {formatDay(clinicDay(held.start), language)}
-            <br />
-            {formatTime(held.start, language)}
-          </p>
-          <p className="summary-where">{CLINIC.street}</p>
-        </div>
-        <dl className="summary-money">
-          <div>
-            <dt>{t('booking.depositToday')}</dt>
-            <dd className="big">{formatAmount(held.deposit_cents, language)}</dd>
-          </div>
-          <div>
-            <dt>{t('booking.balance')}</dt>
-            <dd>{formatAmount(held.price_cents - held.deposit_cents, language)}</dd>
-          </div>
-        </dl>
-        {error && (
-          <p className="summary-error" role="alert">
-            {t([`booking.errors.${error}`, `errors.${error}`, 'errors.unknown'])}
-          </p>
-        )}
-        <button
-          type="button"
-          className="button button-lime button-block"
-          disabled={expired || paying || error === 'hold_expired'}
-          onClick={pay}
-        >
-          {paying ? t('booking.held.paying') : t('booking.held.pay')}
-        </button>
-        <p className="summary-note">{t('booking.rule')}</p>
-      </aside>
-    </div>
-  );
-}
-
-/** Secondes restantes avant l'instant donné, mises à jour chaque seconde. */
-function useCountdown(until) {
-  const remaining = () => Math.max(0, Math.round((Date.parse(until) - Date.now()) / 1000));
-  const [left, setLeft] = useState(remaining);
-
-  useEffect(() => {
-    const timer = setInterval(() => setLeft(remaining()), 1000);
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [until]);
-
-  return left;
 }
 
 /** { jour: [une plage par heure] } : plusieurs thérapeutes libres à la même heure = une plage. */

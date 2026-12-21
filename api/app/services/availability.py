@@ -34,6 +34,10 @@ from app.services.slots import MARGIN, Period, free_slots
 MAX_ABSENCES = 100
 # Réservation au plus 60 jours à l'avance (RA-B-05).
 BOOKING_DAYS = 60
+# Un patient réserve en ligne au moins 48 h d'avance : les rappels à 48 h et à 24 h
+# (B-BKG-08) et la règle d'annulation des 24 h (RA-B-03) s'appliquent alors toujours.
+# Décision du projet ; l'accueil n'y est pas tenu (téléphone, sans rendez-vous).
+BOOKING_NOTICE = timedelta(hours=48)
 UPCOMING_STATUSES = ("pending_payment", "confirmed", "checked_in")
 
 
@@ -139,10 +143,12 @@ def find_slots(
     first_day: date,
     last_day: date,
     ignore: uuid.UUID | None = None,
+    notice: timedelta = timedelta(),
 ) -> list[tuple[uuid.UUID, Period]]:
     """Plages libres d'un thérapeute, ou de tous ceux qui offrent le service.
 
-    `ignore` : rendez-vous à ne pas compter, celui qu'on reporte.
+    `ignore` : rendez-vous à ne pas compter, celui qu'on reporte. `notice` : délai minimal
+    avant le début ; jamais une plage déjà commencée.
     """
     now = datetime.now(UTC)
     last_day = min(last_day, clinic_today() + timedelta(days=BOOKING_DAYS))
@@ -195,7 +201,7 @@ def find_slots(
             duration=timedelta(minutes=service.duration_min),
             first_day=first_day,
             last_day=last_day,
-            now=now,
+            now=now + notice,
         )
     ]
     return sorted(slots, key=lambda item: (item[1].start, item[0]))

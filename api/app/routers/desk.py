@@ -75,8 +75,9 @@ def search_patients(
 def book(session: DbSession, actor: CurrentActor, request: DeskBookingRequest) -> DeskAppointment:
     """Confirmé tout de suite ; le dépôt se paie à l'arrivée (RA-B-02).
 
-    Mêmes règles que la réservation en ligne : plage libre selon /availability,
-    au plus 60 jours à l'avance, 3 rendez-vous à venir, évaluation initiale d'abord.
+    Mêmes règles que la réservation en ligne (plage libre, au plus 60 jours à l'avance,
+    3 rendez-vous à venir, évaluation initiale d'abord), sauf le délai de 48 h : l'accueil
+    peut réserver le jour même.
     """
     return desk_body(*desk.book(session, actor, request))
 

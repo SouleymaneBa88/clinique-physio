@@ -25,6 +25,15 @@ test('Vercel envoie les mêmes en-têtes de sécurité que l’aperçu local', (
   expect(headers['Content-Security-Policy']).toContain("frame-ancestors 'none'");
 });
 
+test('la CSP n’ouvre la page qu’à Stripe, pour le champ carte', () => {
+  const policy = read('security-headers.json')['Content-Security-Policy'];
+  const outside = policy.match(/https:\/\/[^\s;]+/g);
+  expect(outside.every((origin) => /^https:\/\/([a-z*]+\.)*stripe\.com$/.test(origin))).toBe(true);
+  expect(policy).not.toContain('unsafe-inline');
+  expect(policy).not.toContain('unsafe-eval');
+  expect(policy).toContain("frame-ancestors 'none'");
+});
+
 test.each([
   ['Anne-Marie O’Neil', null],
   ['<script>', 'name'],
