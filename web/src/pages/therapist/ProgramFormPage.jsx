@@ -15,6 +15,7 @@ import Loading from '../../components/Loading.jsx';
 import QueryState from '../../components/QueryState.jsx';
 import { StaffPage } from '../../components/TherapistArea.jsx';
 import { addDays, clinicToday, formatDate } from '../../dates.js';
+import { matches } from '../../search.js';
 
 // Limites de l'API (schemas/programs.py).
 export const LIMITS = {
@@ -351,24 +352,11 @@ function ChosenItem({ item, name, first, last, problem, onChange, onMove, onRemo
   );
 }
 
-// Recherche sans tenir compte des accents ni des majuscules.
-const plain = (text) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-
 function Library({ library, chosen, full, onAdd }) {
   const { t, i18n } = useTranslation();
   const [search, setSearch] = useState('');
   const language = i18n.language;
-  const wanted = plain(search.trim());
-  const found = library.filter(
-    (exercise) =>
-      !wanted ||
-      plain(exercise.name_fr).includes(wanted) ||
-      plain(exercise.name_en).includes(wanted),
-  );
+  const found = library.filter((exercise) => matches(search, exercise.name_fr, exercise.name_en));
 
   return (
     <section className="area-card" aria-labelledby="bibliotheque">

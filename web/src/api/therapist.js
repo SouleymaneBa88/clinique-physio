@@ -158,3 +158,35 @@ export function useAssignProgram(patientId) {
       client.invalidateQueries({ queryKey: ['therapist', 'patient', patientId, 'programs'] }),
   });
 }
+
+/** Son horaire hebdomadaire et ses absences à venir. */
+export function useAvailability() {
+  return useQuery({
+    queryKey: ['therapist', 'availability'],
+    queryFn: ({ signal }) => api('/therapist/availability', { signal }),
+  });
+}
+
+/** Remplacer l'horaire, ajouter ou supprimer une absence ; chaque action relit les disponibilités. */
+export function useAvailabilityActions() {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['therapist', 'availability'] });
+  return {
+    replace: useMutation({
+      mutationFn: (periods) => api('/therapist/availability', { method: 'PUT', body: { periods } }),
+      onSuccess: refresh,
+    }),
+    addAbsence: useMutation({
+      mutationFn: (absence) =>
+        api('/therapist/availability/absences', { method: 'POST', body: absence }),
+      onSuccess: refresh,
+    }),
+    removeAbsence: useMutation({
+      mutationFn: (absenceId) => {
+        if (!isId(absenceId)) throw new Error('identifiant invalide');
+        return api(`/therapist/availability/absences/${absenceId}`, { method: 'DELETE' });
+      },
+      onSuccess: refresh,
+    }),
+  };
+}

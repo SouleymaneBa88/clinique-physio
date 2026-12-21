@@ -93,6 +93,18 @@ function Sidebar({ account }) {
               {t('staff.patients.title')}
             </NavLink>
           </li>
+          <li>
+            <NavLink to={`${THERAPIST_HOME}/disponibilites`}>
+              <Icon name="clock" size={18} />
+              {t('staff.availability.title')}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to={`${THERAPIST_HOME}/exercices`}>
+              <Icon name="run" size={18} />
+              {t('staff.exercises.title')}
+            </NavLink>
+          </li>
         </ul>
       </nav>
       <div className="staff-account">
