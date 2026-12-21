@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Response, status
@@ -8,6 +9,8 @@ from app.schemas.pages import Page, Paging
 from app.schemas.programs import PatientProgram, PatientProgramItem, SessionLog, SessionLogRequest
 from app.schemas.schedule import PatientAppointment
 from app.services import programs, schedule
+from app.services.patient_changes import changeable
+from app.services.payments import FREE_CANCELLATION
 
 router = APIRouter(prefix="/me", tags=["Patient"], dependencies=[Depends(require_role("patient"))])
 
@@ -109,15 +112,21 @@ def remove_log(log_id: uuid.UUID, session: DbSession, user: CurrentUser) -> None
     programs.remove_log(session, user.id, log_id)
 
 
-def appointment_body(appointment, therapist, service) -> PatientAppointment:
+def appointment_body(appointment, therapist, service, paid_cents) -> PatientAppointment:
+    start = appointment.during.lower
     return PatientAppointment(
         id=appointment.id,
-        start=appointment.during.lower,
+        start=start,
         end=appointment.during.upper,
         status=appointment.status,
+        therapist_id=therapist.id,
         therapist_name=f"{therapist.first_name} {therapist.last_name}",
+        service_id=service.id,
         service_name_fr=service.name_fr,
         service_name_en=service.name_en,
         price_cents=appointment.price_cents,
         deposit_cents=appointment.deposit_cents,
+        deposit_paid_cents=paid_cents,
+        free_change_until=start - FREE_CANCELLATION,
+        can_change=changeable(appointment, datetime.now(UTC)),
     )

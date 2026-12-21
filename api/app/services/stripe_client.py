@@ -4,11 +4,13 @@ Une petite classe, remplaçable dans les tests : la CI n'a jamais besoin de la c
 Aucune donnée de carte ne passe par l'API : le patient la saisit sur la page de Stripe.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol
+from typing import Annotated, Protocol
 
 import httpx
+from fastapi import Depends
 
 from app.core.config import get_settings
 from app.core.errors import AppError
@@ -41,6 +43,8 @@ class CheckoutSession:
     id: str
     url: str | None
     status: str
+    # Paiement créé par la session, une fois payée : c'est lui qu'on rembourse.
+    payment_intent: str | None = None
 
 
 @dataclass(frozen=True)
@@ -90,7 +94,13 @@ class StripeClient:
 
     def read_checkout(self, session_id: str) -> CheckoutSession:
         body = self.send("GET", f"/v1/checkout/sessions/{session_id}")
-        return CheckoutSession(id=body["id"], url=body.get("url"), status=body["status"])
+        intent = body.get("payment_intent")
+        return CheckoutSession(
+            id=body["id"],
+            url=body.get("url"),
+            status=body["status"],
+            payment_intent=intent if isinstance(intent, str) else None,
+        )
 
     def refund(self, payment_intent: str, amount_cents: int, idempotency_key: str) -> Refund:
         body = self.send(
@@ -127,3 +137,14 @@ def get_payment_gateway() -> PaymentGateway:
     if settings.stripe_secret_key is None:
         raise PaymentUnavailableError
     return StripeClient(settings.stripe_secret_key.get_secret_value(), settings.stripe_api_url)
+
+
+def get_gateway_factory() -> Callable[[], PaymentGateway]:
+    """Stripe n'est appelé que pour un remboursement : la clé n'est lue qu'à ce moment.
+
+    Sans clé, une annulation sans dépôt à rendre fonctionne donc quand même.
+    """
+    return get_payment_gateway
+
+
+GatewayFactory = Annotated[Callable[[], PaymentGateway], Depends(get_gateway_factory)]

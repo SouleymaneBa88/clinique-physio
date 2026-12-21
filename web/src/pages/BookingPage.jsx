@@ -24,7 +24,7 @@ import {
 } from '../dates.js';
 
 // Mêmes limites que l'API : 60 jours à l'avance, 14 jours par recherche.
-const BOOKING_DAYS = 60;
+export const BOOKING_DAYS = 60;
 const SEARCH_DAYS = 14;
 const AFTERNOON = 12;
 
@@ -296,7 +296,7 @@ function Wizard({ services, onHeld }) {
   );
 }
 
-function DayPicker({ days, byDay, today, lastDay, loading, selected, onSelect }) {
+export function DayPicker({ days, byDay, today, lastDay, loading, selected, onSelect }) {
   const { t, i18n } = useTranslation();
 
   return (
@@ -333,7 +333,7 @@ function DayPicker({ days, byDay, today, lastDay, loading, selected, onSelect })
   );
 }
 
-function TimePicker({ slots, chosen, onChoose, day }) {
+export function TimePicker({ slots, chosen, onChoose, day }) {
   const { t, i18n } = useTranslation();
   const groups = [
     ['morning', slots.filter(({ start }) => clinicHour(start) < AFTERNOON)],
@@ -583,7 +583,7 @@ function useCountdown(until) {
 }
 
 /** { jour: [une plage par heure] } : plusieurs thérapeutes libres à la même heure = une plage. */
-function groupByDay(slots) {
+export function groupByDay(slots) {
   const days = {};
   for (const slot of slots) {
     const list = (days[clinicDay(slot.start)] ??= []);

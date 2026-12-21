@@ -1,8 +1,7 @@
 import json
-from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Request, status
+from fastapi import APIRouter, Header, Request, status
 from fastapi.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
@@ -10,7 +9,7 @@ from app.core.errors import AppError
 from app.core.stripe_signature import verify_signature
 from app.routers.dependencies import DbSession
 from app.services import payments
-from app.services.stripe_client import PaymentGateway, get_payment_gateway
+from app.services.stripe_client import GatewayFactory
 
 router = APIRouter(prefix="/payments", tags=["Paiements"])
 
@@ -19,14 +18,6 @@ class WebhookUnavailableError(AppError):
     status_code = 503
     code = "webhook_unavailable"
     message = "Le webhook de paiement n'est pas configuré"
-
-
-def get_gateway_factory() -> Callable[[], PaymentGateway]:
-    """Stripe n'est appelé que pour un remboursement : la clé n'est lue qu'à ce moment."""
-    return get_payment_gateway
-
-
-GatewayFactory = Annotated[Callable[[], PaymentGateway], Depends(get_gateway_factory)]
 
 
 @router.post(

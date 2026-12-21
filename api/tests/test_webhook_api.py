@@ -13,8 +13,7 @@ from app.core.config import Settings
 from app.core.stripe_signature import InvalidSignatureError, sign, verify_signature
 from app.main import app
 from app.models import AppointmentStatusHistory, Payment, PaymentEvent
-from app.routers.payments import get_gateway_factory
-from app.services.stripe_client import PaymentUnavailableError, Refund
+from app.services.stripe_client import PaymentUnavailableError, Refund, get_gateway_factory
 from tests.factories import add, add_appointment, add_patient, add_service, add_therapist, add_user
 
 URL = "/api/v1/payments/webhook"
@@ -108,6 +107,8 @@ def test_un_depot_paye_confirme_le_rendez_vous(api, session, stripe, pending):
     session.refresh(payment)
     assert appointment.status == "confirmed"
     assert payment.status == "succeeded"
+    # Noté pour un remboursement éventuel (annulation 24 h avant, B-BKG-06).
+    assert payment.stripe_payment_intent == "pi_test_1"
     [recorded] = session.scalars(select(PaymentEvent)).all()
     assert (recorded.stripe_event_id, recorded.payment_id) == ("evt_1", payment.id)
     assert recorded.processed_at is not None

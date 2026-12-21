@@ -12,6 +12,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
 import ProgramPage from './pages/ProgramPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import ReschedulePage from './pages/ReschedulePage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import TherapistsPage from './pages/TherapistsPage.jsx';
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="compte" element={<AccountPage />} />
         <Route path="compte/rendez-vous" element={<AppointmentsPage />} />
         <Route path="compte/rendez-vous/:appointmentId" element={<AppointmentPage />} />
+        <Route path="compte/rendez-vous/:appointmentId/reporter" element={<ReschedulePage />} />
         <Route path="compte/programme" element={<ProgramPage />} />
         <Route path="compte/parametres" element={<SettingsPage />} />
         <Route path="confidentialite" element={<PrivacyPage />} />

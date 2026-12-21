@@ -21,9 +21,15 @@ const tomorrow = addDays(clinicToday(), 1);
 const later = addDays(clinicToday(), 9);
 
 function appointment(id, day, time, status) {
+  const start = `${day}T${time}:00-05:00`;
   return {
     id,
-    start: `${day}T${time}:00-05:00`,
+    start,
+    free_change_until: new Date(new Date(start).getTime() - 24 * 3600 * 1000).toISOString(),
+    deposit_paid_cents: status === 'confirmed' ? 2500 : 0,
+    can_change: status === 'confirmed',
+    therapist_id: 't1',
+    service_id: 's1',
     end: `${day}T${time.replace(/^(\d\d)/, (hour) => String(Number(hour) + 1).padStart(2, '0'))}:00-05:00`,
     status,
     therapist_name: 'Paul Fictif',
@@ -141,14 +147,12 @@ test('rappelle la règle des 24 h avant de reporter ou d’annuler', async () =>
   await userEvent.click(change);
   expect(change).toHaveAttribute('aria-expanded', 'true');
   // Demain 10 h 30 : la limite des 24 h est peut-être déjà passée selon l'heure du test.
-  expect(screen.getByRole('alert')).toHaveTextContent(/dépôt de 25\s\$/);
-  expect(screen.getByRole('link', { name: /Appeler le 514-555-0123/ })).toHaveAttribute(
-    'href',
-    'tel:+15145550123',
-  );
+  const panel = screen.getByRole('group', { name: /dépôt de 25\s\$/ });
+  expect(within(panel).getByRole('button', { name: fr.portal.change.cancel })).toBeEnabled();
+  expect(within(panel).getByRole('button', { name: fr.portal.change.keep })).toHaveFocus();
 
   await userEvent.click(screen.getByRole('button', { name: fr.portal.change.keep }));
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: /dépôt/ })).not.toBeInTheDocument();
   expect(change).toHaveFocus();
 });
 

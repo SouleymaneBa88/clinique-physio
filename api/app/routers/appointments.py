@@ -5,12 +5,22 @@ from fastapi import APIRouter, Depends, status
 
 from app.core.rate_limit import RateLimit
 from app.routers.dependencies import CurrentActor, DbSession, require_role
-from app.schemas.schedule import CheckoutStarted, HeldAppointment, HoldRequest
-from app.services import appointments, catalogue, payments
-from app.services.stripe_client import PaymentGateway, get_payment_gateway
+from app.routers.me import appointment_body
+from app.schemas.schedule import (
+    CancelResult,
+    CheckoutStarted,
+    HeldAppointment,
+    HoldRequest,
+    PatientAppointment,
+    RescheduleRequest,
+)
+from app.services import appointments, catalogue, patient_changes, payments, schedule
+from app.services.stripe_client import GatewayFactory, PaymentGateway, get_payment_gateway
 
 # Une plage retenue bloque les autres patients : on limite ceux qui en retiendraient en boucle.
 HOLD_LIMIT = RateLimit("hold", "10/minute", "300/minute")
+# Un report cherche des plages libres ; une annulation peut appeler Stripe.
+CHANGE_LIMIT = RateLimit("change", "10/minute", "300/minute")
 # Chaque demande appelle Stripe : un patient qui insiste n'épuise pas le quota du compte.
 CHECKOUT_LIMIT = RateLimit("checkout", "10/minute", "300/minute")
 
@@ -71,3 +81,44 @@ def checkout(
     """
     started = payments.start_checkout(session, actor, appointment_id, gateway)
     return CheckoutStarted(status=started.status, checkout_url=started.checkout_url)
+
+
+@router.post(
+    "/{appointment_id}/cancel",
+    summary="Annuler un de ses rendez-vous",
+    dependencies=[Depends(CHANGE_LIMIT)],
+)
+def cancel(
+    appointment_id: uuid.UUID, session: DbSession, actor: CurrentActor, gateway: GatewayFactory
+) -> CancelResult:
+    """Un rendez-vous confirmé, pas encore commencé (RA-B-03).
+
+    Au moins 24 h avant le début, le dépôt payé en ligne est remboursé (Stripe en mode
+    test) ; plus tard, il est gardé comme frais d'annulation. 409 `not_changeable` pour un
+    autre état ; 503 `payment_unavailable` si Stripe ne répond pas : rien n'est annulé.
+    """
+    done = patient_changes.cancel(session, actor, appointment_id, gateway)
+    return CancelResult(
+        status=done.appointment.status,
+        deposit=done.settlement.deposit,
+        refund_cents=done.settlement.refund_cents,
+    )
+
+
+@router.post(
+    "/{appointment_id}/reschedule",
+    summary="Reporter un de ses rendez-vous",
+    dependencies=[Depends(CHANGE_LIMIT)],
+)
+def reschedule(
+    appointment_id: uuid.UUID, session: DbSession, actor: CurrentActor, request: RescheduleRequest
+) -> PatientAppointment:
+    """Vers une plage libre donnée par /availability, au moins 24 h avant le rendez-vous.
+
+    Mêmes règles qu'une réservation. Le dépôt déjà payé suit le rendez-vous. 409
+    `too_late_to_reschedule` à moins de 24 h, `slot_unavailable` si la plage est prise.
+    """
+    moved = patient_changes.reschedule(
+        session, actor, appointment_id, request.start, request.therapist_id
+    )
+    return appointment_body(*schedule.patient_appointment(session, actor, moved.id))

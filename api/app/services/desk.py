@@ -3,10 +3,10 @@ annulation (B-FRD-02), arrivée et absence (B-FRD-03)."""
 
 import re
 import uuid
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import ColumnElement, Row, and_, func, or_, select
-from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session
 
 from app.core.clinic_time import clinic_today
@@ -16,14 +16,16 @@ from app.schemas.schedule import CancelRequest, DeskBookingRequest, RescheduleRe
 from app.services import catalogue
 from app.services.appointment_status import change_status, check_creation
 from app.services.appointments import (
-    check_evaluation_order,
     check_not_too_far,
     check_patient_rules,
     first_free,
+    move,
 )
 from app.services.audit import Actor, record_access
-from app.services.booking import expire_stale_holds, hold_slot, lock_therapist, slot_guard
+from app.services.booking import expire_stale_holds, hold_slot, lock_therapist
+from app.services.payments import refund_due, settle_cancellation
 from app.services.schedule import whole_day
+from app.services.stripe_client import PaymentGateway
 
 # Délai avant de pouvoir déclarer le patient absent (B-FRD-03).
 NO_SHOW_DELAY = timedelta(minutes=15)
@@ -139,7 +141,8 @@ def reschedule(
 ) -> Row:
     """Déplace un rendez-vous confirmé, à la demande du patient au téléphone.
 
-    La salle est libérée : elle se réattribue pour la nouvelle heure.
+    L'accueil peut reporter jusqu'au début du rendez-vous : la règle des 24 h ne vise
+    que le patient en ligne, qui pourrait sinon éviter les frais d'annulation.
     """
     appointment = locked(session, appointment_id)
     now = datetime.now(UTC)
@@ -147,37 +150,36 @@ def reschedule(
         raise NotReschedulableError
     if appointment.during.lower <= now:
         raise AlreadyStartedError
-    check_not_too_far(data.start)
-    # Même ordre de verrous qu'une réservation : patient, puis thérapeute.
-    session.execute(
-        select(Patient.id).where(Patient.id == appointment.patient_id).with_for_update()
-    )
-    service = session.get_one(Service, appointment.service_id)
-    therapist_id = data.therapist_id or appointment.therapist_id
-    lock_therapist(session, therapist_id)
-    first_free(session, service, therapist_id, data.start, ignore=appointment.id)
-
-    # Dans le point de sauvegarde : un report refusé laisse le rendez-vous à sa place.
-    with slot_guard(session):
-        appointment.therapist_id = therapist_id
-        appointment.room_id = None
-        length = appointment.during.upper - appointment.during.lower
-        appointment.during = Range(data.start, data.start + length, bounds="[)")
-        session.flush()
-        check_evaluation_order(session, appointment.patient_id, now)
+    move(session, appointment, data.start, data.therapist_id)
     return finish(session, actor, appointment, "appointment.reschedule")
 
 
-def cancel(session: Session, actor: Actor, appointment_id: uuid.UUID, data: CancelRequest) -> Row:
+def cancel(
+    session: Session,
+    actor: Actor,
+    appointment_id: uuid.UUID,
+    data: CancelRequest,
+    gateway: Callable[[], PaymentGateway],
+) -> Row:
     """Annule à la demande du patient ou de la clinique, avant le début du rendez-vous.
 
-    Le remboursement du dépôt (RA-B-03) viendra avec les paiements.
+    Le dépôt payé en ligne est remboursé si la clinique annule, ou si le patient annule
+    au moins 24 h avant ; sinon il est gardé comme frais d'annulation (RA-B-03).
     """
     appointment = locked(session, appointment_id)
-    if appointment.during.lower <= datetime.now(UTC):
+    now = datetime.now(UTC)
+    if appointment.during.lower <= now:
         raise AlreadyStartedError
     new_status = f"cancelled_by_{data.requested_by}"
-    change_status(session, appointment, new_status, actor=actor.user_id, role="receptionist")
+    # Point de sauvegarde : si Stripe ne répond pas, le rendez-vous reste confirmé.
+    with session.begin_nested():
+        change_status(session, appointment, new_status, actor=actor.user_id, role="receptionist")
+        settle_cancellation(
+            session,
+            appointment,
+            refund=data.requested_by == "clinic" or refund_due(appointment.during.lower, now),
+            gateway=gateway,
+        )
     return finish(session, actor, appointment, "appointment.cancel")
 
 

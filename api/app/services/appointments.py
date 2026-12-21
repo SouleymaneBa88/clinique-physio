@@ -4,6 +4,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import ColumnElement, and_, exists, func, or_, select
+from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session, aliased
 
 from app.core.clinic_time import CLINIC_TIMEZONE, clinic_today
@@ -17,6 +18,7 @@ from app.services.booking import (
     expire_stale_holds,
     hold_slot,
     lock_therapist,
+    slot_guard,
 )
 from app.services.schedule import NoPatientProfileError
 
@@ -169,3 +171,35 @@ def still_active(now: datetime) -> ColumnElement[bool]:
             Appointment.hold_expires_at > now,
         ),
     )
+
+
+def move(
+    session: Session,
+    appointment: Appointment,
+    start: datetime,
+    therapist_id: uuid.UUID | None,
+) -> None:
+    """Déplace un rendez-vous confirmé et verrouillé vers une plage libre (report).
+
+    Mêmes règles qu'une réservation : au plus 60 jours à l'avance, plage libre selon
+    l'horaire et les absences, évaluation initiale avant chaque suivi. La salle est
+    libérée : elle se réattribue pour la nouvelle heure. Le dépôt suit le rendez-vous.
+    """
+    check_not_too_far(start)
+    # Même ordre de verrous partout : rendez-vous, patient, puis thérapeute.
+    session.execute(
+        select(Patient.id).where(Patient.id == appointment.patient_id).with_for_update()
+    )
+    service = session.get_one(Service, appointment.service_id)
+    therapist_id = therapist_id or appointment.therapist_id
+    lock_therapist(session, therapist_id)
+    first_free(session, service, therapist_id, start, ignore=appointment.id)
+
+    # Dans le point de sauvegarde : un report refusé laisse le rendez-vous à sa place.
+    with slot_guard(session):
+        appointment.therapist_id = therapist_id
+        appointment.room_id = None
+        length = appointment.during.upper - appointment.during.lower
+        appointment.during = Range(start, start + length, bounds="[)")
+        session.flush()
+        check_evaluation_order(session, appointment.patient_id, datetime.now(UTC))
