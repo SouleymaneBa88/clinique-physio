@@ -737,6 +737,19 @@
         "invalid_input": "L’API a refusé une valeur : vérifiez les heures et les dates."
       },
       "sameDay": "{{date}}, de {{start}} à {{end}}"
+    },
+    "exercises": {
+      "title": "Exercices",
+      "intro": "La bibliothèque de la clinique, telle que vos patients la lisent dans leur programme.",
+      "search": "Rechercher par nom ou description",
+      "count_one": "{{count}} exercice sur {{total}}",
+      "count_other": "{{count}} exercices sur {{total}}",
+      "assignHint": "Pour attribuer un programme, ouvrez le dossier d’un patient.",
+      "assignLink": "Mes patients",
+      "noMatch": "Aucun exercice ne correspond à cette recherche.",
+      "empty": "La bibliothèque est vide pour l’instant.",
+      "dose": "Dose par défaut : {{dose}}",
+      "instructions": "Consignes au patient"
     }
   }
 }

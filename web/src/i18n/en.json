@@ -737,6 +737,19 @@
         "invalid_input": "The API refused a value: check the times and dates."
       },
       "sameDay": "{{date}}, {{start}} to {{end}}"
+    },
+    "exercises": {
+      "title": "Exercises",
+      "intro": "The clinic’s library, as your patients read it in their program.",
+      "search": "Search by name or description",
+      "count_one": "{{count}} exercise of {{total}}",
+      "count_other": "{{count}} exercises of {{total}}",
+      "assignHint": "To assign a program, open a patient’s record.",
+      "assignLink": "My patients",
+      "noMatch": "No exercise matches this search.",
+      "empty": "The library is empty for now.",
+      "dose": "Default dose: {{dose}}",
+      "instructions": "Instructions for the patient"
     }
   }
 }

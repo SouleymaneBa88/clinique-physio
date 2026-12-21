@@ -5281,6 +5281,82 @@ main:has(> .portal) {
   }
 }
 
+.exercise-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 24px;
+}
+
+.exercise-tools .field {
+  flex: 1 1 320px;
+  max-width: 480px;
+  margin-bottom: 0;
+}
+
+.exercise-tools p {
+  margin: 0 0 14px;
+}
+
+.exercise-assign {
+  margin: 16px 0 24px;
+}
+
+.exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise-card {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.exercise-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.exercise-card p {
+  margin: 0 0 10px;
+}
+
+.exercise-other {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.exercise-dose {
+  align-self: flex-start;
+  padding: 4px 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--lime-100);
+  border-radius: 999px;
+}
+
+.exercise-details {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--sage-200);
+}
+
+.exercise-details summary {
+  font-weight: 600;
+  color: var(--green-700);
+  cursor: pointer;
+}
+
+.exercise-details p {
+  margin: 10px 0 0;
+}
+
 @media (width < 1040px) {
   .staff-grid {
     grid-template-columns: minmax(0, 1fr);
