@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, aliased
 from app.core.clinic_time import CLINIC_TIMEZONE, clinic_today
 from app.core.errors import AppError, ConflictError
 from app.models import Appointment, Patient, Service
+from app.models.schedule import AWAITING_PAYMENT_STATUSES
 from app.services.audit import Actor, record_access
 from app.services.availability import BOOKING_DAYS, find_slots
 from app.services.booking import (
@@ -20,7 +21,7 @@ from app.services.booking import (
 from app.services.schedule import NoPatientProfileError
 
 MAX_UPCOMING = 3
-# Une retenue expirée, même pas encore marquée comme telle, ne compte plus.
+# Une retenue ou un paiement expiré, même pas encore marqué comme tel, ne compte plus.
 ACTIVE_STATUSES = ("held", "pending_payment", "confirmed", "checked_in")
 
 
@@ -163,5 +164,8 @@ def check_evaluation_order(session: Session, patient_id: uuid.UUID, now: datetim
 def still_active(now: datetime) -> ColumnElement[bool]:
     return and_(
         Appointment.status.in_(ACTIVE_STATUSES),
-        or_(Appointment.status != "held", Appointment.hold_expires_at > now),
+        or_(
+            Appointment.status.not_in(AWAITING_PAYMENT_STATUSES),
+            Appointment.hold_expires_at > now,
+        ),
     )

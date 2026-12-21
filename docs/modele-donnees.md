@@ -265,6 +265,8 @@ stateDiagram-v2
 | payment_events.received_at | timestamptz | Réception |
 | payment_events.processed_at | timestamptz, facultatif | Fin du traitement |
 
+Un seul dépôt `pending` ou `succeeded` par rendez-vous (index unique partiel). Un rendez-vous `pending_payment` a toujours une échéance dans `hold_expires_at` : 30 minutes de paiement chez Stripe, plus 5 minutes ([ADR 0011](adr/0011-paiement-stripe.md)).
+
 Une ligne `fee` indique qu'un dépôt déjà payé est conservé. Elle ne compte pas une seconde fois dans les revenus.
 
 ### clinical_notes (L2)

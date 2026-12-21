@@ -359,20 +359,24 @@
       "initial_evaluation_required": "Un premier rendez-vous commence par une évaluation initiale.",
       "too_many_appointments": "Vous avez déjà 3 rendez-vous à venir, le maximum en ligne. Appelez la clinique pour en ajouter.",
       "too_far_ahead": "On peut réserver jusqu'à 60 jours à l'avance.",
-      "no_patient_profile": "Votre dossier patient n'est pas encore créé. Appelez la clinique."
+      "no_patient_profile": "Votre dossier patient n'est pas encore créé. Appelez la clinique.",
+      "hold_expired": "Le délai pour payer est écoulé : la plage a été libérée. Choisissez une plage de nouveau.",
+      "payment_unavailable": "Le paiement en ligne ne répond pas pour le moment. Réessayez dans un instant : votre plage reste retenue.",
+      "not_payable": "Ce rendez-vous n'attend plus de paiement. Consultez Mon espace."
     },
     "held": {
       "badge": "Plage retenue",
       "title": "Votre plage est retenue.",
       "left": "Temps restant pour payer le dépôt",
       "body": "Personne d'autre ne peut la prendre pendant 10 minutes. Le rendez-vous sera confirmé dès le dépôt payé.",
-      "paymentTitle": "Paiement du dépôt bientôt en ligne",
-      "paymentBody": "Le paiement sécurisé par carte (Stripe, en mode test) arrive à la prochaine étape du projet. D'ici là, la plage se libère d'elle-même après 10 minutes.",
+      "paymentTitle": "Paiement sécurisé par Stripe",
+      "paymentBody": "Vous passez sur la page de Stripe pour payer le dépôt par carte. Aucune donnée de carte ne passe par la clinique. Mode test : utilisez la carte 4242 4242 4242 4242.",
       "pay": "Payer le dépôt",
       "expiredBadge": "Plage libérée",
       "expiredTitle": "Le délai de 10 minutes est écoulé.",
       "expiredBody": "La plage est de nouveau offerte à tous. Elle est peut-être encore libre.",
-      "again": "Choisir une plage"
+      "again": "Choisir une plage",
+      "paying": "Ouverture du paiement…"
     },
     "anyoneInline": "le premier thérapeute disponible"
   },
@@ -496,6 +500,12 @@
       "deposit": "Dépôt",
       "rule": "Annulation 24 h ou plus avant : dépôt remboursé. Moins de 24 h : dépôt conservé.",
       "all": "Tous mes rendez-vous"
+    },
+    "payment": {
+      "recu": "Paiement reçu. Votre rendez-vous sera confirmé dans un instant.",
+      "annule": "Paiement interrompu. Rien n'a été débité ; la plage se libère d'elle-même si le dépôt n'est pas payé.",
+      "confirme": "Rendez-vous confirmé. Aucun dépôt n'était demandé.",
+      "close": "Fermer"
     }
   },
   "chat": {

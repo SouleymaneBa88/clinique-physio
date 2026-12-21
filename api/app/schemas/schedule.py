@@ -66,6 +66,15 @@ class HeldAppointment(BaseModel):
     deposit_cents: int
 
 
+class CheckoutStarted(BaseModel):
+    """Où envoyer le patient pour payer le dépôt."""
+
+    status: Literal["pending_payment", "confirmed"] = Field(
+        description="`confirmed` si aucun dépôt n'est demandé"
+    )
+    checkout_url: str | None = Field(description="Page de paiement Stripe ; vide sans dépôt")
+
+
 class TherapistAppointment(BaseModel):
     """Ligne de son propre horaire."""
 

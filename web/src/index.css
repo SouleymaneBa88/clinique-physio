@@ -2480,7 +2480,7 @@ fieldset.booking-card > legend + * {
   letter-spacing: -0.03em;
 }
 
-.payment-soon {
+.payment-note {
   display: flex;
   gap: 1rem;
   margin-top: 1.25rem;
@@ -2490,12 +2490,12 @@ fieldset.booking-card > legend + * {
   border-radius: var(--radius);
 }
 
-.payment-soon svg {
+.payment-note svg {
   flex: none;
   color: var(--green-700);
 }
 
-.payment-soon p {
+.payment-note p {
   margin: 0.2rem 0 0;
   font-size: 0.9375rem;
   color: var(--muted);
@@ -3243,6 +3243,33 @@ main:has(> .portal) {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
+}
+
+.portal-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 14px 20px;
+  color: var(--ok);
+  background: var(--mint-100);
+  border-radius: 18px;
+}
+
+.portal-notice p {
+  flex: 1;
+  margin: 0;
+  font-weight: 500;
+}
+
+.portal-notice .link-button {
+  margin: 0;
+  color: inherit;
+}
+
+.portal-notice-annule {
+  color: var(--coral-ink);
+  background: var(--peach-100);
 }
 
 .portal-date {

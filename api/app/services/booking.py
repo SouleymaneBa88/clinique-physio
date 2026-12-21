@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError
 from app.models import Appointment, Service, Therapist
+from app.models.schedule import AWAITING_PAYMENT_STATUSES
 from app.services.appointment_status import set_actor
 
 HOLD_DURATION = timedelta(minutes=10)
@@ -89,20 +90,21 @@ def lock_therapist(session: Session, therapist_id: uuid.UUID) -> None:
 def expire_old_holds(
     session: Session, therapist_id: uuid.UUID, during: Range[datetime], now: datetime
 ) -> None:
-    """Libère les retenues de plus de 10 minutes qui bloquent encore cette plage."""
+    """Libère les retenues et paiements dépassés qui bloquent encore cette plage."""
     mark_expired(
         session,
         select(Appointment.id).where(
             Appointment.therapist_id == therapist_id,
             Appointment.during.overlaps(during),
-            Appointment.status == "held",
+            Appointment.status.in_(AWAITING_PAYMENT_STATUSES),
             Appointment.hold_expires_at <= now,
         ),
     )
 
 
 def expire_stale_holds(session: Session, now: datetime) -> int:
-    """Passe à « expired » les retenues dépassées, toutes plages confondues (B-BKG-03).
+    """Passe à « expired » les retenues et paiements dépassés, toutes plages confondues
+    (B-BKG-03).
 
     Aucune tâche planifiée ne s'en charge : l'API gratuite s'endort. Chaque demande de
     retenue fait donc le ménage. Les lignes déjà prises par une autre demande sont
@@ -111,7 +113,9 @@ def expire_stale_holds(session: Session, now: datetime) -> int:
     return mark_expired(
         session,
         select(Appointment.id)
-        .where(Appointment.status == "held", Appointment.hold_expires_at <= now)
+        .where(
+            Appointment.status.in_(AWAITING_PAYMENT_STATUSES), Appointment.hold_expires_at <= now
+        )
         .order_by(Appointment.hold_expires_at)
         .limit(SWEEP_BATCH)
         .with_for_update(skip_locked=True),
@@ -123,7 +127,7 @@ def mark_expired(session: Session, ids: Select) -> int:
     set_actor(session, None)
     expired = session.scalars(
         update(Appointment)
-        .where(Appointment.id.in_(ids), Appointment.status == "held")
+        .where(Appointment.id.in_(ids), Appointment.status.in_(AWAITING_PAYMENT_STATUSES))
         .values(status="expired")
         .returning(Appointment.id)
     ).all()

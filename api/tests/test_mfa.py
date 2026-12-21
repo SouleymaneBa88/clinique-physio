@@ -113,6 +113,8 @@ def test_every_route_is_protected_unless_listed():
         # Assistant ouvert aux visiteurs : aucun accès aux comptes ni aux dossiers.
         "/api/v1/chat/messages",
         "/api/v1/chat/feedback",
+        # Appelée par Stripe : protégée par la signature du webhook, pas par une connexion.
+        "/api/v1/payments/webhook",
         *(
             f"{AUTH}/{name}"
             for name in (

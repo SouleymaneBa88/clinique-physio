@@ -57,10 +57,24 @@ class Settings(BaseSettings):
     rag_top_k: int = Field(default=5, ge=1, le=20)
     rag_min_score: float = Field(default=0.55, ge=0, le=1)
 
-    @field_validator("gemini_api_key")
+    # Paiement du dépôt (ADR 0011). Sans clé, le paiement répond 503 ; le reste fonctionne.
+    stripe_secret_key: SecretStr | None = None
+    # Signature des webhooks, lue par la route du webhook (L2-04).
+    stripe_webhook_secret: SecretStr | None = None
+    stripe_api_url: str = "https://api.stripe.com"
+
+    @field_validator("gemini_api_key", "stripe_secret_key", "stripe_webhook_secret")
     @classmethod
     def empty_is_none(cls, value: SecretStr | None) -> SecretStr | None:
         return value if value and value.get_secret_value() else None
+
+    @field_validator("stripe_secret_key")
+    @classmethod
+    def test_mode_only(cls, value: SecretStr | None) -> SecretStr | None:
+        # Projet de cours aux données fictives : une vraie carte ne doit jamais être débitée.
+        if value and not value.get_secret_value().startswith(("sk_test_", "rk_test_")):
+            raise ValueError("STRIPE_SECRET_KEY doit être une clé de test (sk_test_ ou rk_test_)")
+        return value
 
     @field_validator("encryption_key", "encryption_key_previous")
     @classmethod

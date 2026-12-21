@@ -21,6 +21,8 @@ APPOINTMENT_STATUSES = (
 )
 # Un rendez-vous dans l'un de ces états libère sa plage.
 RELEASED_STATUSES = ("cancelled_by_patient", "cancelled_by_clinic", "no_show", "expired")
+# En attente du dépôt : la plage est bloquée jusqu'à hold_expires_at, puis se libère.
+AWAITING_PAYMENT_STATUSES = ("held", "pending_payment")
 
 
 def sql_list(values: tuple[str, ...]) -> str:
@@ -106,6 +108,10 @@ class Appointment(Base):
         CheckConstraint(f"status IN ({sql_list(APPOINTMENT_STATUSES)})", name="status"),
         CheckConstraint(valid_period("during"), name="during"),
         CheckConstraint("status <> 'held' OR hold_expires_at IS NOT NULL", name="hold_expires_at"),
+        CheckConstraint(
+            "status <> 'pending_payment' OR hold_expires_at IS NOT NULL",
+            name="payment_expires_at",
+        ),
         CheckConstraint("price_cents >= 0", name="price_cents"),
         CheckConstraint("deposit_cents BETWEEN 0 AND price_cents", name="deposit_cents"),
         # Deux rendez-vous actifs ne peuvent partager ni un thérapeute ni une salle
