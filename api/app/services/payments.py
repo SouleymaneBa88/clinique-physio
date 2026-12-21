@@ -23,7 +23,11 @@ from app.models import Appointment, Patient, Payment, PaymentEvent, Service, Use
 from app.services.appointment_status import SYSTEM, change_status
 from app.services.audit import Actor, record_access
 from app.services.schedule import AppointmentNotFoundError, NoPatientProfileError
-from app.services.stripe_client import CheckoutRequest, PaymentGateway
+from app.services.stripe_client import CheckoutRequest, PaymentGateway, PaymentUnavailableError
+
+# Annulation au moins 24 h avant le début : dépôt remboursé ; après, conservé (RA-B-03).
+# Une durée réelle, mesurée en UTC : le changement d'heure ne la raccourcit ni ne l'allonge.
+FREE_CANCELLATION = timedelta(hours=24)
 
 # Durée minimale d'une session Stripe Checkout.
 CHECKOUT_DURATION = timedelta(minutes=30)
@@ -229,6 +233,7 @@ def deposit_paid(
         logger.warning("paiement Stripe inattendu", extra={"payment_id": str(payment.id)})
         return
     payment.status = "succeeded"
+    payment.stripe_payment_intent = checkout["payment_intent"]
     appointment = session.scalar(
         select(Appointment).where(Appointment.id == payment.appointment_id).with_for_update()
     )
@@ -238,19 +243,7 @@ def deposit_paid(
         return
 
     # Paiement arrivé après la libération de la plage : le patient est remboursé.
-    refund = gateway().refund(
-        checkout["payment_intent"], payment.amount_cents, f"refund-{payment.id}"
-    )
-    session.add(
-        Payment(
-            appointment_id=appointment.id,
-            amount_cents=payment.amount_cents,
-            type="refund",
-            method="stripe",
-            status="succeeded" if refund.status == "succeeded" else "pending",
-            stripe_id=refund.id,
-        )
-    )
+    refund_deposit(session, payment, gateway)
     logger.warning("dépôt remboursé : plage déjà libérée", extra={"payment_id": str(payment.id)})
 
 
@@ -264,3 +257,83 @@ def checkout_expired(session: Session, payment: Payment) -> None:
     )
     if appointment.status == "pending_payment":
         change_status(session, appointment, "expired", actor=None, role=SYSTEM)
+
+
+def refund_due(start: datetime, now: datetime) -> bool:
+    """Vrai si une annulation par le patient à cet instant rend le dépôt (RA-B-03).
+
+    Calcul en UTC : entre deux heures du même fuseau, Python soustrait l'heure affichée et
+    se tromperait d'une heure autour d'un changement d'heure.
+    """
+    return start.astimezone(UTC) - now.astimezone(UTC) >= FREE_CANCELLATION
+
+
+@dataclass(frozen=True)
+class Settlement:
+    """Ce que devient le dépôt d'un rendez-vous annulé."""
+
+    deposit: str  # none, refunded ou kept
+    refund_cents: int = 0
+
+
+def settle_cancellation(
+    session: Session,
+    appointment: Appointment,
+    *,
+    refund: bool,
+    gateway: Callable[[], PaymentGateway],
+) -> Settlement:
+    """Rembourse le dépôt payé en ligne, ou le garde comme frais d'annulation.
+
+    Appeler avec le rendez-vous verrouillé, avant le commit : si Stripe ne répond pas,
+    l'annulation n'a pas lieu et le patient peut réessayer. La clé d'idempotence empêche
+    Stripe de rembourser deux fois, l'index unique empêche deux lignes de remboursement.
+    """
+    deposits = session.scalars(
+        select(Payment)
+        .where(Payment.appointment_id == appointment.id, Payment.type == "deposit")
+        .with_for_update()
+    ).all()
+    for pending in (p for p in deposits if p.status == "pending"):
+        # Page de paiement encore ouverte : un paiement tardif sera remboursé par le webhook.
+        pending.status = "failed"
+    paid = next((p for p in deposits if p.status == "succeeded"), None)
+    if paid is None:
+        return Settlement(deposit="none")
+    if not refund:
+        return Settlement(deposit="kept")
+    already = session.scalar(
+        select(Payment.amount_cents).where(
+            Payment.appointment_id == appointment.id,
+            Payment.type == "refund",
+            Payment.status.in_(("pending", "succeeded")),
+        )
+    )
+    if already is None:
+        refund_deposit(session, paid, gateway)
+    return Settlement(deposit="refunded", refund_cents=paid.amount_cents)
+
+
+def refund_deposit(
+    session: Session, deposit: Payment, gateway: Callable[[], PaymentGateway]
+) -> None:
+    """Rend tout le dépôt sur la carte du patient (Stripe en mode test)."""
+    stripe = gateway()
+    intent = deposit.stripe_payment_intent
+    if intent is None:
+        # Dépôt payé avant que le webhook ne note le paiement : Stripe le retrouve.
+        intent = stripe.read_checkout(deposit.stripe_id).payment_intent
+    if intent is None:
+        # Ne devrait pas arriver pour un dépôt payé : rien n'est annulé, on peut réessayer.
+        raise PaymentUnavailableError
+    result = stripe.refund(intent, deposit.amount_cents, f"refund-{deposit.id}")
+    session.add(
+        Payment(
+            appointment_id=deposit.appointment_id,
+            amount_cents=deposit.amount_cents,
+            type="refund",
+            method="stripe",
+            status="succeeded" if result.status == "succeeded" else "pending",
+            stripe_id=result.id,
+        )
+    )

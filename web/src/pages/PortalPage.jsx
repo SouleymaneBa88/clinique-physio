@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useMyAppointments, useProgram } from '../api/me.js';
 import { appointmentIcs, downloadIcs } from '../calendar.js';
 import { CLINIC } from '../clinic.js';
+import AppointmentChange from '../components/AppointmentChange.jsx';
 import Icon from '../components/Icon.jsx';
 import { usePageHeading } from '../components/Page.jsx';
 import {
@@ -21,7 +22,6 @@ import {
 
 // Le dépôt reste à payer tant que la plage n'est pas confirmée.
 export const UNPAID = ['held', 'pending_payment'];
-const DAY = 24 * 60 * 60 * 1000;
 
 /** Espace du patient : prochain rendez-vous, exercices du jour, suite et dernier reçu. */
 export default function PortalPage({ account }) {
@@ -200,43 +200,8 @@ function NextAppointment({ query, appointment }) {
           </button>
         </div>
       </div>
-      {open && <ChangeNotice appointment={appointment} now={openedAt} onKeep={close} />}
+      {open && <AppointmentChange appointment={appointment} onKeep={close} />}
     </section>
-  );
-}
-
-/**
- * La règle des 24 h, dite avant toute décision. Le report et l'annulation en ligne
- * arrivent avec #136 : en attendant, la clinique s'en occupe au téléphone.
- */
-function ChangeNotice({ appointment, now, onKeep }) {
-  const { t, i18n } = useTranslation();
-  const amount = formatAmount(appointment.deposit_cents, i18n.language);
-  const deadline = new Date(new Date(appointment.start).getTime() - DAY);
-  const late = now > deadline.getTime();
-
-  let message;
-  if (UNPAID.includes(appointment.status)) message = t('portal.change.unpaid');
-  else if (late) message = t('portal.change.late', { amount });
-  else {
-    message = t('portal.change.early', {
-      amount,
-      deadline: `${formatDay(clinicDay(deadline), i18n.language)}, ${formatTime(deadline, i18n.language)}`,
-    });
-  }
-
-  return (
-    <div id="reporter" className="change-notice" role="alert">
-      <p>
-        <strong>{message}</strong> {t('portal.change.byPhone')}
-      </p>
-      <button type="button" className="next-pill light" onClick={onKeep}>
-        {t('portal.change.keep')}
-      </button>
-      <a className="next-pill" href={CLINIC.phoneHref}>
-        {t('portal.change.call', { phone: CLINIC.phone })}
-      </a>
-    </div>
   );
 }
 

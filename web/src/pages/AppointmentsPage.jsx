@@ -1,9 +1,11 @@
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { isId, useMyAppointment, useMyAppointments } from '../api/me.js';
 import { appointmentIcs, downloadIcs } from '../calendar.js';
 import { CLINIC } from '../clinic.js';
+import AppointmentChange, { CancelledNotice } from '../components/AppointmentChange.jsx';
 import Icon from '../components/Icon.jsx';
 import PatientArea from '../components/PatientArea.jsx';
 import QueryState from '../components/QueryState.jsx';
@@ -21,11 +23,13 @@ import {
 /** Tous ses rendez-vous : à venir, puis passés. */
 export default function AppointmentsPage() {
   const { t } = useTranslation();
+  const cancelled = useLocation().state?.cancelled;
 
   return (
     <PatientArea title={t('portal.appointments.title')}>
       {() => (
         <>
+          {cancelled && <CancelledNotice cancelled={cancelled} />}
           <AppointmentList period="upcoming" />
           <AppointmentList period="past" />
         </>
@@ -95,6 +99,9 @@ function AppointmentDetail() {
   const { appointmentId } = useParams();
   const query = useMyAppointment(appointmentId);
   const language = i18n.language;
+  const rescheduled = useLocation().state?.rescheduled;
+  const [changing, setChanging] = useState(false);
+  const toggle = useRef(null);
 
   if (!isId(appointmentId) || query.error?.status === 404) {
     return (
@@ -112,6 +119,12 @@ function AppointmentDetail() {
         const upcoming = day >= clinicToday();
         return (
           <div className="area-card appointment-detail">
+            {rescheduled && (
+              <p className="cancel-result" role="status">
+                <Icon name="check" size={18} />
+                {t('portal.reschedule.done')}
+              </p>
+            )}
             <p className={`status-badge status-${item.status}`}>
               {capitalize(t(`portal.status.${item.status}`, item.status))}
             </p>
@@ -164,11 +177,28 @@ function AppointmentDetail() {
                   <Icon name="calendar" size={18} />
                   {t('portal.next.calendar')}
                 </button>
-                <a className="button button-outline" href={CLINIC.phoneHref}>
-                  <Icon name="phone" size={18} />
-                  {t('portal.change.call', { phone: CLINIC.phone })}
-                </a>
+                <button
+                  ref={toggle}
+                  type="button"
+                  className="button button-outline"
+                  aria-expanded={changing}
+                  aria-controls="changer"
+                  onClick={() => setChanging(!changing)}
+                >
+                  <Icon name="repeat" size={18} />
+                  {t('portal.next.change')}
+                </button>
               </div>
+            )}
+            {changing && (
+              <AppointmentChange
+                id="changer"
+                appointment={item}
+                onKeep={() => {
+                  setChanging(false);
+                  toggle.current?.focus();
+                }}
+              />
             )}
             <p className="muted small">{t('portal.appointments.rule')}</p>
           </div>

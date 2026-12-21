@@ -1055,6 +1055,114 @@
         }
       }
     },
+    "/api/v1/appointments/{appointment_id}/cancel": {
+      "post": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Annuler un de ses rendez-vous",
+        "description": "Un rendez-vous confirmé, pas encore commencé (RA-B-03).\n\nAu moins 24 h avant le début, le dépôt payé en ligne est remboursé (Stripe en mode\ntest) ; plus tard, il est gardé comme frais d'annulation. 409 `not_changeable` pour un\nautre état ; 503 `payment_unavailable` si Stripe ne répond pas : rien n'est annulé.",
+        "operationId": "cancel_api_v1_appointments__appointment_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/{appointment_id}/reschedule": {
+      "post": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Reporter un de ses rendez-vous",
+        "description": "Vers une plage libre donnée par /availability, au moins 24 h avant le rendez-vous.\n\nMêmes règles qu'une réservation. Le dépôt déjà payé suit le rendez-vous. 409\n`too_late_to_reschedule` à moins de 24 h, `slot_unavailable` si la plage est prise.",
+        "operationId": "reschedule_api_v1_appointments__appointment_id__reschedule_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientAppointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/payments/webhook": {
       "post": {
         "tags": [
@@ -2206,7 +2314,7 @@
           "Accueil"
         ],
         "summary": "Annuler un rendez-vous",
-        "description": "Avant le début du rendez-vous ; ensuite, c'est une arrivée ou une absence.",
+        "description": "Avant le début du rendez-vous ; ensuite, c'est une arrivée ou une absence.\n\nLe dépôt payé en ligne est remboursé si la clinique annule, ou si le patient annule au\nmoins 24 h avant ; sinon il est gardé comme frais. 503 `payment_unavailable` si Stripe\nne répond pas : rien n'est annulé.",
         "operationId": "cancel_api_v1_desk_appointments__appointment_id__cancel_post",
         "security": [
           {
@@ -2560,56 +2668,6 @@
         ]
       }
     },
-    "/api/v1/appointments/{id}/reschedule": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Reporter un rendez-vous",
-        "description": "Prévu pour L2. Accès : Patient (propriétaire).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
-      }
-    },
-    "/api/v1/appointments/{id}/cancel": {
-      "post": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Annuler un rendez-vous",
-        "description": "Prévu pour L2. Accès : Patient (propriétaire).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
-      }
-    },
     "/api/v1/webhooks/stripe": {
       "post": {
         "tags": [
@@ -2897,6 +2955,37 @@
           "requested_by"
         ],
         "title": "CancelRequest"
+      },
+      "CancelResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "cancelled_by_patient",
+            "title": "Status"
+          },
+          "deposit": {
+            "type": "string",
+            "enum": [
+              "none",
+              "refunded",
+              "kept"
+            ],
+            "title": "Deposit",
+            "description": "`none` : rien de payé en ligne ; `kept` : moins de 24 h, frais d'annulation"
+          },
+          "refund_cents": {
+            "type": "integer",
+            "title": "Refund Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "deposit",
+          "refund_cents"
+        ],
+        "title": "CancelResult",
+        "description": "Annulation faite par le patient, et ce qu'il advient de son dépôt (RA-B-03)."
       },
       "CarePatient": {
         "properties": {
@@ -4095,9 +4184,19 @@
             "type": "string",
             "title": "Status"
           },
+          "therapist_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Therapist Id"
+          },
           "therapist_name": {
             "type": "string",
             "title": "Therapist Name"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
           },
           "service_name_fr": {
             "type": "string",
@@ -4114,6 +4213,22 @@
           "deposit_cents": {
             "type": "integer",
             "title": "Deposit Cents"
+          },
+          "deposit_paid_cents": {
+            "type": "integer",
+            "title": "Deposit Paid Cents",
+            "description": "Dépôt payé en ligne ; 0 s'il se paie à l'arrivée"
+          },
+          "free_change_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Free Change Until",
+            "description": "Report ou annulation sans frais jusqu'à cet instant : 24 h avant le début"
+          },
+          "can_change": {
+            "type": "boolean",
+            "title": "Can Change",
+            "description": "Confirmé et pas encore commencé : annulable en ligne"
           }
         },
         "type": "object",
@@ -4122,11 +4237,16 @@
           "start",
           "end",
           "status",
+          "therapist_id",
           "therapist_name",
+          "service_id",
           "service_name_fr",
           "service_name_en",
           "price_cents",
-          "deposit_cents"
+          "deposit_cents",
+          "deposit_paid_cents",
+          "free_change_until",
+          "can_change"
         ],
         "title": "PatientAppointment"
       },

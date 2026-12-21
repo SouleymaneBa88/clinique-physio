@@ -2178,7 +2178,8 @@ fieldset.booking-card > legend + * {
   margin-bottom: 1rem;
 }
 
-.booking-page .week-head h2 {
+.booking-page .week-head h2,
+.reschedule .week-head h2 {
   margin: 0;
   font-family: var(--font-body);
   font-size: 0.9375rem;
@@ -2196,7 +2197,8 @@ fieldset.booking-card > legend + * {
   gap: 0.4rem;
 }
 
-.booking-page .round-button {
+.booking-page .round-button,
+.reschedule .round-button {
   width: 44px;
   min-height: 44px;
   padding: 0;
@@ -2206,7 +2208,8 @@ fieldset.booking-card > legend + * {
   border-radius: 999px;
 }
 
-.booking-page .round-button:hover:not(:disabled) {
+.booking-page .round-button:hover:not(:disabled),
+.reschedule .round-button:hover:not(:disabled) {
   background: var(--sage-200);
 }
 
@@ -2219,7 +2222,8 @@ fieldset.booking-card > legend + * {
   list-style: none;
 }
 
-.booking-page .day {
+.booking-page .day,
+.reschedule .day {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2233,17 +2237,20 @@ fieldset.booking-card > legend + * {
   border-radius: var(--radius-sm);
 }
 
-.booking-page .day:hover:not(:disabled) {
+.booking-page .day:hover:not(:disabled),
+.reschedule .day:hover:not(:disabled) {
   border-color: var(--sage-200);
 }
 
-.booking-page .day:disabled {
+.booking-page .day:disabled,
+.reschedule .day:disabled {
   opacity: 1;
   color: #7d8f89;
   background: var(--sage-50);
 }
 
-.booking-page .day.selected {
+.booking-page .day.selected,
+.reschedule .day.selected {
   color: var(--white);
   background: var(--green-900);
 }
@@ -2549,7 +2556,8 @@ fieldset.booking-card > legend + * {
   pointer-events: none;
 }
 
-.booking-page .booking-card {
+.booking-page .booking-card,
+.reschedule .booking-card {
   background: var(--glass);
   border: 1px solid var(--glass-line);
   backdrop-filter: blur(24px) saturate(140%);
@@ -3529,6 +3537,94 @@ main:has(> .portal) {
   margin: 0;
   font-size: 1rem;
   line-height: 1.6;
+}
+
+.change-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.next-pill.danger {
+  color: var(--green-950);
+  background: var(--coral);
+  border-color: var(--coral);
+}
+
+.next-pill.danger:hover {
+  color: var(--green-950);
+  background: #ff9b7d;
+}
+
+.next-pill:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.change-error {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+  color: #ffd9cc;
+}
+
+/* Dans la page claire d'un rendez-vous, le même panneau en vert foncé. */
+.appointment-detail .change-notice {
+  color: var(--on-dark);
+  background: var(--green-950);
+  border-color: var(--green-950);
+}
+
+.cancel-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  font-weight: 500;
+  background: var(--lime-100);
+  border-radius: 16px;
+}
+
+.cancel-result svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+/* La page de report reprend le choix d'heure de la réservation, en pleine largeur. */
+.area .portal-container:has(.reschedule) {
+  max-width: 1240px;
+}
+
+.reschedule-current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 500;
+}
+
+.reschedule-summary {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.reschedule-summary h2 {
+  margin: 0;
+}
+
+.reschedule-new {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.reschedule-summary .change-error {
+  color: var(--error);
 }
 
 /* Les trois cartes en verre */

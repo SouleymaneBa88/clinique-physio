@@ -3,13 +3,13 @@
 import uuid
 from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import Row, Select, func, select
+from sqlalchemy import Row, ScalarSelect, Select, func, select
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session
 
 from app.core.clinic_time import clinic_datetime, clinic_today
 from app.core.errors import AppError, ForbiddenError, NotFoundError
-from app.models import Appointment, Patient, Room, Service, Therapist
+from app.models import Appointment, Patient, Payment, Room, Service, Therapist
 from app.services.audit import Actor, record_access
 
 # Une plage retenue, non payée ou expirée n'est pas encore un rendez-vous.
@@ -89,7 +89,7 @@ def patient_appointments(
     start = func.lower(Appointment.during)
     ended = func.upper(Appointment.during) <= now
     query: Select = (
-        select(Appointment, Therapist, Service)
+        select(Appointment, Therapist, Service, paid_deposit())
         .join(Therapist, Therapist.id == Appointment.therapist_id)
         .join(Service, Service.id == Appointment.service_id)
         .where(
@@ -123,7 +123,7 @@ def patient_appointment(session: Session, actor: Actor, appointment_id: uuid.UUI
     if patient_id is None:
         raise NoPatientProfileError
     row = session.execute(
-        select(Appointment, Therapist, Service)
+        select(Appointment, Therapist, Service, paid_deposit())
         .join(Therapist, Therapist.id == Appointment.therapist_id)
         .join(Service, Service.id == Appointment.service_id)
         .where(
@@ -143,3 +143,16 @@ def patient_appointment(session: Session, actor: Actor, appointment_id: uuid.UUI
             session.commit()
         raise AppointmentNotFoundError
     return row
+
+
+def paid_deposit() -> ScalarSelect:
+    """Dépôt payé en ligne pour ce rendez-vous, en cents ; 0 s'il n'y en a pas."""
+    return (
+        select(func.coalesce(func.sum(Payment.amount_cents), 0))
+        .where(
+            Payment.appointment_id == Appointment.id,
+            Payment.type == "deposit",
+            Payment.status == "succeeded",
+        )
+        .scalar_subquery()
+    )

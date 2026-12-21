@@ -470,12 +470,27 @@
     "privacy": "Your data is encrypted.",
     "privacyLink": "Privacy and consents",
     "change": {
-      "late": "Within 24 h, the {{amount}} deposit is kept, even if you reschedule.",
-      "early": "Until {{deadline}}, the {{amount}} deposit is refunded if you reschedule or cancel.",
+      "early": "Free until {{deadline}}: if you cancel, your {{amount}} deposit is refunded.",
+      "earlyUnpaid": "Free until {{deadline}}: no deposit was paid online.",
+      "late": "Less than 24 hours before: online rescheduling is no longer possible, and cancelling keeps your {{amount}} deposit as a fee.",
+      "lateUnpaid": "Less than 24 hours before: online rescheduling is no longer possible. No deposit was paid online.",
       "unpaid": "No deposit has been paid yet: you can cancel at no cost.",
-      "byPhone": "For now, the clinic handles it by phone.",
+      "notChangeable": "This appointment can no longer change online.",
+      "byPhone": "For another time, call the clinic.",
       "keep": "Keep my appointment",
-      "call": "Call {{phone}}"
+      "reschedule": "Choose another time",
+      "cancel": "Cancel anyway",
+      "call": "Call {{phone}}",
+      "errors": {
+        "not_changeable": "This appointment can no longer be cancelled online. Reload the page.",
+        "payment_unavailable": "Refunds are unavailable right now: nothing was cancelled. Try again in a moment.",
+        "appointment_not_found": "Appointment not found. Reload the page."
+      },
+      "done": {
+        "refunded": "Appointment cancelled. Your {{amount}} deposit is refunded to your card (test payment).",
+        "kept": "Appointment cancelled. The {{amount}} deposit is kept as a cancellation fee.",
+        "none": "Appointment cancelled. No fee."
+      }
     },
     "settings": {
       "title": "Privacy and security",
@@ -506,6 +521,26 @@
       "annule": "Payment stopped. Nothing was charged; the slot frees itself if the deposit isn't paid.",
       "confirme": "Appointment confirmed. No deposit was needed.",
       "close": "Close"
+    },
+    "reschedule": {
+      "title": "Reschedule the appointment",
+      "intro": "Same service, another free time. Your deposit follows the appointment.",
+      "current": "Currently: {{when}} · {{service}} · {{name}}",
+      "summary": "New time",
+      "pick": "Choose a day, then a time.",
+      "deposit": "The deposit already paid stays valid for the new time.",
+      "confirm": "Confirm the new time",
+      "cancel": "Keep the current time",
+      "back": "Back to the appointment",
+      "tooLate": "This appointment can no longer be rescheduled online: it starts in less than 24 hours, or it is no longer confirmed. Call the clinic.",
+      "done": "Appointment rescheduled. Your deposit stays valid.",
+      "errors": {
+        "slot_unavailable": "That time was just taken. Free times are up to date: choose another.",
+        "too_late_to_reschedule": "The appointment is less than 24 hours away: online rescheduling is no longer possible.",
+        "not_changeable": "This appointment can no longer be rescheduled. Reload the page.",
+        "too_far_ahead": "Choose a time within the next 60 days.",
+        "initial_evaluation_required": "This follow-up must stay after your initial assessment."
+      }
     }
   },
   "chat": {
