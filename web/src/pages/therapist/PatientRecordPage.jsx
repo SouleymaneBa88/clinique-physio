@@ -1,0 +1,180 @@
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router-dom';
+
+import { isId } from '../../api/me.js';
+import { usePatientHistory, usePatientPrograms, usePatientRecord } from '../../api/therapist.js';
+import { THERAPIST_HOME } from '../../auth/context.js';
+import Icon from '../../components/Icon.jsx';
+import Loading from '../../components/Loading.jsx';
+import QueryState from '../../components/QueryState.jsx';
+import { StaffPage } from '../../components/TherapistArea.jsx';
+import { ageOn, capitalize, clinicDay, formatDate, formatTime } from '../../dates.js';
+
+/** Dossier d'un patient suivi : coordonnées, rendez-vous et programmes. */
+export default function PatientRecordPage() {
+  const { t } = useTranslation();
+  const { patientId } = useParams();
+  const record = usePatientRecord(patientId);
+  const back = { to: `${THERAPIST_HOME}/patients`, label: t('staff.patients.title') };
+
+  // Inconnu ou patient d'un collègue : l'API répond de la même façon, la page aussi.
+  if (!isId(patientId) || record.error?.code === 'patient_not_found') {
+    return (
+      <StaffPage title={t('staff.record.notFound')} back={back}>
+        <p className="area-card">{t('staff.record.notFoundHint')}</p>
+      </StaffPage>
+    );
+  }
+  if (record.isPending) return <Loading />;
+  if (record.isError) {
+    return (
+      <StaffPage title={t('staff.record.title')} back={back}>
+        <QueryState query={record}>{() => null}</QueryState>
+      </StaffPage>
+    );
+  }
+
+  const patient = record.data;
+  return (
+    <StaffPage
+      title={`${patient.first_name} ${patient.last_name}`}
+      intro={t('staff.patients.years', { count: ageOn(patient.date_of_birth) })}
+      back={back}
+      aside={
+        <p className="staff-logged">
+          <Icon name="shield" size={16} />
+          {t('staff.record.logged')}
+        </p>
+      }
+    >
+      <div className="staff-grid">
+        <div>
+          <History patientId={patient.id} />
+        </div>
+        <div>
+          <Contact patient={patient} />
+          <Programs patientId={patient.id} />
+        </div>
+      </div>
+    </StaffPage>
+  );
+}
+
+function Contact({ patient }) {
+  const { t, i18n } = useTranslation();
+  const contact = patient.emergency_contact;
+
+  return (
+    <section className="area-card" aria-labelledby="coordonnees">
+      <h2 id="coordonnees">{t('staff.record.contact')}</h2>
+      <dl className="staff-details">
+        <dt>{t('fields.date_of_birth')}</dt>
+        <dd>{formatDate(patient.date_of_birth, i18n.language)}</dd>
+        <dt>{t('fields.phone')}</dt>
+        <dd>
+          <a href={`tel:${patient.phone}`}>{patient.phone}</a>
+        </dd>
+        <dt>{t('staff.record.emergency')}</dt>
+        <dd>
+          {contact ? (
+            <>
+              {contact.name} · <a href={`tel:${contact.phone}`}>{contact.phone}</a>
+            </>
+          ) : (
+            t('staff.record.none')
+          )}
+        </dd>
+      </dl>
+    </section>
+  );
+}
+
+function History({ patientId }) {
+  const { t, i18n } = useTranslation();
+  const history = usePatientHistory(patientId);
+
+  return (
+    <section className="area-card" aria-labelledby="historique">
+      <h2 id="historique">{t('staff.record.history')}</h2>
+      <QueryState query={history}>
+        {(page) =>
+          page.items.length === 0 ? (
+            <p>{t('staff.record.noHistory')}</p>
+          ) : (
+            <>
+              <ol className="staff-history">
+                {page.items.map((visit) => (
+                  <li key={visit.id}>
+                    <p>
+                      <strong>
+                        {formatDate(clinicDay(visit.start), i18n.language)},{' '}
+                        {formatTime(visit.start, i18n.language)}
+                      </strong>
+                      <small>
+                        {visit[`service_name_${i18n.language}`]} · {visit.therapist_name}
+                      </small>
+                    </p>
+                    <p className={`status-badge status-${visit.status}`}>
+                      {capitalize(t(`portal.status.${visit.status}`, visit.status))}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              {page.total > page.items.length && (
+                <p className="muted">
+                  {t('staff.record.moreHistory', { count: page.items.length })}
+                </p>
+              )}
+            </>
+          )
+        }
+      </QueryState>
+    </section>
+  );
+}
+
+function Programs({ patientId }) {
+  const { t, i18n } = useTranslation();
+  const programs = usePatientPrograms(patientId);
+
+  return (
+    <section className="area-card staff-program" aria-labelledby="programme">
+      <h2 id="programme">{t('staff.record.program')}</h2>
+      <QueryState query={programs}>
+        {(list) => {
+          const [program] = list;
+          if (!program) return <p>{t('staff.record.noProgram')}</p>;
+          return (
+            <>
+              <p className="muted">
+                {t('staff.record.programDates', {
+                  start: formatDate(program.start_date, i18n.language),
+                  end: formatDate(program.end_date, i18n.language),
+                  therapist: program.therapist_name,
+                })}
+              </p>
+              <ul className="staff-exercises">
+                {program.items.map((item) => (
+                  <li key={item.id}>
+                    <span>{item[`name_${i18n.language}`]}</span>
+                    <span>
+                      {t('portal.program.dose', { sets: item.sets, reps: item.reps })} ·{' '}
+                      {t('staff.record.frequency', { count: item.frequency })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {/* Texte brut : les consignes ne sont jamais interprétées comme du HTML. */}
+              {program.notes && <p className="program-instructions">{program.notes}</p>}
+              {list.length > 1 && (
+                <p className="muted">
+                  {t('staff.record.olderPrograms', { count: list.length - 1 })}
+                </p>
+              )}
+            </>
+          );
+        }}
+      </QueryState>
+    </section>
+  );
+}

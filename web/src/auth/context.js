@@ -6,3 +6,10 @@ export const AuthContext = createContext(null);
 export function useAuth() {
   return useContext(AuthContext);
 }
+
+export const THERAPIST_HOME = '/espace-therapeute';
+
+/** Page d'arrivée d'un compte : l'espace thérapeute, sinon « Mon espace ». */
+export function accountHome(account) {
+  return account?.role === 'therapist' ? THERAPIST_HOME : '/compte';
+}

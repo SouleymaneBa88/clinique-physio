@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
+import TherapistArea from './components/TherapistArea.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import AppointmentsPage, { AppointmentPage } from './pages/AppointmentsPage.jsx';
 import BookingPage from './pages/BookingPage.jsx';
@@ -15,6 +16,9 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import TherapistsPage from './pages/TherapistsPage.jsx';
+import PatientRecordPage from './pages/therapist/PatientRecordPage.jsx';
+import PatientsPage from './pages/therapist/PatientsPage.jsx';
+import SchedulePage from './pages/therapist/SchedulePage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 
 export default function App() {
@@ -47,6 +51,11 @@ export default function App() {
           element={<EmailRequestPage key="forgot" path="/auth/forgot-password" text="forgot" />}
         />
         <Route path="nouveau-mot-de-passe" element={<NewPasswordPage />} />
+      </Route>
+      <Route path="espace-therapeute" element={<TherapistArea />}>
+        <Route index element={<SchedulePage />} />
+        <Route path="patients" element={<PatientsPage />} />
+        <Route path="patients/:patientId" element={<PatientRecordPage />} />
       </Route>
     </Routes>
   );

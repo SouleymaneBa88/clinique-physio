@@ -96,3 +96,21 @@ export function dayParts(day, language) {
 export function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** « 18 déc. 2026 » : pour un historique qui couvre plusieurs années. */
+export function formatDate(day, language) {
+  return new Intl.DateTimeFormat(locale(language), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/** Âge en années révolues, à la date du jour de la clinique. */
+export function ageOn(birthDate, today = clinicToday()) {
+  const [year, month, day] = birthDate.split('-').map(Number);
+  const [nowYear, nowMonth, nowDay] = today.split('-').map(Number);
+  const birthdayPassed = nowMonth > month || (nowMonth === month && nowDay >= day);
+  return nowYear - year - (birthdayPassed ? 0 : 1);
+}

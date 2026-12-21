@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 
 import MfaStep from '../auth/MfaStep.jsx';
-import { useAuth } from '../auth/context.js';
+import { accountHome, useAuth } from '../auth/context.js';
 import AuthLayout from '../components/AuthLayout.jsx';
 import Loading from '../components/Loading.jsx';
 import Field from '../forms/Field.jsx';
@@ -11,11 +11,11 @@ import { checkEmail, checkPassword } from '../forms/rules.js';
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const { status, logIn, logOut } = useAuth();
+  const { status, account, logIn, logOut } = useAuth();
   const { state } = useLocation();
 
   if (status === 'loading') return <Loading />;
-  if (status === 'ready') return <Navigate to={returnPath(state)} replace />;
+  if (status === 'ready') return <Navigate to={returnPath(state, account)} replace />;
   if (status === 'mfa') {
     return (
       <AuthLayout
@@ -82,9 +82,9 @@ export default function LoginPage() {
 }
 
 /** Retour à la page qui a demandé la connexion, par exemple la réservation en cours. */
-function returnPath(state) {
+function returnPath(state, account) {
   const from = state?.from;
   return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
     ? from
-    : '/compte';
+    : accountHome(account);
 }

@@ -522,5 +522,53 @@
     "notHelpful": "Pas utile",
     "thanks": "Merci pour votre avis.",
     "unavailable": "L'assistant n'est pas disponible pour le moment. Appelez la clinique au {{phone}}."
+  },
+  "staff": {
+    "nav": "Espace thérapeute",
+    "settings": "Paramètres du compte",
+    "schedule": {
+      "title": "Horaire",
+      "timezone": "heures de Montréal",
+      "days": "Changer de jour",
+      "previous": "Veille",
+      "next": "Lendemain",
+      "today": "Aujourd’hui",
+      "empty": "Aucun rendez-vous ce jour-là.",
+      "room": "salle {{room}}"
+    },
+    "patients": {
+      "title": "Mes patients",
+      "intro": "Les patients que vous suivez, par nom.",
+      "empty": "Aucun patient suivi pour l’instant. Un patient s’ajoute à sa première réservation avec vous.",
+      "name": "Patient",
+      "age": "Âge",
+      "lastVisit": "Dernière visite",
+      "nextVisit": "Prochaine visite",
+      "years_one": "{{count}} an",
+      "years_other": "{{count}} ans",
+      "pages": "Pages de la liste",
+      "previous": "Précédents",
+      "next": "Suivants",
+      "range": "{{from}} à {{to}} sur {{total}}"
+    },
+    "record": {
+      "title": "Dossier",
+      "notFound": "Dossier introuvable",
+      "notFoundHint": "Ce patient n’existe pas, ou vous ne le suivez pas.",
+      "logged": "Consultation journalisée · contenu chiffré",
+      "contact": "Coordonnées",
+      "emergency": "Contact d’urgence",
+      "none": "Aucun",
+      "history": "Rendez-vous",
+      "noHistory": "Aucun rendez-vous.",
+      "moreHistory": "Seuls les {{count}} plus récents sont affichés.",
+      "program": "Programme attribué",
+      "noProgram": "Aucun programme pour l’instant.",
+      "programDates": "Du {{start}} au {{end}} · {{therapist}}",
+      "frequency_one": "{{count}} fois par semaine",
+      "frequency_other": "{{count}} fois par semaine",
+      "olderPrograms_one": "{{count}} programme précédent",
+      "olderPrograms_other": "{{count}} programmes précédents"
+    }
   }
 }

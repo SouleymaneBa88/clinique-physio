@@ -522,5 +522,53 @@
     "notHelpful": "Not helpful",
     "thanks": "Thanks for your feedback.",
     "unavailable": "The assistant is not available right now. Call the clinic at {{phone}}."
+  },
+  "staff": {
+    "nav": "Therapist area",
+    "settings": "Account settings",
+    "schedule": {
+      "title": "Schedule",
+      "timezone": "Montreal time",
+      "days": "Change day",
+      "previous": "Previous day",
+      "next": "Next day",
+      "today": "Today",
+      "empty": "No appointments that day.",
+      "room": "room {{room}}"
+    },
+    "patients": {
+      "title": "My patients",
+      "intro": "The patients in your care, by name.",
+      "empty": "No patients in your care yet. A patient is added when they first book with you.",
+      "name": "Patient",
+      "age": "Age",
+      "lastVisit": "Last visit",
+      "nextVisit": "Next visit",
+      "years_one": "{{count}} year old",
+      "years_other": "{{count}} years old",
+      "pages": "List pages",
+      "previous": "Previous",
+      "next": "Next",
+      "range": "{{from}} to {{to}} of {{total}}"
+    },
+    "record": {
+      "title": "Record",
+      "notFound": "Record not found",
+      "notFoundHint": "This patient does not exist, or is not in your care.",
+      "logged": "Access logged · content encrypted",
+      "contact": "Contact details",
+      "emergency": "Emergency contact",
+      "none": "None",
+      "history": "Appointments",
+      "noHistory": "No appointments.",
+      "moreHistory": "Only the {{count}} most recent are shown.",
+      "program": "Assigned program",
+      "noProgram": "No program yet.",
+      "programDates": "{{start}} to {{end}} · {{therapist}}",
+      "frequency_one": "once a week",
+      "frequency_other": "{{count}} times a week",
+      "olderPrograms_one": "{{count}} earlier program",
+      "olderPrograms_other": "{{count}} earlier programs"
+    }
   }
 }

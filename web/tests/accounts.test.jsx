@@ -74,6 +74,7 @@ describe('connexion', () => {
         account = { ...THERAPIST, mfa_required: false, mfa_configured: true };
         return ok;
       },
+      'GET /therapist/schedule': [200, { date: '2026-12-21', appointments: [] }],
     });
     renderApp('/connexion');
     await logIn();
@@ -90,8 +91,9 @@ describe('connexion', () => {
     await userEvent.clear(screen.getByLabelText(fr.mfa.code));
     await enterCode('123 456');
 
-    await title(fr.account.title);
-    expect(screen.getByText(fr.account.mfaMandatory)).toBeInTheDocument();
+    // Une fois vérifié, le thérapeute arrive sur son horaire.
+    await title(fr.staff.schedule.title);
+    expect(calls.some((call) => call.route.startsWith('GET /therapist/schedule'))).toBe(true);
   });
 });
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
-import { useAuth } from '../auth/context.js';
+import { accountHome, useAuth } from '../auth/context.js';
 import { CLINIC } from '../clinic.js';
 import ChatWidget from './ChatWidget.jsx';
 import Icon from './Icon.jsx';
@@ -95,7 +95,7 @@ function Header() {
             </button>
             {status === 'ready' ? (
               <>
-                <NavLink className="pill pill-outline account-chip" to="/compte">
+                <NavLink className="pill pill-outline account-chip" to={accountHome(account)}>
                   {account.first_name ? (
                     <>
                       <span className="account-avatar" aria-hidden="true">
@@ -134,7 +134,7 @@ function Header() {
 function Footer() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { status } = useAuth();
+  const { status, account } = useAuth();
 
   return (
     <footer className="site-footer">
@@ -175,7 +175,7 @@ function Footer() {
               </li>
               <li>
                 {status === 'ready' ? (
-                  <Link to="/compte">{t('nav.account')}</Link>
+                  <Link to={accountHome(account)}>{t('nav.account')}</Link>
                 ) : (
                   <Link to="/connexion" aria-label={t('nav.loginLabel')}>
                     {t('nav.login')}

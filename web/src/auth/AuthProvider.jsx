@@ -8,6 +8,8 @@ import { AuthContext } from './context.js';
 const HINT = 'session';
 // Des données de santé sur un ordinateur partagé : la session se ferme après 30 min sans geste.
 export const IDLE_LIMIT = 30 * 60 * 1000;
+// Le personnel voit des dossiers : l'API ferme sa session après 15 min, la page aussi.
+export const STAFF_IDLE_LIMIT = 15 * 60 * 1000;
 const ACTIVITY = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
 
 export default function AuthProvider({ children }) {
@@ -66,8 +68,9 @@ export default function AuthProvider({ children }) {
       last = Date.now();
     };
     ACTIVITY.forEach((name) => window.addEventListener(name, touch, { passive: true }));
+    const limit = account.role === 'patient' ? IDLE_LIMIT : STAFF_IDLE_LIMIT;
     const timer = setInterval(() => {
-      if (Date.now() - last > IDLE_LIMIT) logOut();
+      if (Date.now() - last > limit) logOut();
     }, 30 * 1000);
     return () => {
       clearInterval(timer);
