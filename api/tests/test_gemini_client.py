@@ -15,7 +15,13 @@ URL = "https://generativelanguage.googleapis.com/v1beta"
 
 @pytest.fixture
 def client():
-    return GeminiClient("cle-de-test", URL + "/", "gemini-embedding-001", "gemini-3.8-flash")
+    return GeminiClient(
+        "cle-de-test",
+        URL + "/",
+        "gemini-embedding-001",
+        "gemini-3.8-flash",
+        ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+    )
 
 
 @pytest.fixture
@@ -59,7 +65,9 @@ def test_embeddings_are_requested_in_batches_and_normalized(client, replies):
     assert first == {
         "model": "models/gemini-embedding-001",
         "content": {"parts": [{"text": "texte 0"}]},
-        "embedContentConfig": {"taskType": "RETRIEVAL_DOCUMENT", "outputDimensionality": 768},
+        # Champs directs : sous embedContentConfig, Google les ignorait (3 072 dimensions).
+        "taskType": "RETRIEVAL_DOCUMENT",
+        "outputDimensionality": 768,
     }
     assert len(sent[1][1]["json"]["requests"]) == 5
 
@@ -102,7 +110,11 @@ def test_client_reads_its_settings(monkeypatch):
 
     client = get_gemini()
 
-    assert (client.model, client.chat_model) == ("autre-modele", "gemini-3.8-flash")
+    assert (client.model, client.chat_model, client.fallback_models) == (
+        "autre-modele",
+        "gemini-3.8-flash",
+        ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
+    )
 
 
 def candidate(text, finish="STOP", thought=None):
@@ -130,7 +142,7 @@ def test_generation_asks_for_json_with_little_thinking(client, replies):
     assert config["responseMimeType"] == "application/json"
     assert config["responseJsonSchema"]["required"] == ["status", "answer", "sources"]
     assert config["thinkingConfig"] == {"thinkingLevel": "LOW"}
-    assert options["timeout"] <= 12
+    assert options["timeout"] <= 7
 
 
 @pytest.mark.parametrize(
@@ -159,3 +171,67 @@ def test_unusable_generation_becomes_503(client, replies, data):
 
     with pytest.raises(AssistantUnavailableError):
         client.generate("s", [])
+
+
+@pytest.mark.parametrize("status", [503, 429, 500], ids=["sature", "quota", "panne"])
+def test_saturated_model_hands_over_to_the_fallback(client, replies, status):
+    sent, queue = replies
+    queue += [(status, {"error": {"status": "UNAVAILABLE"}}), (200, candidate(ANSWER))]
+
+    answer = client.generate("s", [])
+
+    assert answer["status"] == "answered"
+    assert [url.rsplit("/", 1)[1] for url, _ in sent] == [
+        "gemini-3.8-flash:generateContent",
+        "gemini-3.5-flash-lite:generateContent",
+    ]
+    # Même demande au secours : mêmes consignes, même format de réponse.
+    assert sent[0][1]["json"] == sent[1][1]["json"]
+
+
+def test_slow_main_model_hands_over_to_the_fallback(client, replies):
+    sent, queue = replies
+    queue += [httpx.ReadTimeout("lent"), (200, candidate(ANSWER))]
+
+    assert client.generate("s", [])["status"] == "answered"
+    # Le principal a moins de temps, pour que le secours réponde encore à temps.
+    assert sent[0][1]["timeout"] < sent[1][1]["timeout"] <= 12
+
+
+def test_second_fallback_answers_when_the_first_is_saturated_too(client, replies):
+    sent, queue = replies
+    queue += [(503, {}), (503, {}), (200, candidate(ANSWER))]
+
+    assert client.generate("s", [])["status"] == "answered"
+    assert [url.rsplit("/", 1)[1].split(":")[0] for url, _ in sent] == [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+    ]
+
+
+def test_all_models_saturated_becomes_503(client, replies):
+    replies[1].extend([(503, {}), (503, {}), (503, {})])
+
+    with pytest.raises(AssistantUnavailableError) as raised:
+        client.generate("s", [])
+
+    assert raised.value.status_code == 503
+    assert len(replies[0]) == 3
+
+
+def test_other_errors_do_not_call_the_fallback(client, replies):
+    replies[1].append((400, {"error": {"status": "INVALID_ARGUMENT"}}))
+
+    with pytest.raises(AssistantUnavailableError):
+        client.generate("s", [])
+
+    assert len(replies[0]) == 1
+
+
+def test_without_fallback_a_saturated_model_is_503(replies):
+    alone = GeminiClient("cle", URL, "gemini-embedding-001", "gemini-3.8-flash")
+    replies[1].append((503, {}))
+
+    with pytest.raises(AssistantUnavailableError):
+        alone.generate("s", [])

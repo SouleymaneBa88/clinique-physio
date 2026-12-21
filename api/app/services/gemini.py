@@ -18,6 +18,9 @@ TIMEOUT_SECONDS = 30
 # Une question attend au plus ces délais : la première réponse vise moins de 8 secondes.
 QUERY_TIMEOUT_SECONDS = 4
 GENERATE_TIMEOUT_SECONDS = 12
+# Le modèle principal a moins de temps : s'il traîne, un secours répond encore à temps.
+PRIMARY_TIMEOUT_SECONDS = 7
+FALLBACK_TIMEOUT_SECONDS = 10
 # La réflexion du modèle compte dans cette limite.
 MAX_OUTPUT_TOKENS = 2048
 # Réponse en JSON : texte, sources citées et statut.
@@ -44,6 +47,14 @@ class AssistantUnavailableError(AppError):
     message = "L'assistant est indisponible pour le moment"
 
 
+class OverloadedError(AssistantUnavailableError):
+    """Modèle saturé ou quota atteint : un autre modèle peut répondre."""
+
+
+# Réponses de Google qui disent « réessayez ailleurs ou plus tard ».
+OVERLOADED = {429, 500, 503}
+
+
 class Embedder(Protocol):
     model: str
 
@@ -55,11 +66,19 @@ class Generator(Protocol):
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, base_url: str, embedding_model: str, chat_model: str):
+    def __init__(
+        self,
+        api_key: str,
+        base_url: str,
+        embedding_model: str,
+        chat_model: str,
+        fallback_models: Sequence[str] = (),
+    ):
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = embedding_model
         self.chat_model = chat_model
+        self.fallback_models = tuple(fallback_models)
 
     def embed(
         self, texts: Sequence[str], task: EmbeddingTask, timeout: float = TIMEOUT_SECONDS
@@ -73,10 +92,10 @@ class GeminiClient:
                     {
                         "model": f"models/{self.model}",
                         "content": {"parts": [{"text": text}]},
-                        "embedContentConfig": {
-                            "taskType": task,
-                            "outputDimensionality": EMBEDDING_DIMENSIONS,
-                        },
+                        # Champs directs de la requête : enveloppés, Google les ignore et
+                        # renvoie 3 072 dimensions au lieu de 768.
+                        "taskType": task,
+                        "outputDimensionality": EMBEDDING_DIMENSIONS,
                     }
                     for text in batch
                 ]
@@ -101,9 +120,7 @@ class GeminiClient:
                 "thinkingConfig": {"thinkingLevel": "LOW"},
             },
         }
-        data = self.post(
-            f"models/{self.chat_model}:generateContent", body, GENERATE_TIMEOUT_SECONDS
-        )
+        data = self.ask_models(body)
         if data.get("promptFeedback", {}).get("blockReason"):
             return {"status": "refused", "answer": "", "sources": []}
         candidates = data.get("candidates") or []
@@ -124,6 +141,27 @@ class GeminiClient:
             raise AssistantUnavailableError
         return answer
 
+    def ask_models(self, body: dict) -> dict:
+        """Le modèle principal, puis chaque secours, plus léger, tant qu'il y a saturation.
+
+        Au pire 7 + 10 + 10 secondes avec deux secours ; d'habitude, une seule demande.
+        Une autre erreur (demande refusée, réponse illisible) s'arrête tout de suite.
+        """
+        if not self.fallback_models:
+            return self.generate_with(self.chat_model, body, GENERATE_TIMEOUT_SECONDS)
+        attempts = [(self.chat_model, PRIMARY_TIMEOUT_SECONDS)]
+        attempts += [(model, FALLBACK_TIMEOUT_SECONDS) for model in self.fallback_models]
+        for model, timeout in attempts[:-1]:
+            try:
+                return self.generate_with(model, body, timeout)
+            except OverloadedError:
+                continue
+        model, timeout = attempts[-1]
+        return self.generate_with(model, body, timeout)
+
+    def generate_with(self, model: str, body: dict, timeout: float) -> dict:
+        return self.post(f"models/{model}:generateContent", body, timeout)
+
     def post(self, path: str, body: dict, timeout: float) -> dict:
         try:
             response = httpx.post(
@@ -132,8 +170,13 @@ class GeminiClient:
                 json=body,
                 timeout=timeout,
             )
+            if response.status_code in OVERLOADED:
+                raise OverloadedError
             response.raise_for_status()
             return response.json()
+        except httpx.TimeoutException as error:
+            # Trop lent : traité comme saturé, un autre modèle peut répondre.
+            raise OverloadedError from error
         except (httpx.HTTPError, ValueError) as error:
             # Quota dépassé, panne ou réponse illisible : jamais la clé dans le message.
             raise AssistantUnavailableError from error
@@ -158,4 +201,5 @@ def get_gemini() -> GeminiClient:
         settings.gemini_base_url,
         settings.gemini_embedding_model,
         settings.gemini_chat_model,
+        settings.gemini_fallback_models,
     )
