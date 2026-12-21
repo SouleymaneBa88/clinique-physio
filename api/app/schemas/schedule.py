@@ -105,6 +105,7 @@ class PatientVisit(BaseModel):
     therapist_name: str
     service_name_fr: str
     service_name_en: str
+    mine: bool = Field(description="Rendez-vous du thérapeute connecté : lui seul en écrit la note")
 
 
 class DeskBookingRequest(HoldRequest):

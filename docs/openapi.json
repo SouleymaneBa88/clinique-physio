@@ -4379,6 +4379,11 @@
           "service_name_en": {
             "type": "string",
             "title": "Service Name En"
+          },
+          "mine": {
+            "type": "boolean",
+            "title": "Mine",
+            "description": "Rendez-vous du thérapeute connecté : lui seul en écrit la note"
           }
         },
         "type": "object",
@@ -4390,7 +4395,8 @@
           "therapist_id",
           "therapist_name",
           "service_name_fr",
-          "service_name_en"
+          "service_name_en",
+          "mine"
         ],
         "title": "PatientVisit",
         "description": "Rendez-vous de l'historique d'un patient, avec n'importe quel thérapeute."

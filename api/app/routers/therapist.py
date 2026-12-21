@@ -98,6 +98,7 @@ def read_patient_history(
                 therapist_name=f"{therapist.first_name} {therapist.last_name}",
                 service_name_fr=service.name_fr,
                 service_name_en=service.name_en,
+                mine=therapist.user_id == actor.user_id,
             )
             for appointment, therapist, service in rows
         ],

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { api, onSessionEnd, refresh, setAccessToken } from '../api/client.js';
 import { AuthContext } from './context.js';
@@ -8,12 +8,19 @@ import { AuthContext } from './context.js';
 const HINT = 'session';
 // Des données de santé sur un ordinateur partagé : la session se ferme après 30 min sans geste.
 export const IDLE_LIMIT = 30 * 60 * 1000;
+// Le personnel voit des dossiers : l'API ferme sa session après 15 min, la page aussi.
+export const STAFF_IDLE_LIMIT = 15 * 60 * 1000;
 const ACTIVITY = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+// Prévenu 2 minutes avant : il peut rester connecté, et un brouillon en cours est enregistré.
+export const IDLE_WARNING = 2 * 60 * 1000;
 
 export default function AuthProvider({ children }) {
   const queryClient = useQueryClient();
   const [account, setAccount] = useState(null);
   const [restoring, setRestoring] = useState(() => localStorage.getItem(HINT) !== null);
+  // Heure de la déconnexion pour inactivité, connue seulement pendant l'avertissement.
+  const [idleDeadline, setIdleDeadline] = useState(null);
+  const lastActivity = useRef(0);
 
   const reload = useCallback(async () => {
     const current = await api('/auth/me');
@@ -59,18 +66,31 @@ export default function AuthProvider({ children }) {
   // Un renouvellement refusé ailleurs (autre onglet, session révoquée) ferme celle-ci.
   useEffect(() => onSessionEnd(forget), [forget]);
 
+  const stayActive = useCallback(() => {
+    lastActivity.current = Date.now();
+    setIdleDeadline(null);
+  }, []);
+
   useEffect(() => {
     if (!account) return undefined;
-    let last = Date.now();
+    lastActivity.current = Date.now();
     const touch = () => {
-      last = Date.now();
+      lastActivity.current = Date.now();
     };
     ACTIVITY.forEach((name) => window.addEventListener(name, touch, { passive: true }));
+    const limit = account.role === 'patient' ? IDLE_LIMIT : STAFF_IDLE_LIMIT;
     const timer = setInterval(() => {
-      if (Date.now() - last > IDLE_LIMIT) logOut();
-    }, 30 * 1000);
+      const deadline = lastActivity.current + limit;
+      if (Date.now() > deadline) {
+        setIdleDeadline(null);
+        logOut();
+      } else {
+        setIdleDeadline(Date.now() > deadline - IDLE_WARNING ? deadline : null);
+      }
+    }, 1000);
     return () => {
       clearInterval(timer);
+      setIdleDeadline(null);
       ACTIVITY.forEach((name) => window.removeEventListener(name, touch));
     };
   }, [account, logOut]);
@@ -79,8 +99,8 @@ export default function AuthProvider({ children }) {
     let status = 'anonymous';
     if (restoring) status = 'loading';
     else if (account) status = account.mfa_required ? 'mfa' : 'ready';
-    return { status, account, logIn, logOut, reload };
-  }, [restoring, account, logIn, logOut, reload]);
+    return { status, account, logIn, logOut, reload, idleDeadline, stayActive };
+  }, [restoring, account, logIn, logOut, reload, idleDeadline, stayActive]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

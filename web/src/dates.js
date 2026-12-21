@@ -96,3 +96,53 @@ export function dayParts(day, language) {
 export function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** « 18 déc. 2026 » : pour un historique qui couvre plusieurs années. */
+export function formatDate(day, language) {
+  return new Intl.DateTimeFormat(locale(language), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/** Âge en années révolues, à la date du jour de la clinique. */
+export function ageOn(birthDate, today = clinicToday()) {
+  const [year, month, day] = birthDate.split('-').map(Number);
+  const [nowYear, nowMonth, nowDay] = today.split('-').map(Number);
+  const birthdayPassed = nowMonth > month || (nowMonth === month && nowDay >= day);
+  return nowYear - year - (birthdayPassed ? 0 : 1);
+}
+
+/** Décalage de la clinique à cet instant, par exemple « -05:00 » l'hiver et « -04:00 » l'été. */
+function clinicOffset(date) {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, timeZoneName: 'longOffset' })
+    .formatToParts(date)
+    .find((part) => part.type === 'timeZoneName').value;
+  return name === 'GMT' ? '+00:00' : name.slice(3);
+}
+
+const offsetMinutes = (offset) => {
+  const [hours, minutes] = offset.slice(1).split(':').map(Number);
+  return (offset[0] === '-' ? -1 : 1) * (hours * 60 + minutes);
+};
+
+/** Date AAAA-MM-JJ et heure HH:MM de la clinique, en instant ISO 8601 avec son décalage. */
+export function clinicInstant(day, time) {
+  const asUtc = new Date(`${day}T${time}:00Z`).getTime();
+  // Le décalage dépend de l'instant lui-même : une seconde estimation suit le changement d'heure.
+  const first = clinicOffset(new Date(asUtc));
+  const offset = clinicOffset(new Date(asUtc - offsetMinutes(first) * 60_000));
+  return `${day}T${time}:00${offset}`;
+}
+
+/** Heure HH:MM de la clinique pour un instant. */
+export function clinicClock(instant) {
+  return new Intl.DateTimeFormat('en-CA', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: TIMEZONE,
+  }).format(new Date(instant));
+}

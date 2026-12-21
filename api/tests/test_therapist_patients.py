@@ -128,6 +128,8 @@ def test_history_shows_every_visit_of_a_patient_in_care(api, session, clinic):
         "completed",
     ]
     assert body["items"][2]["therapist_name"] == "Lea Fictif"
+    # Seuls les rendez-vous de Paul sont les siens : lui seul en écrit la note.
+    assert [v["mine"] for v in body["items"]] == [True, True, False, True]
     assert actions(session) == ["patient.history_read"]
 
 
