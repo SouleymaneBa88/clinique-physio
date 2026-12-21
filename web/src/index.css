@@ -4972,6 +4972,155 @@ main:has(> .portal) {
   }
 }
 
+.staff-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.staff-card-action {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--lime);
+}
+
+.staff-assigned {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-weight: 500;
+  color: var(--lime);
+}
+
+.assign-form {
+  display: grid;
+  gap: 24px;
+}
+
+.assign-replace {
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--lime-100);
+  border-radius: 16px;
+}
+
+.assign-items,
+.assign-library {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assign-item {
+  padding: 16px 0;
+  border-top: 1px solid var(--sage-200);
+}
+
+.assign-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.assign-item-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.assign-tool {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--sage-50);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.assign-tool:hover:not(:disabled) {
+  background: var(--sage-100);
+}
+
+.assign-tool:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.assign-doses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.assign-dose label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.assign-dose input,
+.assign-notes-input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.assign-notes-input {
+  min-height: 110px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.assign-dose input[aria-invalid] {
+  border-color: var(--error);
+}
+
+.assign-dose input:focus-visible,
+.assign-notes-input:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.assign-library {
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.assign-library li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--sage-200);
+}
+
+.assign-library small {
+  display: block;
+  color: var(--muted);
+}
+
+.assign-library .button {
+  flex: none;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+}
+
 @media (width < 1040px) {
   .staff-grid {
     grid-template-columns: minmax(0, 1fr);

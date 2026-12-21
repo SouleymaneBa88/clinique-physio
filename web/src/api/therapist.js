@@ -122,3 +122,39 @@ export function useNoteActions(patientId, appointmentId) {
     }),
   };
 }
+
+// Au-delà, la bibliothèque n'est pas chargée en entier : 10 pages de 50 exercices.
+const MAX_LIBRARY_PAGES = 10;
+
+/** Bibliothèque d'exercices proposés, toutes les pages, par nom. */
+export function useExerciseLibrary() {
+  return useQuery({
+    queryKey: ['therapist', 'exercises'],
+    queryFn: async ({ signal }) => {
+      const items = [];
+      for (let page = 0; page < MAX_LIBRARY_PAGES; page += 1) {
+        const data = await api(
+          `/therapist/exercises?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`,
+          { signal },
+        );
+        items.push(...data.items);
+        if (data.items.length === 0 || items.length >= data.total) break;
+      }
+      return items;
+    },
+    staleTime: 10 * 60 * 1000,
+  });
+}
+
+/** Nouveau programme pour un patient suivi ; il remplace le programme en cours pour le patient. */
+export function useAssignProgram(patientId) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (program) => {
+      if (!isId(patientId)) throw new Error('identifiant invalide');
+      return api(`/therapist/patients/${patientId}/programs`, { method: 'POST', body: program });
+    },
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: ['therapist', 'patient', patientId, 'programs'] }),
+  });
+}

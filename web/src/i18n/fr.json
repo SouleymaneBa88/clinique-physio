@@ -570,7 +570,11 @@
       "frequency_one": "{{count}} fois par semaine",
       "frequency_other": "{{count}} fois par semaine",
       "olderPrograms_one": "{{count}} programme précédent",
-      "olderPrograms_other": "{{count}} programmes précédents"
+      "olderPrograms_other": "{{count}} programmes précédents",
+      "newProgram": "Nouveau programme",
+      "editProgram": "Modifier",
+      "editProgramLabel": "Modifier le programme : un nouveau programme le remplacera",
+      "assigned": "Programme attribué. Le patient le voit dès sa date de début."
     },
     "session": {
       "title": "Note de séance",
@@ -633,6 +637,46 @@
     "idle": {
       "message": "Session inactive : déconnexion dans {{minutes}} min {{seconds}} s. Un brouillon en cours est enregistré.",
       "stay": "Rester connecté"
+    },
+    "program": {
+      "title": "Nouveau programme",
+      "replaces": "Le nouveau programme remplacera celui en cours dès sa date de début. Il part du programme précédent : ajustez-le.",
+      "dropped_one": "{{count}} exercice retiré de la bibliothèque n’a pas été repris.",
+      "dropped_other": "{{count}} exercices retirés de la bibliothèque n’ont pas été repris.",
+      "chosen": "Exercices ({{count}} sur {{max}})",
+      "empty": "Aucun exercice. Ajoutez-en depuis la bibliothèque.",
+      "sets": "Séries",
+      "reps": "Répétitions",
+      "frequency": "Fois par semaine",
+      "up": "Monter {{name}}",
+      "down": "Descendre {{name}}",
+      "remove": "Retirer {{name}}",
+      "library": "Bibliothèque d’exercices",
+      "search": "Rechercher un exercice",
+      "noMatch": "Aucun exercice ne correspond.",
+      "full": "Un programme compte au plus {{max}} exercices.",
+      "add": "Ajouter",
+      "addLabel": "Ajouter {{name}}",
+      "addedShort": "Ajouté",
+      "added": "{{name}} est déjà dans le programme",
+      "period": "Période et consignes",
+      "startDate": "Début",
+      "weeks": "Durée en semaines",
+      "weeksHint": "De 1 à 52 semaines.",
+      "until": "Jusqu’au {{date}} inclus.",
+      "notes": "Consignes au patient (facultatif)",
+      "notesHint": "{{count}} / {{max}} caractères. Le patient les lit avec ses exercices.",
+      "submit": "Attribuer le programme",
+      "cancel": "Annuler",
+      "errors": {
+        "noItem": "Ajoutez au moins un exercice.",
+        "startDate": "Choisissez une date entre aujourd’hui et le {{date}}.",
+        "weeks": "Indiquez une durée de 1 à 52 semaines.",
+        "dose": "Séries de 1 à 10, répétitions de 1 à 100, et de 1 à 14 fois par semaine.",
+        "fix": "Corrigez les champs signalés.",
+        "unknown_exercise": "Un exercice vient d’être retiré de la bibliothèque. Rechargez la page.",
+        "invalid_input": "L’API a refusé une valeur : vérifiez la date, la durée et les doses."
+      }
     }
   }
 }

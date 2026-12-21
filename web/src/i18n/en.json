@@ -570,7 +570,11 @@
       "frequency_one": "once a week",
       "frequency_other": "{{count}} times a week",
       "olderPrograms_one": "{{count}} earlier program",
-      "olderPrograms_other": "{{count}} earlier programs"
+      "olderPrograms_other": "{{count}} earlier programs",
+      "newProgram": "New program",
+      "editProgram": "Edit",
+      "editProgramLabel": "Edit the program: a new program will replace it",
+      "assigned": "Program assigned. The patient sees it from its start date."
     },
     "session": {
       "title": "Session note",
@@ -633,6 +637,46 @@
     "idle": {
       "message": "Inactive session: logging out in {{minutes}} min {{seconds}} s. Any draft in progress is saved.",
       "stay": "Stay logged in"
+    },
+    "program": {
+      "title": "New program",
+      "replaces": "The new program will replace the current one from its start date. It starts from the previous program: adjust it.",
+      "dropped_one": "{{count}} exercise removed from the library was left out.",
+      "dropped_other": "{{count}} exercises removed from the library were left out.",
+      "chosen": "Exercises ({{count}} of {{max}})",
+      "empty": "No exercises yet. Add some from the library.",
+      "sets": "Sets",
+      "reps": "Reps",
+      "frequency": "Times a week",
+      "up": "Move {{name}} up",
+      "down": "Move {{name}} down",
+      "remove": "Remove {{name}}",
+      "library": "Exercise library",
+      "search": "Search exercises",
+      "noMatch": "No exercise matches.",
+      "full": "A program has at most {{max}} exercises.",
+      "add": "Add",
+      "addLabel": "Add {{name}}",
+      "addedShort": "Added",
+      "added": "{{name}} is already in the program",
+      "period": "Period and instructions",
+      "startDate": "Start",
+      "weeks": "Length in weeks",
+      "weeksHint": "From 1 to 52 weeks.",
+      "until": "Until {{date}}, inclusive.",
+      "notes": "Instructions for the patient (optional)",
+      "notesHint": "{{count}} / {{max}} characters. The patient reads them with the exercises.",
+      "submit": "Assign the program",
+      "cancel": "Cancel",
+      "errors": {
+        "noItem": "Add at least one exercise.",
+        "startDate": "Choose a date between today and {{date}}.",
+        "weeks": "Enter a length of 1 to 52 weeks.",
+        "dose": "Sets from 1 to 10, reps from 1 to 100, and 1 to 14 times a week.",
+        "fix": "Fix the highlighted fields.",
+        "unknown_exercise": "An exercise was just removed from the library. Reload the page.",
+        "invalid_input": "The API refused a value: check the date, length and doses."
+      }
     }
   }
 }
