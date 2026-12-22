@@ -11,8 +11,11 @@ export function useAuth() {
 }
 
 export const THERAPIST_HOME = '/espace-therapeute';
+export const ADMIN_HOME = '/administration';
 
-/** Page d'arrivée d'un compte : l'espace thérapeute, sinon « Mon espace ». */
+/** Page d'arrivée d'un compte : son espace du personnel, sinon « Mon espace ». */
 export function accountHome(account) {
-  return account?.role === 'therapist' ? THERAPIST_HOME : '/compte';
+  if (account?.role === 'therapist') return THERAPIST_HOME;
+  if (account?.role === 'admin') return ADMIN_HOME;
+  return '/compte';
 }

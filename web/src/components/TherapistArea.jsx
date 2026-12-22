@@ -2,17 +2,39 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 
-import { THERAPIST_HOME, useAuth } from '../auth/context.js';
+import { ADMIN_HOME, THERAPIST_HOME, useAuth } from '../auth/context.js';
 import Icon from './Icon.jsx';
 import Loading from './Loading.jsx';
 import Logo from './Logo.jsx';
 import { usePageHeading } from './Page.jsx';
+
+// Menu de chaque espace du personnel : adresse, icône et titre de la page.
+const THERAPIST_LINKS = [
+  { to: THERAPIST_HOME, icon: 'calendar', label: 'staff.schedule.title', end: true },
+  { to: `${THERAPIST_HOME}/patients`, icon: 'user', label: 'staff.patients.title' },
+  { to: `${THERAPIST_HOME}/disponibilites`, icon: 'clock', label: 'staff.availability.title' },
+  { to: `${THERAPIST_HOME}/exercices`, icon: 'run', label: 'staff.exercises.title' },
+];
+const ADMIN_LINKS = [
+  { to: `${ADMIN_HOME}/services`, icon: 'tag', label: 'admin.services.title' },
+  { to: `${ADMIN_HOME}/personnel`, icon: 'user', label: 'admin.staff.title' },
+  { to: `${ADMIN_HOME}/salles`, icon: 'door', label: 'admin.rooms.title' },
+];
 
 /**
  * Cadre de l'espace thérapeute : barre latérale et contenu. Rien n'est gardé dans le
  * navigateur : les dossiers restent en mémoire et partent à la déconnexion.
  */
 export default function TherapistArea() {
+  return <StaffArea role="therapist" links={THERAPIST_LINKS} />;
+}
+
+/** Cadre de l'administration de la clinique (B-ADM-01). */
+export function AdminArea() {
+  return <StaffArea role="admin" links={ADMIN_LINKS} />;
+}
+
+function StaffArea({ role, links }) {
   const { t } = useTranslation();
   const { status, account } = useAuth();
   const location = useLocation();
@@ -20,13 +42,13 @@ export default function TherapistArea() {
   if (status === 'loading') return <Loading />;
   if (status !== 'ready')
     return <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
-  if (account.role !== 'therapist') return <Navigate to="/compte" replace />;
+  if (account.role !== role) return <Navigate to="/compte" replace />;
   return (
     <div className="staff">
       <a className="skip-link" href="#contenu">
         {t('nav.skip')}
       </a>
-      <Sidebar account={account} />
+      <Sidebar account={account} links={links} />
       <main id="contenu" className="staff-main" tabIndex={-1}>
         <Outlet />
       </main>
@@ -68,7 +90,7 @@ function IdleCountdown({ deadline }) {
   );
 }
 
-function Sidebar({ account }) {
+function Sidebar({ account, links }) {
   const { t, i18n } = useTranslation();
   const { logOut } = useAuth();
   const otherLanguage = i18n.language === 'fr' ? 'en' : 'fr';
@@ -81,30 +103,14 @@ function Sidebar({ account }) {
       </Link>
       <nav aria-label={t('staff.nav')}>
         <ul className="staff-nav">
-          <li>
-            <NavLink to={THERAPIST_HOME} end>
-              <Icon name="calendar" size={18} />
-              {t('staff.schedule.title')}
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to={`${THERAPIST_HOME}/patients`}>
-              <Icon name="user" size={18} />
-              {t('staff.patients.title')}
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to={`${THERAPIST_HOME}/disponibilites`}>
-              <Icon name="clock" size={18} />
-              {t('staff.availability.title')}
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to={`${THERAPIST_HOME}/exercices`}>
-              <Icon name="run" size={18} />
-              {t('staff.exercises.title')}
-            </NavLink>
-          </li>
+          {links.map((link) => (
+            <li key={link.to}>
+              <NavLink to={link.to} end={link.end}>
+                <Icon name={link.icon} size={18} />
+                {t(link.label)}
+              </NavLink>
+            </li>
+          ))}
         </ul>
       </nav>
       <div className="staff-account">
@@ -114,7 +120,7 @@ function Sidebar({ account }) {
           </span>
           <span>
             {name}
-            <small>{t('roles.therapist')}</small>
+            <small>{t(`roles.${account.role}`)}</small>
           </span>
         </p>
         <div className="staff-actions">
