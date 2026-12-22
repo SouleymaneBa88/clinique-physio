@@ -16,9 +16,12 @@ const THERAPIST_LINKS = [
   { to: `${THERAPIST_HOME}/exercices`, icon: 'run', label: 'staff.exercises.title' },
 ];
 const ADMIN_LINKS = [
+  { to: ADMIN_HOME, icon: 'grid', label: 'admin.dashboard.title', end: true },
   { to: `${ADMIN_HOME}/services`, icon: 'tag', label: 'admin.services.title' },
   { to: `${ADMIN_HOME}/personnel`, icon: 'user', label: 'admin.staff.title' },
   { to: `${ADMIN_HOME}/salles`, icon: 'door', label: 'admin.rooms.title' },
+  { to: `${ADMIN_HOME}/rapports`, icon: 'chart', label: 'admin.reports.title' },
+  { to: `${ADMIN_HOME}/journal`, icon: 'shield', label: 'admin.audit.title' },
 ];
 
 /**
@@ -29,7 +32,7 @@ export default function TherapistArea() {
   return <StaffArea role="therapist" links={THERAPIST_LINKS} />;
 }
 
-/** Cadre de l'administration de la clinique (B-ADM-01). */
+/** Cadre de l'administration de la clinique (B-ADM-01 à B-ADM-03). */
 export function AdminArea() {
   return <StaffArea role="admin" links={ADMIN_LINKS} />;
 }

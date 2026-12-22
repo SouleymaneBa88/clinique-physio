@@ -261,7 +261,8 @@
     "own_account": "You cannot change your own role or deactivate your own account.",
     "service_not_found": "This service no longer exists. Reload the page.",
     "room_not_found": "This room no longer exists. Reload the page.",
-    "staff_not_found": "This account no longer exists or is deactivated."
+    "staff_not_found": "This account no longer exists or is deactivated.",
+    "invalid_period": "Choose a period of at most one year, starting before it ends."
   },
   "privacy": {
     "title": "Privacy policy",
@@ -916,6 +917,159 @@
       "badEmail": "Enter a valid email address.",
       "profileRequired": "Enter the therapist's first name, last name and licence number.",
       "languageRequired": "Choose at least one language spoken."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "week": "Week of {{day}}",
+      "appointments": "Appointments",
+      "change": {
+        "week": "{{change}} compared with last week",
+        "period": "{{change}} compared with the previous period"
+      },
+      "occupation": "Occupancy",
+      "occupationDetail": "of offered time",
+      "lateCancellations": "Late cancellations",
+      "lateDetail_one": "{{count}} within 24 h · deposit kept",
+      "lateDetail_other": "{{count}} within 24 h · deposit kept",
+      "noShows": "No-shows",
+      "noShowDetail_one": "{{count}} patient did not come",
+      "noShowDetail_other": "{{count}} patients did not come",
+      "weeks": "Appointments per week",
+      "weeksIntro": "The last 8 weeks, this one included.",
+      "weeksSummary_one": "Appointments over {{count}} week: {{low}}",
+      "weeksSummary_other": "Appointments over {{count}} weeks, from {{low}} to {{high}}",
+      "byTherapist": "Occupancy by therapist",
+      "byTherapistIntro": "Booked hours over offered hours this week, time off deducted.",
+      "noTherapist": "No active therapist.",
+      "noAvailability": "No availability offered"
+    },
+    "reports": {
+      "title": "Reports",
+      "period": "From {{from}} to {{to}} · aggregated data, no patient names",
+      "from": "From",
+      "to": "To",
+      "show": "Show",
+      "badPeriod": "Choose a start date before the end date.",
+      "hours_one": "{{value}} h",
+      "hours_other": "{{value}} h",
+      "cancellations_one": "{{count}} cancellation in the period ({{rate}} of bookings).",
+      "cancellations_other": "{{count}} cancellations in the period ({{rate}} of bookings).",
+      "revenue": "Revenue",
+      "revenueLines": {
+        "deposits": "Online deposits",
+        "clinic": "Paid at the clinic",
+        "refunds": "Refunds",
+        "net": "Net total"
+      },
+      "revenueNote": "Successful payments made during the period, whatever the appointment date.",
+      "therapist": "Therapist",
+      "booked": "Booked",
+      "offered": "Offered"
+    },
+    "audit": {
+      "title": "Audit log",
+      "intro": "Who did what, on which record, and when. Read-only, with no clinical content; every look at the log is itself recorded.",
+      "all": "Full log",
+      "empty": "No entries for these filters.",
+      "unusualTitle": "Unusual access:",
+      "unusualText_one": "the account “{{email}}” opened {{count}} patient record in {{minutes}} min, on {{day}} from {{start}} to {{end}}.",
+      "unusualText_other": "the account “{{email}}” opened {{count}} patient records in {{minutes}} min, on {{day}} from {{start}} to {{end}}.",
+      "examine": "Review",
+      "time": "Time",
+      "user": "User",
+      "action": "Action",
+      "patient": "Patient",
+      "origin": "App · IP",
+      "system": "System",
+      "apps": {
+        "web": "Web",
+        "mobile": "Mobile",
+        "desktop": "Desktop"
+      },
+      "everyone": "Everyone",
+      "allActions": "All actions",
+      "patientId": "Patient record ID",
+      "badPatient": "The record ID is incomplete: copy all of it.",
+      "reset": "Clear filters",
+      "pages": "Log pages",
+      "previous": "Previous",
+      "next": "Next",
+      "range": "{{first}} to {{last}} of {{total}}",
+      "actionNames": {
+        "admin": {
+          "audit_read": "Audit log viewed",
+          "report_read": "Report viewed",
+          "service_created": "Service created",
+          "service_updated": "Service updated",
+          "service_deactivated": "Service deactivated",
+          "service_deleted": "Service deleted",
+          "room_created": "Room created",
+          "room_updated": "Room renamed",
+          "room_deactivated": "Room deactivated",
+          "room_deleted": "Room deleted",
+          "account_deactivated": "Account deactivated",
+          "account_reactivated": "Account reactivated",
+          "invitation_sent": "Invitation sent",
+          "therapist_updated": "Therapist profile updated",
+          "staff_created": {
+            "admin": "Admin account created",
+            "receptionist": "Front desk account created",
+            "therapist": "Therapist account created"
+          },
+          "role_changed": {
+            "admin": "Role changed: admin",
+            "receptionist": "Role changed: front desk",
+            "therapist": "Role changed: therapist"
+          }
+        },
+        "note": {
+          "list": "Clinical notes listed",
+          "read": "Clinical note read",
+          "sign": "Note signed",
+          "update": "Note updated",
+          "read_denied": "Clinical note refused"
+        },
+        "appointment": {
+          "hold": "Slot held"
+        },
+        "payment": {
+          "start": "Payment started",
+          "none": "Appointment without deposit"
+        },
+        "care": {
+          "assign": "Patient assigned",
+          "unassign": "Assignment removed"
+        },
+        "program": {
+          "assign": "Program assigned"
+        },
+        "desk": {
+          "patient_search": "Patient search",
+          "schedule_read": "Front desk schedule read"
+        },
+        "therapist": {
+          "patients_read": "Own patient list",
+          "schedule_read": "Own schedule read"
+        },
+        "availability": {
+          "replace": "Schedule changed",
+          "add_absence": "Time off added",
+          "remove_absence": "Time off removed"
+        },
+        "auth": {
+          "login": "Sign-in",
+          "login_failed": "Sign-in refused",
+          "logout": "Sign-out",
+          "account_locked": "Account locked",
+          "mfa_verified": "Two-step code accepted",
+          "mfa_failed": "Two-step code refused",
+          "mfa_enabled": "Two-step turned on",
+          "mfa_disabled": "Two-step turned off",
+          "token_reused": "Session token reused",
+          "password_reset": "Password changed by link",
+          "password_reset_requested": "Password link requested"
+        }
+      }
     }
   }
 }
