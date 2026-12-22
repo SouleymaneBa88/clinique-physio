@@ -275,3 +275,22 @@ describe('personnel', () => {
     expect(screen.queryByRole('checkbox', { name: fr.admin.staff.activeAccount })).toBeNull();
   });
 });
+
+describe('mon compte du personnel', () => {
+  test('un administrateur retrouve l’administration depuis Mon compte', async () => {
+    stubApi({ ...AUTH, 'GET /admin/services': [200, [service(1)]] });
+    renderApp('/compte');
+
+    await user().click(await screen.findByRole('link', { name: fr.account.space.admin }));
+
+    expect(await screen.findByRole('heading', { name: fr.admin.services.title })).toBeVisible();
+  });
+
+  test('l’accueil, sans espace web, n’a pas ce lien', async () => {
+    stubApi({ ...AUTH, 'GET /auth/me': [200, { ...ADMIN, role: 'receptionist' }] });
+    renderApp('/compte');
+
+    expect(await screen.findByText(fr.roles.receptionist)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Aller à/ })).toBeNull();
+  });
+});

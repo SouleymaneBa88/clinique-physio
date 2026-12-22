@@ -204,7 +204,11 @@
     "mfaOn": "Activée : un code est demandé à chaque connexion.",
     "mfaOff": "Désactivée. Elle protège votre compte si votre mot de passe est volé.",
     "mfaEnable": "Activer",
-    "mfaDisable": "Désactiver"
+    "mfaDisable": "Désactiver",
+    "space": {
+      "therapist": "Aller à l’espace thérapeute",
+      "admin": "Aller à l’administration"
+    }
   },
   "roles": {
     "patient": "Patient",
