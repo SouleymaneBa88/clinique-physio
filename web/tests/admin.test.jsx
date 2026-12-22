@@ -57,14 +57,21 @@ const user = () => userEvent.setup();
 const row = (name) => screen.getByRole('rowheader', { name: new RegExp(name) }).closest('tr');
 
 describe('espace administration', () => {
-  test('un administrateur arrive sur les services, avec le menu de la maquette', async () => {
+  test('la page des services s’ouvre depuis le menu de la maquette', async () => {
     stubApi({ ...AUTH, 'GET /admin/services': [200, [service(1)]] });
 
-    renderApp('/administration');
+    renderApp('/administration/services');
 
     expect(await screen.findByRole('heading', { name: fr.admin.services.title })).toBeVisible();
     const menu = screen.getByRole('navigation', { name: fr.staff.nav });
-    for (const title of [fr.admin.services.title, fr.admin.staff.title, fr.admin.rooms.title]) {
+    for (const title of [
+      fr.admin.dashboard.title,
+      fr.admin.services.title,
+      fr.admin.staff.title,
+      fr.admin.rooms.title,
+      fr.admin.reports.title,
+      fr.admin.audit.title,
+    ]) {
       expect(within(menu).getByRole('link', { name: title })).toBeInTheDocument();
     }
     expect(screen.getByText(fr.roles.admin)).toBeInTheDocument();
@@ -278,12 +285,32 @@ describe('personnel', () => {
 
 describe('mon compte du personnel', () => {
   test('un administrateur retrouve l’administration depuis Mon compte', async () => {
-    stubApi({ ...AUTH, 'GET /admin/services': [200, [service(1)]] });
+    stubApi({
+      ...AUTH,
+      'GET /admin/reports/activity': [
+        200,
+        {
+          appointments: 0,
+          previous_appointments: 0,
+          cancellations: 0,
+          late_cancellations: 0,
+          no_shows: 0,
+          cancellation_rate: null,
+          no_show_rate: null,
+          occupation_rate: null,
+          weeks: [],
+          therapists: [],
+          revenue: { deposits_cents: 0, clinic_payments_cents: 0, refunds_cents: 0, net_cents: 0 },
+        },
+      ],
+      'GET /admin/audit/alerts': [200, []],
+      'GET /admin/audit': [200, { items: [], total: 0, limit: 6, offset: 0 }],
+    });
     renderApp('/compte');
 
     await user().click(await screen.findByRole('link', { name: fr.account.space.admin }));
 
-    expect(await screen.findByRole('heading', { name: fr.admin.services.title })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: fr.admin.dashboard.title })).toBeVisible();
   });
 
   test('l’accueil, sans espace web, n’a pas ce lien', async () => {

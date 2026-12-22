@@ -5665,3 +5665,884 @@ main:has(> .portal) {
 .account-space {
   margin-bottom: 24px;
 }
+
+/* ---------- Administration en verre dépoli (maquette « Admin ») ---------- */
+
+.staff-glass {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* Les deux disques de la maquette : le verre des cartes les laisse deviner. */
+.glass-orb {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.glass-orb-lime {
+  top: 120px;
+  right: -160px;
+  width: 460px;
+  height: 460px;
+  background: var(--lime);
+}
+
+.glass-orb-green {
+  bottom: -60px;
+  left: 30%;
+  width: 240px;
+  height: 240px;
+  background: var(--green-700);
+  opacity: 0.5;
+}
+
+.staff-glass .staff-page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 1180px;
+  padding-top: 48px;
+}
+
+.staff-glass .staff-head {
+  margin-bottom: 0;
+}
+
+.staff-kicker {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+.staff-glass .staff-head h1 {
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.staff-glass .area-intro {
+  max-width: 62ch;
+}
+
+.staff-nav a[aria-current='page'] {
+  font-weight: 600;
+}
+
+.staff-nav-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--green-950);
+  background: var(--lime);
+  border-radius: 999px;
+}
+
+.admin-freshness {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.admin-refresh {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ink);
+  cursor: pointer;
+  background: rgb(255 255 255 / 66%);
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 50%;
+  backdrop-filter: blur(16px);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.admin-refresh:hover {
+  transform: rotate(90deg);
+}
+
+.staff-glass :focus-visible:not(h1) {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* Cartes */
+
+.glass-card,
+.segmented,
+.period-dates input {
+  background: rgb(255 255 255 / 66%);
+  border: 1px solid rgb(255 255 255 / 90%);
+  backdrop-filter: blur(26px) saturate(160%);
+}
+
+.glass-card {
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 36px);
+  border-radius: 28px;
+}
+
+.glass-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.glass-card-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.glass-card-head p {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.glass-card-dark {
+  color: var(--on-dark);
+  background: var(--green-950);
+  border-color: var(--green-950);
+}
+
+.glass-card-dark .glass-card-head p {
+  color: var(--sage-200);
+}
+
+.glass-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 32px;
+}
+
+.glass-grid-inner {
+  gap: 24px 48px;
+  align-items: start;
+}
+
+.glass-empty {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--muted);
+}
+
+.glass-more {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.glass-more:hover {
+  text-decoration: underline;
+}
+
+.glass-skeleton {
+  background: linear-gradient(
+    100deg,
+    rgb(255 255 255 / 35%) 30%,
+    rgb(255 255 255 / 80%) 50%,
+    rgb(255 255 255 / 35%) 70%
+  );
+  background-size: 300% 100%;
+  border-radius: 18px;
+  animation: glass-shimmer 1.4s linear infinite;
+}
+
+@keyframes glass-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-skeleton {
+    animation: none;
+  }
+
+  .admin-refresh {
+    transition: none;
+  }
+}
+
+/* Chiffres clés */
+
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-kpi {
+  min-height: 150px;
+  padding: 28px;
+  color: var(--ink);
+  background: var(--white);
+  border-radius: 24px;
+}
+
+.admin-kpi p {
+  margin: 0;
+}
+
+.admin-kpi-label {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.admin-kpi .admin-kpi-value {
+  margin: 14px 0 6px;
+  font-size: 2.375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.admin-kpi-detail {
+  font-size: 0.8125rem;
+  opacity: 0.9;
+}
+
+.admin-kpi-appointments {
+  color: var(--on-dark);
+  background: var(--green-950);
+}
+
+/* Rendez-vous par semaine */
+
+.admin-weeks {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: 10px;
+  height: 200px;
+}
+
+.admin-week {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.admin-week-value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.admin-bar {
+  width: 100%;
+  background: var(--sage-200);
+  border-radius: 8px 8px 4px 4px;
+  transition: background 0.2s;
+}
+
+.admin-week:hover .admin-bar {
+  background: var(--mint-100);
+  box-shadow: inset 0 0 0 2px var(--green-700);
+}
+
+.admin-week.is-current .admin-bar {
+  background: var(--green-950);
+}
+
+.admin-week-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Occupation par thérapeute */
+
+.admin-occupation {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-occupation li {
+  display: grid;
+  grid-template-columns: minmax(84px, 120px) minmax(0, 1fr) 48px;
+  gap: 12px;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.admin-occupation-hours li {
+  grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) 52px minmax(120px, auto);
+  padding: 4px 0;
+}
+
+.admin-occupation-detail {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-occupation-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-meter {
+  height: 10px;
+  overflow: hidden;
+  background: var(--sage-100);
+  border-radius: 6px;
+}
+
+.admin-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--green-950);
+  border-radius: 6px;
+}
+
+.admin-meter-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.admin-meter-value abbr {
+  text-decoration: none;
+}
+
+/* Alerte d'accès inhabituel */
+
+.admin-alert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  color: var(--coral-ink);
+  background: var(--peach-100);
+  border-radius: 16px;
+}
+
+.admin-alert > svg {
+  flex: none;
+}
+
+.admin-alert p {
+  flex: 1 1 320px;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.admin-alert-button {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--white);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--coral-ink);
+  border: 0;
+  border-radius: 10px;
+}
+
+.admin-alert-button:hover {
+  color: var(--white);
+  background: #8a2f0e;
+}
+
+/* Journal */
+
+.admin-audit-scroll {
+  overflow-x: auto;
+}
+
+.admin-audit {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+}
+
+.admin-audit th,
+.admin-audit td {
+  padding: 16px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--sage-200);
+}
+
+.admin-audit thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.admin-audit tbody tr {
+  transition: background 0.15s;
+}
+
+.admin-audit tbody tr:hover {
+  background: rgb(255 255 255 / 55%);
+}
+
+.admin-audit tr.admin-unusual {
+  background: #fff6ef;
+}
+
+.admin-audit .admin-audit-user,
+.admin-audit tbody th {
+  font-weight: 600;
+}
+
+.admin-audit-patient {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.admin-audit .admin-audit-origin {
+  color: var(--muted);
+}
+
+/* Filtres en pastilles */
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.filter-pill:hover {
+  border-color: var(--green-700);
+}
+
+.filter-pill select {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-width: 168px;
+  padding: 0 34px 0 14px;
+  text-align: left;
+  text-overflow: ellipsis;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: inherit;
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+}
+
+.filter-pill select:hover,
+.filter-pill select:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.filter-pill:focus-within {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.filter-pill > svg {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+
+.filter-pill.is-set {
+  color: var(--white);
+  background: var(--green-950);
+  border-color: var(--green-950);
+}
+
+.filter-pill.is-set select option {
+  color: var(--ink);
+}
+
+.filter-pill-search input {
+  min-width: 0;
+  appearance: none;
+  width: 104px;
+  height: 100%;
+  padding: 0 4px 0 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  transition: width 0.25s var(--ease-out);
+}
+
+.filter-pill-search input:focus {
+  width: 280px;
+  outline: none;
+}
+
+.filter-pill-search input::placeholder {
+  color: var(--ink);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.filter-pill.is-set input::placeholder {
+  color: var(--white);
+}
+
+.filter-pill-search button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 100%;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.filter-pills-problem {
+  flex-basis: 100%;
+}
+
+.filter-pills-problem .alert {
+  margin: 0;
+}
+
+.glass-clear,
+.pager-button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.glass-clear {
+  margin-bottom: 16px;
+}
+
+.pager-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.admin-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.admin-pager p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Périodes des rapports */
+
+.period-picker {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.segmented button {
+  height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+}
+
+.segmented button:hover {
+  background: rgb(255 255 255 / 70%);
+}
+
+.segmented button[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--white);
+  background: var(--green-950);
+}
+
+.period-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.period-dates label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.period-dates input {
+  height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+  border-radius: 10px;
+}
+
+.period-picker .alert {
+  margin: 0;
+}
+
+/* Revenus : la carte foncée, comme le registre des incidents de la maquette */
+
+.admin-revenue-net {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 24px;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.admin-revenue-net span {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--sage-200);
+}
+
+.admin-revenue {
+  margin: 0;
+  padding: 6px 16px;
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 16px;
+  backdrop-filter: blur(16px);
+}
+
+.admin-revenue > div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 0.9375rem;
+}
+
+.admin-revenue > div + div {
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+.admin-revenue dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Petits écrans : chaque ligne du journal devient une fiche. */
+
+@media (width < 760px) {
+  .glass-orb-lime {
+    top: 260px;
+    right: -260px;
+  }
+
+  .period-picker {
+    justify-items: start;
+  }
+
+  .admin-audit thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-audit,
+  .admin-audit tbody,
+  .admin-audit tr {
+    display: block;
+  }
+
+  /* Fiche compacte : qui et quand, l'action, puis rôle, dossier et origine. */
+  .admin-audit tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--sage-200);
+  }
+
+  .admin-audit tr.admin-unusual {
+    margin: 0 -8px;
+    padding-inline: 12px;
+    border-radius: 12px;
+  }
+
+  .admin-audit td,
+  .admin-audit tbody th {
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border: 0;
+  }
+
+  .admin-audit .admin-audit-user {
+    flex: 1 1 auto;
+    order: 1;
+  }
+
+  .admin-audit .admin-audit-time {
+    order: 2;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .admin-audit .admin-audit-action {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .admin-audit .admin-audit-role,
+  .admin-audit .admin-audit-record,
+  .admin-audit .admin-audit-origin {
+    order: 4;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .admin-audit .admin-audit-record::before {
+    content: attr(data-label) ' ';
+  }
+
+  .admin-audit .admin-audit-none {
+    display: none;
+  }
+
+  .filter-pill {
+    flex: 1 1 calc(50% - 4px);
+  }
+
+  .filter-pill select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .filter-pill-search input,
+  .filter-pill-search input:focus {
+    flex: 1;
+    width: 100%;
+  }
+
+  .admin-occupation-hours li {
+    grid-template-columns: minmax(0, 1fr) 52px;
+  }
+
+  .admin-occupation-hours .admin-meter {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .admin-occupation-hours .admin-occupation-detail {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .admin-weeks {
+    gap: 4px;
+  }
+
+  .admin-week-label {
+    width: min-content;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .filter-pill-search input:focus {
+    width: 200px;
+  }
+}

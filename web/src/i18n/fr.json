@@ -261,7 +261,8 @@
     "own_account": "Vous ne pouvez pas changer votre propre rôle ni désactiver votre compte.",
     "service_not_found": "Ce service n'existe plus. Rechargez la page.",
     "room_not_found": "Cette salle n'existe plus. Rechargez la page.",
-    "staff_not_found": "Ce compte n'existe plus ou est désactivé."
+    "staff_not_found": "Ce compte n'existe plus ou est désactivé.",
+    "invalid_period": "Choisissez une période d’au plus un an, dont le début précède la fin."
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -916,6 +917,187 @@
       "badEmail": "Indiquez une adresse courriel valide.",
       "profileRequired": "Indiquez le prénom, le nom et le numéro de permis du thérapeute.",
       "languageRequired": "Choisissez au moins une langue parlée."
+    },
+    "dashboard": {
+      "title": "Tableau de bord",
+      "week": "Semaine du {{day}}",
+      "appointments": "Rendez-vous",
+      "change": {
+        "week": "{{change}} par rapport à la semaine passée",
+        "period": "{{change}} par rapport à la période précédente"
+      },
+      "occupation": "Occupation",
+      "occupationDetail": "des plages offertes",
+      "lateCancellations": "Annulations tardives",
+      "lateDetail_one": "{{count}} à moins de 24 h · dépôt conservé",
+      "lateDetail_other": "{{count}} à moins de 24 h · dépôt conservé",
+      "noShows": "Absences",
+      "noShowDetail_one": "{{count}} patient absent",
+      "noShowDetail_other": "{{count}} patients absents",
+      "weeks": "Rendez-vous par semaine",
+      "weeksIntro": "Les 8 dernières semaines ; la semaine en cours en foncé.",
+      "weeksSummary_one": "Rendez-vous sur {{count}} semaine : {{low}}",
+      "weeksSummary_other": "Rendez-vous des {{count}} semaines, de {{low}} à {{high}}",
+      "byTherapist": "Occupation par thérapeute",
+      "byTherapistIntro": "Heures réservées sur heures offertes cette semaine, absences déduites.",
+      "noTherapist": "Aucun thérapeute actif.",
+      "noAvailability": "Aucune disponibilité offerte",
+      "updated": "À jour à {{time}}",
+      "refresh": "Actualiser les chiffres",
+      "weekTooltip_one": "{{count}} rendez-vous, semaine du {{day}}",
+      "weekTooltip_other": "{{count}} rendez-vous, semaine du {{day}}"
+    },
+    "reports": {
+      "title": "Rapports",
+      "period": "Du {{from}} au {{to}}",
+      "from": "Du",
+      "to": "Au",
+      "badPeriod": "Choisissez une date de début qui précède la date de fin.",
+      "hours_one": "{{value}} h",
+      "hours_other": "{{value}} h",
+      "cancellations_one": "{{count}} annulation sur la période ({{rate}} des réservations).",
+      "cancellations_other": "{{count}} annulations sur la période ({{rate}} des réservations).",
+      "revenue": "Revenus",
+      "revenueLines": {
+        "deposits": "Dépôts en ligne",
+        "clinic": "Payé à la clinique",
+        "refunds": "Remboursements",
+        "net": "Total net"
+      },
+      "revenueNote": "Paiements réussis pendant la période, quelle que soit la date du rendez-vous.",
+      "therapist": "Thérapeute",
+      "booked": "Réservé",
+      "offered": "Offert",
+      "periodLabel": "Période",
+      "occupationIntro": "Heures réservées sur heures offertes, absences déduites.",
+      "presets": {
+        "week": "Cette semaine",
+        "weeks4": "4 semaines",
+        "weeks8": "8 semaines",
+        "weeks13": "3 mois",
+        "year": "Cette année",
+        "custom": "Dates précises"
+      },
+      "hoursOf": "{{booked}} sur {{offered}}"
+    },
+    "audit": {
+      "title": "Journal d’audit",
+      "intro": "Qui a fait quoi, sur quel dossier, et quand. Lecture seule ; chaque consultation y est elle-même inscrite.",
+      "empty": "Aucune ligne pour ces filtres.",
+      "unusualTitle": "Accès inhabituel :",
+      "unusualText_one": "le compte « {{name}} » a ouvert {{count}} fiche patient en {{minutes}} minutes, {{when}} de {{start}} à {{end}}.",
+      "unusualText_other": "le compte « {{name}} » a ouvert {{count}} fiches patients en {{minutes}} minutes, {{when}} de {{start}} à {{end}}.",
+      "examine": "Examiner",
+      "time": "Heure",
+      "user": "Utilisateur",
+      "action": "Action",
+      "patient": "Patient",
+      "origin": "Application · IP",
+      "system": "Système",
+      "apps": {
+        "web": "Web",
+        "mobile": "Mobile",
+        "desktop": "Bureau"
+      },
+      "patientId": "Identifiant du dossier patient",
+      "badPatient": "L’identifiant du dossier est incomplet : copiez-le en entier.",
+      "reset": "Retirer les filtres",
+      "pages": "Pages du journal",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "range": "{{first}} à {{last}} sur {{total}}",
+      "actionNames": {
+        "admin": {
+          "audit_read": "Consultation du journal",
+          "report_read": "Consultation d’un rapport",
+          "service_created": "Service créé",
+          "service_updated": "Service modifié",
+          "service_deactivated": "Service désactivé",
+          "service_deleted": "Service supprimé",
+          "room_created": "Salle créée",
+          "room_updated": "Salle renommée",
+          "room_deactivated": "Salle désactivée",
+          "room_deleted": "Salle supprimée",
+          "account_deactivated": "Compte désactivé",
+          "account_reactivated": "Compte réactivé",
+          "invitation_sent": "Invitation envoyée",
+          "therapist_updated": "Profil de thérapeute modifié",
+          "staff_created": {
+            "admin": "Compte admin créé",
+            "receptionist": "Compte accueil créé",
+            "therapist": "Compte thérapeute créé"
+          },
+          "role_changed": {
+            "admin": "Rôle changé : admin",
+            "receptionist": "Rôle changé : accueil",
+            "therapist": "Rôle changé : thérapeute"
+          }
+        },
+        "note": {
+          "list": "Liste des notes cliniques",
+          "read": "Lecture d’une note clinique",
+          "sign": "Signature d’une note",
+          "update": "Modification d’une note",
+          "read_denied": "Note clinique refusée"
+        },
+        "appointment": {
+          "hold": "Plage retenue"
+        },
+        "payment": {
+          "start": "Paiement commencé",
+          "none": "Rendez-vous sans dépôt"
+        },
+        "care": {
+          "assign": "Patient attribué",
+          "unassign": "Attribution retirée"
+        },
+        "program": {
+          "assign": "Programme attribué"
+        },
+        "desk": {
+          "patient_search": "Recherche de patient",
+          "schedule_read": "Lecture de l’horaire de l’accueil"
+        },
+        "therapist": {
+          "patients_read": "Liste de ses patients",
+          "schedule_read": "Lecture de son horaire"
+        },
+        "availability": {
+          "replace": "Horaire modifié",
+          "add_absence": "Absence ajoutée",
+          "remove_absence": "Absence retirée"
+        },
+        "auth": {
+          "login": "Connexion",
+          "login_failed": "Connexion refusée",
+          "logout": "Déconnexion",
+          "account_locked": "Compte bloqué",
+          "mfa_verified": "Code à deux étapes accepté",
+          "mfa_failed": "Code à deux étapes refusé",
+          "mfa_enabled": "Deux étapes activées",
+          "mfa_disabled": "Deux étapes désactivées",
+          "token_reused": "Jeton de session réutilisé",
+          "password_reset": "Mot de passe changé par lien",
+          "password_reset_requested": "Lien de mot de passe demandé"
+        }
+      },
+      "badge_one": "accès inhabituel à examiner",
+      "badge_other": "accès inhabituels à examiner",
+      "today": "aujourd’hui",
+      "onDay": "le {{day}}",
+      "unusualRow": "accès inhabituel",
+      "searchPatient": "Chercher ce dossier",
+      "presets": {
+        "today": "Aujourd’hui",
+        "week": "7 derniers jours",
+        "month": "30 derniers jours",
+        "quarter": "90 derniers jours"
+      },
+      "customPeriod": "Du {{from}} au {{to}}",
+      "seeAll_one": "Voir la ligne des 7 derniers jours",
+      "seeAll_other": "Voir les {{count}} lignes des 7 derniers jours",
+      "count_one": "{{count}} ligne",
+      "count_other": "{{count}} lignes"
     }
   }
 }

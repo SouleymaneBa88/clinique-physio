@@ -3101,6 +3101,356 @@
         }
       }
     },
+    "/api/v1/admin/reports/{report}": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Lire un rapport d'activité",
+        "description": "Rendez-vous par semaine, occupation par thérapeute, annulations, absences et revenus.\n\nDonnées agrégées, sans nom de patient. Sans période : les 8 dernières semaines, celle-ci\ncomprise. Au plus un an (422 `invalid_period`).",
+        "operationId": "read_report_api_v1_admin_reports__report__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "activity",
+              "type": "string",
+              "title": "Report"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Premier jour, inclus",
+              "title": "From"
+            },
+            "description": "Premier jour, inclus"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Dernier jour, inclus",
+              "title": "To"
+            },
+            "description": "Dernier jour, inclus"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Consulter le journal d'audit",
+        "description": "Lecture seule, sans contenu clinique ; les plus récentes d'abord. Sans période : les 7\nderniers jours. `unusual` marque les lignes d'un accès inhabituel. Cette consultation\nest elle-même journalisée.",
+        "operationId": "read_audit_api_v1_admin_audit_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Premier jour, inclus",
+              "title": "From"
+            },
+            "description": "Premier jour, inclus"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Dernier jour, inclus",
+              "title": "To"
+            },
+            "description": "Dernier jour, inclus"
+          },
+          {
+            "name": "actor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auteur de l'action",
+              "title": "Actor Id"
+            },
+            "description": "Auteur de l'action"
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Dossier concerné",
+              "title": "Patient Id"
+            },
+            "description": "Dossier concerné"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AuditEntry_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit/alerts": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Repérer les accès inhabituels",
+        "description": "Un membre du personnel qui ouvre au moins 20 dossiers différents en 15 minutes.",
+        "operationId": "read_alerts_api_v1_admin_audit_alerts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Premier jour, inclus",
+              "title": "From"
+            },
+            "description": "Premier jour, inclus"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Dernier jour, inclus",
+              "title": "To"
+            },
+            "description": "Dernier jour, inclus"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnusualAccess"
+                  },
+                  "title": "Response Read Alerts Api V1 Admin Audit Alerts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit/actions": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Lister les actions présentes dans le journal",
+        "operationId": "read_actions_api_v1_admin_audit_actions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditActions"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/chat/messages": {
       "post": {
         "tags": [
@@ -3233,21 +3583,6 @@
         }
       }
     },
-    "/api/v1/admin/audit": {
-      "get": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Consulter le journal d'audit",
-        "description": "Prévu pour L3. Accès : Administrateur.",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        }
-      }
-    },
     "/api/v1/admin/privacy-requests": {
       "get": {
         "tags": [
@@ -3276,31 +3611,6 @@
             "description": "Pas encore disponible"
           }
         }
-      }
-    },
-    "/api/v1/admin/reports/{report}": {
-      "get": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Lire un rapport",
-        "description": "Prévu pour L3. Accès : Administrateur.",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        },
-        "parameters": [
-          {
-            "name": "report",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
       }
     }
   },
@@ -3423,6 +3733,111 @@
         ],
         "title": "AccountResponse"
       },
+      "ActivityReport": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "appointments": {
+            "type": "integer",
+            "title": "Appointments",
+            "description": "Rendez-vous pris : confirmés, arrivés, terminés, absences"
+          },
+          "previous_appointments": {
+            "type": "integer",
+            "title": "Previous Appointments",
+            "description": "Même durée, juste avant la période"
+          },
+          "cancellations": {
+            "type": "integer",
+            "title": "Cancellations"
+          },
+          "late_cancellations": {
+            "type": "integer",
+            "title": "Late Cancellations",
+            "description": "Annulés par le patient à moins de 24 h"
+          },
+          "no_shows": {
+            "type": "integer",
+            "title": "No Shows"
+          },
+          "cancellation_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellation Rate"
+          },
+          "no_show_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Show Rate"
+          },
+          "occupation_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupation Rate"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekCount"
+            },
+            "type": "array",
+            "title": "Weeks"
+          },
+          "therapists": {
+            "items": {
+              "$ref": "#/components/schemas/TherapistOccupation"
+            },
+            "type": "array",
+            "title": "Therapists"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/Revenue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "appointments",
+          "previous_appointments",
+          "cancellations",
+          "late_cancellations",
+          "no_shows",
+          "cancellation_rate",
+          "no_show_rate",
+          "occupation_rate",
+          "weeks",
+          "therapists",
+          "revenue"
+        ],
+        "title": "ActivityReport",
+        "description": "Données agrégées seulement : aucun nom ni identifiant de patient (B-ADM-02)."
+      },
       "AdminRoom": {
         "properties": {
           "id": {
@@ -3516,6 +3931,140 @@
           "in_use"
         ],
         "title": "AdminService"
+      },
+      "AuditActions": {
+        "properties": {
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actions"
+        ],
+        "title": "AuditActions"
+      },
+      "AuditEntry": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Email",
+            "description": "Vide pour une action du système"
+          },
+          "actor_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Role"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          },
+          "resource_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Type"
+          },
+          "client_app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client App"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          },
+          "unusual": {
+            "type": "boolean",
+            "title": "Unusual",
+            "description": "Fait partie d'un accès inhabituel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "actor_id",
+          "actor_email",
+          "actor_role",
+          "action",
+          "patient_id",
+          "resource_type",
+          "client_app",
+          "ip",
+          "unusual"
+        ],
+        "title": "AuditEntry",
+        "description": "Une ligne du journal, sans contenu clinique (B-ADM-03)."
       },
       "AvailabilityResponse": {
         "properties": {
@@ -4517,6 +5066,37 @@
           "content"
         ],
         "title": "NoteUpdate"
+      },
+      "Page_AuditEntry_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[AuditEntry]"
       },
       "Page_CarePatient_": {
         "properties": {
@@ -5535,6 +6115,36 @@
         ],
         "title": "ResetPasswordRequest"
       },
+      "Revenue": {
+        "properties": {
+          "deposits_cents": {
+            "type": "integer",
+            "title": "Deposits Cents"
+          },
+          "clinic_payments_cents": {
+            "type": "integer",
+            "title": "Clinic Payments Cents",
+            "description": "Soldes et frais encaissés à la clinique"
+          },
+          "refunds_cents": {
+            "type": "integer",
+            "title": "Refunds Cents"
+          },
+          "net_cents": {
+            "type": "integer",
+            "title": "Net Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deposits_cents",
+          "clinic_payments_cents",
+          "refunds_cents",
+          "net_cents"
+        ],
+        "title": "Revenue",
+        "description": "Paiements réussis de la période, en cents."
+      },
       "RoomInput": {
         "properties": {
           "name": {
@@ -6167,6 +6777,54 @@
         "title": "TherapistItem",
         "description": "Profil public : ni courriel, ni numéro de permis, ni identifiant de compte."
       },
+      "TherapistOccupation": {
+        "properties": {
+          "therapist_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Therapist Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "booked_minutes": {
+            "type": "integer",
+            "title": "Booked Minutes"
+          },
+          "offered_minutes": {
+            "type": "integer",
+            "title": "Offered Minutes",
+            "description": "Heures de disponibilité, moins les absences"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate",
+            "description": "De 0 à 1 ; vide sans disponibilité offerte"
+          }
+        },
+        "type": "object",
+        "required": [
+          "therapist_id",
+          "first_name",
+          "last_name",
+          "booked_minutes",
+          "offered_minutes",
+          "rate"
+        ],
+        "title": "TherapistOccupation"
+      },
       "TherapistProfile": {
         "properties": {
           "id": {
@@ -6412,6 +7070,49 @@
         ],
         "title": "TokenResponse"
       },
+      "UnusualAccess": {
+        "properties": {
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Actor Id"
+          },
+          "actor_email": {
+            "type": "string",
+            "title": "Actor Email"
+          },
+          "actor_role": {
+            "type": "string",
+            "title": "Actor Role"
+          },
+          "records": {
+            "type": "integer",
+            "title": "Records",
+            "description": "Dossiers différents ouverts"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ended At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actor_id",
+          "actor_email",
+          "actor_role",
+          "records",
+          "started_at",
+          "ended_at"
+        ],
+        "title": "UnusualAccess",
+        "description": "Un membre du personnel qui ouvre beaucoup de dossiers en peu de temps."
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -6466,6 +7167,26 @@
           "token"
         ],
         "title": "VerifyEmailRequest"
+      },
+      "WeekCount": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start",
+            "description": "Lundi de la semaine, heure de Montréal"
+          },
+          "appointments": {
+            "type": "integer",
+            "title": "Appointments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_start",
+          "appointments"
+        ],
+        "title": "WeekCount"
       },
       "WeeklyPeriod-Input": {
         "properties": {

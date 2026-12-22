@@ -2,6 +2,9 @@ import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
 import TherapistArea, { AdminArea } from './components/TherapistArea.jsx';
+import AdminAuditPage from './pages/admin/AuditPage.jsx';
+import AdminDashboardPage from './pages/admin/DashboardPage.jsx';
+import AdminReportsPage from './pages/admin/ReportsPage.jsx';
 import AdminRoomsPage from './pages/admin/RoomsPage.jsx';
 import AdminServicesPage from './pages/admin/ServicesPage.jsx';
 import StaffListPage from './pages/admin/StaffListPage.jsx';
@@ -71,10 +74,12 @@ export default function App() {
         <Route path="patients/:patientId/rendez-vous/:appointmentId" element={<SessionPage />} />
       </Route>
       <Route path="administration" element={<AdminArea />}>
-        <Route index element={<Navigate to="services" replace />} />
+        <Route index element={<AdminDashboardPage />} />
         <Route path="services" element={<AdminServicesPage />} />
         <Route path="personnel" element={<StaffListPage />} />
         <Route path="salles" element={<AdminRoomsPage />} />
+        <Route path="rapports" element={<AdminReportsPage />} />
+        <Route path="journal" element={<AdminAuditPage />} />
       </Route>
     </Routes>
   );

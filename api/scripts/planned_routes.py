@@ -14,8 +14,6 @@ PLANNED_ROUTES = [
     ("post", "/webhooks/stripe", "Recevoir un événement de paiement", "Stripe (signature)", "L2"),
     ("get", "/me/receipts/{id}.pdf", "Télécharger un reçu", PATIENT, "L3"),
     ("post", "/desk/sync", "Envoyer les actions faites hors ligne", DESK, "L3"),
-    ("get", "/admin/audit", "Consulter le journal d'audit", ADMIN, "L3"),
     ("get", "/admin/privacy-requests", "Traiter les demandes de vie privée", ADMIN, "L3"),
     ("get", "/admin/incidents", "Tenir le registre des incidents", ADMIN, "L3"),
-    ("get", "/admin/reports/{report}", "Lire un rapport", ADMIN, "L3"),
 ]

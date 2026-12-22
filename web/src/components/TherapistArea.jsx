@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 
+import { useAuditAlerts } from '../api/reports.js';
 import { ADMIN_HOME, THERAPIST_HOME, useAuth } from '../auth/context.js';
 import Icon from './Icon.jsx';
 import Loading from './Loading.jsx';
@@ -16,9 +17,12 @@ const THERAPIST_LINKS = [
   { to: `${THERAPIST_HOME}/exercices`, icon: 'run', label: 'staff.exercises.title' },
 ];
 const ADMIN_LINKS = [
+  { to: ADMIN_HOME, icon: 'grid', label: 'admin.dashboard.title', end: true },
   { to: `${ADMIN_HOME}/services`, icon: 'tag', label: 'admin.services.title' },
-  { to: `${ADMIN_HOME}/personnel`, icon: 'user', label: 'admin.staff.title' },
+  { to: `${ADMIN_HOME}/personnel`, icon: 'users', label: 'admin.staff.title' },
   { to: `${ADMIN_HOME}/salles`, icon: 'door', label: 'admin.rooms.title' },
+  { to: `${ADMIN_HOME}/rapports`, icon: 'chart', label: 'admin.reports.title' },
+  { to: `${ADMIN_HOME}/journal`, icon: 'list', label: 'admin.audit.title', alerts: true },
 ];
 
 /**
@@ -29,12 +33,17 @@ export default function TherapistArea() {
   return <StaffArea role="therapist" links={THERAPIST_LINKS} />;
 }
 
-/** Cadre de l'administration de la clinique (B-ADM-01). */
+/** Cadre de l'administration de la clinique (B-ADM-01 à B-ADM-03). */
 export function AdminArea() {
-  return <StaffArea role="admin" links={ADMIN_LINKS} />;
+  const { status, account } = useAuth();
+  // Le nombre d'accès inhabituels des 7 derniers jours, en pastille sur « Journal d'audit ».
+  const alerts = useAuditAlerts({}, { enabled: status === 'ready' && account?.role === 'admin' });
+  const count = alerts.data?.length ?? 0;
+  const links = ADMIN_LINKS.map((link) => (link.alerts ? { ...link, badge: count } : link));
+  return <StaffArea role="admin" links={links} glass />;
 }
 
-function StaffArea({ role, links }) {
+function StaffArea({ role, links, glass = false }) {
   const { t } = useTranslation();
   const { status, account } = useAuth();
   const location = useLocation();
@@ -49,7 +58,13 @@ function StaffArea({ role, links }) {
         {t('nav.skip')}
       </a>
       <Sidebar account={account} links={links} />
-      <main id="contenu" className="staff-main" tabIndex={-1}>
+      <main id="contenu" className={glass ? 'staff-main staff-glass' : 'staff-main'} tabIndex={-1}>
+        {glass && (
+          <>
+            <span className="glass-orb glass-orb-lime" aria-hidden="true" />
+            <span className="glass-orb glass-orb-green" aria-hidden="true" />
+          </>
+        )}
         <Outlet />
       </main>
       <IdleWarning />
@@ -108,6 +123,15 @@ function Sidebar({ account, links }) {
               <NavLink to={link.to} end={link.end}>
                 <Icon name={link.icon} size={18} />
                 {t(link.label)}
+                {link.badge > 0 && (
+                  <span className="staff-nav-badge">
+                    {link.badge}
+                    <span className="visually-hidden">
+                      {' '}
+                      {t('admin.audit.badge', { count: link.badge })}
+                    </span>
+                  </span>
+                )}
               </NavLink>
             </li>
           ))}
@@ -143,7 +167,7 @@ function Sidebar({ account, links }) {
 }
 
 /** Une page de l'espace : retour éventuel, titre annoncé, puis le contenu. */
-export function StaffPage({ title, intro, back, aside, children }) {
+export function StaffPage({ title, kicker, intro, back, aside, children }) {
   const heading = usePageHeading(title);
 
   return (
@@ -156,6 +180,7 @@ export function StaffPage({ title, intro, back, aside, children }) {
       )}
       <div className="staff-head">
         <div>
+          {kicker && <p className="staff-kicker">{kicker}</p>}
           <h1 ref={heading} tabIndex={-1}>
             {title}
           </h1>
