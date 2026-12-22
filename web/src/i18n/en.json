@@ -380,7 +380,7 @@
       "paying": "Paying…",
       "card": "Card (Stripe, test mode)",
       "cardLoading": "Loading secure payment…",
-      "cardNote": "Your card goes straight to Stripe: the clinic never sees it. Test mode: card 4242 4242 4242 4242, any future expiry date and any code.",
+      "cardNote": "Your card goes straight to Stripe: the clinic never sees it.",
       "confirmFree": "Confirm the appointment",
       "retry": "Try again"
     },
