@@ -5571,7 +5571,8 @@ main:has(> .portal) {
   color: var(--muted);
 }
 
-.admin-row-actions {
+.staff-table .admin-row-actions {
+  width: 1%;
   text-align: right;
 }
 
@@ -5777,6 +5778,23 @@ main:has(> .portal) {
   outline-offset: 2px;
 }
 
+/* Les tableaux de Services, Personnel et Salles prennent le même verre que les cartes. */
+.staff-glass .staff-table-wrap {
+  background: rgb(255 255 255 / 66%);
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 28px;
+  backdrop-filter: blur(26px) saturate(160%);
+}
+
+.staff-glass .staff-table th,
+.staff-glass .staff-table td {
+  padding: 18px 24px;
+}
+
+.staff-glass .staff-table tbody tr:hover {
+  background: rgb(255 255 255 / 55%);
+}
+
 /* Cartes */
 
 .glass-card,
@@ -5788,6 +5806,8 @@ main:has(> .portal) {
 }
 
 .glass-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: clamp(1.25rem, 3vw, 36px);
   border-radius: 28px;
@@ -5939,9 +5959,10 @@ main:has(> .portal) {
 
 .admin-weeks {
   display: grid;
+  flex: 1;
   grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
   gap: 10px;
-  height: 200px;
+  min-height: 200px;
 }
 
 .admin-week {
