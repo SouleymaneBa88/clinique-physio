@@ -4,6 +4,8 @@ import Layout from './components/Layout.jsx';
 import TherapistArea, { AdminArea } from './components/TherapistArea.jsx';
 import AdminAuditPage from './pages/admin/AuditPage.jsx';
 import AdminDashboardPage from './pages/admin/DashboardPage.jsx';
+import AdminIncidentsPage from './pages/admin/IncidentsPage.jsx';
+import AdminPrivacyPage from './pages/admin/PrivacyPage.jsx';
 import AdminReportsPage from './pages/admin/ReportsPage.jsx';
 import AdminRoomsPage from './pages/admin/RoomsPage.jsx';
 import AdminServicesPage from './pages/admin/ServicesPage.jsx';
@@ -80,6 +82,8 @@ export default function App() {
         <Route path="salles" element={<AdminRoomsPage />} />
         <Route path="rapports" element={<AdminReportsPage />} />
         <Route path="journal" element={<AdminAuditPage />} />
+        <Route path="vie-privee" element={<AdminPrivacyPage />} />
+        <Route path="incidents" element={<AdminIncidentsPage />} />
       </Route>
     </Routes>
   );

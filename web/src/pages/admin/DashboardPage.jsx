@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useStaff } from '../../api/admin.js';
+import { useIncidents, usePrivacyRequests } from '../../api/privacy.js';
 import {
   useActivityReport,
   useAuditActions,
@@ -12,12 +13,13 @@ import {
 import { ADMIN_HOME } from '../../auth/context.js';
 import Icon from '../../components/Icon.jsx';
 import { StaffPage } from '../../components/TherapistArea.jsx';
-import { addDays, clinicToday, formatTime, mondayOf } from '../../dates.js';
+import { addDays, clinicDay, clinicToday, formatTime, mondayOf } from '../../dates.js';
 import {
   AuditFilters,
   auditPresets,
   AuditTable,
   formatLongDate,
+  formatShortDate,
   GlassCard,
   Kpis,
   KpisSkeleton,
@@ -26,6 +28,8 @@ import {
   UnusualAlert,
   WeekChart,
 } from './dashboard.jsx';
+import { IncidentSummary } from './IncidentsPage.jsx';
+import { RequestBadge } from './PrivacyPage.jsx';
 
 const RECENT_ROWS = 5;
 
@@ -91,6 +95,11 @@ export default function DashboardPage() {
       </div>
 
       <RecentAudit />
+
+      <div className="glass-grid">
+        <PrivacyCard />
+        <IncidentCard />
+      </div>
     </StaffPage>
   );
 }
@@ -143,5 +152,74 @@ function RecentAudit() {
         }
       </Loadable>
     </GlassCard>
+  );
+}
+
+const SHOWN_REQUESTS = 3;
+
+/** Les demandes liées à la vie privée à traiter, de l'échéance la plus proche. */
+function PrivacyCard() {
+  const { t, i18n } = useTranslation();
+  const requests = usePrivacyRequests('open');
+  return (
+    <GlassCard
+      id="vie-privee"
+      title={t('admin.privacy.cardTitle')}
+      aside={
+        <Link className="glass-more glass-more-head" to={`${ADMIN_HOME}/vie-privee`}>
+          {t('admin.privacy.all')}
+          <Icon name="chevronRight" size={16} />
+        </Link>
+      }
+    >
+      <Loadable query={requests} height={180}>
+        {(list) =>
+          list.length === 0 ? (
+            <p className="glass-empty">{t('admin.privacy.empty.open')}</p>
+          ) : (
+            <ul className="privacy-mini">
+              {list.slice(0, SHOWN_REQUESTS).map((request) => (
+                <li key={request.id}>
+                  <div>
+                    <p className="privacy-mini-title">
+                      {t(`admin.privacy.types.${request.type}`)} · {request.patient_name}
+                    </p>
+                    <p>
+                      {t('admin.privacy.received', {
+                        day: formatShortDate(clinicDay(request.requested_at), i18n.language),
+                      })}
+                    </p>
+                  </div>
+                  <RequestBadge request={request} />
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </Loadable>
+    </GlassCard>
+  );
+}
+
+/** Le registre des incidents, en carte foncée comme sur la maquette. */
+function IncidentCard() {
+  const { t } = useTranslation();
+  const incidents = useIncidents();
+  return (
+    <section className="glass-card glass-card-dark incident-summary" aria-labelledby="incidents">
+      <h2 id="incidents">{t('admin.incidents.title')}</h2>
+      <Loadable query={incidents} height={180}>
+        {(list) => (
+          <IncidentSummary
+            incidents={list}
+            action={
+              <Link className="incident-action" to={`${ADMIN_HOME}/incidents?nouveau`}>
+                {t('admin.incidents.new')}
+              </Link>
+            }
+          />
+        )}
+      </Loadable>
+    </section>
   );
 }

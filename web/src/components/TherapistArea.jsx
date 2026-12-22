@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 
+import { usePrivacyRequests } from '../api/privacy.js';
 import { useAuditAlerts } from '../api/reports.js';
 import { ADMIN_HOME, THERAPIST_HOME, useAuth } from '../auth/context.js';
 import Icon from './Icon.jsx';
@@ -23,6 +24,8 @@ const ADMIN_LINKS = [
   { to: `${ADMIN_HOME}/salles`, icon: 'door', label: 'admin.rooms.title' },
   { to: `${ADMIN_HOME}/rapports`, icon: 'chart', label: 'admin.reports.title' },
   { to: `${ADMIN_HOME}/journal`, icon: 'list', label: 'admin.audit.title', alerts: true },
+  { to: `${ADMIN_HOME}/vie-privee`, icon: 'shield', label: 'admin.privacy.title', requests: true },
+  { to: `${ADMIN_HOME}/incidents`, icon: 'warning', label: 'admin.incidents.title' },
 ];
 
 /**
@@ -37,9 +40,16 @@ export default function TherapistArea() {
 export function AdminArea() {
   const { status, account } = useAuth();
   // Le nombre d'accès inhabituels des 7 derniers jours, en pastille sur « Journal d'audit ».
-  const alerts = useAuditAlerts({}, { enabled: status === 'ready' && account?.role === 'admin' });
-  const count = alerts.data?.length ?? 0;
-  const links = ADMIN_LINKS.map((link) => (link.alerts ? { ...link, badge: count } : link));
+  const enabled = status === 'ready' && account?.role === 'admin';
+  const alerts = useAuditAlerts({}, { enabled });
+  // Et le nombre de demandes liées à la vie privée à traiter, sur « Vie privée ».
+  const requests = usePrivacyRequests('open', { enabled });
+  const badges = { alerts: alerts.data?.length ?? 0, requests: requests.data?.length ?? 0 };
+  const links = ADMIN_LINKS.map((link) => {
+    if (link.alerts) return { ...link, badge: badges.alerts, badgeKey: 'admin.audit.badge' };
+    if (link.requests) return { ...link, badge: badges.requests, badgeKey: 'admin.privacy.badge' };
+    return link;
+  });
   return <StaffArea role="admin" links={links} glass />;
 }
 
@@ -128,7 +138,7 @@ function Sidebar({ account, links }) {
                     {link.badge}
                     <span className="visually-hidden">
                       {' '}
-                      {t('admin.audit.badge', { count: link.badge })}
+                      {t(link.badgeKey, { count: link.badge })}
                     </span>
                   </span>
                 )}

@@ -262,7 +262,14 @@
     "service_not_found": "Ce service n'existe plus. Rechargez la page.",
     "room_not_found": "Cette salle n'existe plus. Rechargez la page.",
     "staff_not_found": "Ce compte n'existe plus ou est désactivé.",
-    "invalid_period": "Choisissez une période d’au plus un an, dont le début précède la fin."
+    "invalid_period": "Choisissez une période d’au plus un an, dont le début précède la fin.",
+    "privacy_request_open": "Une demande du même type est déjà en cours.",
+    "privacy_request_closed": "Cette demande est déjà traitée.",
+    "privacy_request_not_found": "Cette demande n'existe plus.",
+    "response_required": "Une réponse au patient est requise.",
+    "upcoming_appointments": "Ce patient a encore des rendez-vous à venir : annulez-les d'abord.",
+    "export_not_found": "L'export n'est plus disponible. Faites une nouvelle demande d'accès.",
+    "incident_not_found": "Cet incident n'existe plus."
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -286,7 +293,7 @@
     },
     "rights": {
       "title": "Vos droits",
-      "body": "Vous pouvez demander à consulter, à corriger ou à recevoir vos renseignements, ou retirer votre consentement aux communications, en vous adressant à l'accueil de la clinique."
+      "body": "Vous pouvez demander à consulter, à corriger ou à supprimer vos renseignements depuis votre compte, sous « Vie privée et sécurité ». La clinique répond dans les 30 jours. Vous pouvez aussi retirer votre consentement aux communications."
     }
   },
   "services": {
@@ -562,6 +569,41 @@
         "too_far_ahead": "Choisissez une plage dans les 60 prochains jours.",
         "initial_evaluation_required": "Ce suivi doit rester après votre évaluation initiale.",
         "too_soon": "Choisissez une plage au moins 48 h à l’avance. Pour plus tôt, appelez la clinique."
+      }
+    },
+    "requests": {
+      "title": "Vos demandes",
+      "intro": "Vous pouvez recevoir une copie de vos renseignements, les faire corriger ou les faire supprimer. La clinique vous répond par courriel dans les 30 jours.",
+      "types": {
+        "access": "Copie de mes renseignements",
+        "rectification": "Correction",
+        "deletion": "Suppression"
+      },
+      "pending": "Envoyée le {{sent}} · réponse au plus tard le {{due}}",
+      "closed": {
+        "completed": "Traitée le {{day}}",
+        "refused": "Refusée le {{day}}"
+      },
+      "download": "Télécharger mes données",
+      "ask": "Faire une demande",
+      "ask_access": "Recevoir mes renseignements",
+      "ask_rectification": "Faire corriger",
+      "ask_deletion": "Supprimer mes renseignements",
+      "alreadyOpen": "Une demande de ce type est déjà en cours.",
+      "explain": {
+        "access": "Vous recevrez un fichier avec votre compte, vos rendez-vous, vos notes signées, vos paiements et vos programmes, à télécharger ici pendant 30 jours.",
+        "rectification": "Indiquez ce qui est inexact et la bonne information.",
+        "deletion": "Votre compte sera fermé. Si vous avez été soigné à la clinique, votre dossier est conservé 5 ans (OPPQ) et vos paiements 6 ans, comme la loi l'exige."
+      },
+      "whatToFix": "Ce qu'il faut corriger",
+      "why": "Précisions (facultatif)",
+      "detailsRequired": "Indiquez ce qu'il faut corriger.",
+      "confirmDeletion": "Demander la suppression de vos renseignements ? Votre compte sera fermé une fois la demande traitée.",
+      "send": "Envoyer la demande",
+      "sent": {
+        "access": "Demande envoyée. Vous serez avisé par courriel quand vos renseignements seront prêts.",
+        "rectification": "Demande envoyée. Vous serez avisé par courriel de la correction.",
+        "deletion": "Demande envoyée. Vous serez avisé par courriel de la suppression."
       }
     }
   },
@@ -1098,6 +1140,133 @@
       "seeAll_other": "Voir les {{count}} lignes des 7 derniers jours",
       "count_one": "{{count}} ligne",
       "count_other": "{{count}} lignes"
+    },
+    "privacy": {
+      "kicker": "Loi 25",
+      "title": "Vie privée",
+      "cardTitle": "Demandes liées à la vie privée",
+      "intro": "Les demandes d'accès, de suppression ou de rectification des patients, à traiter dans les 30 jours.",
+      "badge_one": "demande à traiter",
+      "badge_other": "demandes à traiter",
+      "all": "Toutes les demandes",
+      "filter": "Afficher les demandes",
+      "states": {
+        "open": "À traiter",
+        "closed": "Traitées",
+        "all": "Toutes"
+      },
+      "count": {
+        "open_one": "{{count}} demande à traiter",
+        "open_other": "{{count}} demandes à traiter",
+        "closed_one": "{{count}} demande traitée",
+        "closed_other": "{{count}} demandes traitées",
+        "all_one": "{{count}} demande",
+        "all_other": "{{count}} demandes"
+      },
+      "empty": {
+        "open": "Aucune demande à traiter.",
+        "closed": "Aucune demande traitée pour l'instant.",
+        "all": "Aucune demande reçue."
+      },
+      "types": {
+        "access": "Accès",
+        "deletion": "Suppression",
+        "rectification": "Rectification"
+      },
+      "received": "Reçue le {{day}}",
+      "due": "réponse au plus tard le {{day}}",
+      "left_one": "{{count}} jour restant",
+      "left_other": "{{count}} jours restants",
+      "late_one": "En retard de {{count}} jour",
+      "late_other": "En retard de {{count}} jours",
+      "status": {
+        "received": "Reçue",
+        "in_progress": "En cours",
+        "completed": "Traitée",
+        "refused": "Refusée"
+      },
+      "patient": "Patient",
+      "details": "Précisions du patient",
+      "handledBy": "Traitée par",
+      "response": "Réponse envoyée",
+      "responseLabel": "Réponse au patient (envoyée par courriel)",
+      "responseRequired": "Écrivez la réponse au patient : elle est requise pour un refus ou une rectification.",
+      "confirmDeletion": "Supprimer les renseignements de ce patient ? Son compte sera fermé et cette action ne peut pas être annulée.",
+      "done": {
+        "in_progress": "La demande de {{name}} est en cours.",
+        "completed": "La demande de {{name}} est traitée ; le patient en est avisé.",
+        "refused": "La demande de {{name}} est refusée ; le patient en est avisé."
+      },
+      "blocked_one": "Ce patient a {{count}} rendez-vous à venir : annulez-le avant de supprimer ses renseignements.",
+      "blocked_other": "Ce patient a {{count}} rendez-vous à venir : annulez-les avant de supprimer ses renseignements.",
+      "keepRecord": "Le compte et les coordonnées seront effacés. Le dossier clinique est conservé 5 ans (OPPQ) et les paiements 6 ans ; le patient en sera informé.",
+      "eraseAll": "Aucun dossier clinique : le compte, les coordonnées et l'identité seront effacés.",
+      "accessHint": "Une fois la demande traitée, le patient pourra télécharger ses renseignements depuis son compte pendant 30 jours.",
+      "start": "Commencer le traitement",
+      "complete": {
+        "access": "Rendre l'export disponible",
+        "deletion": "Supprimer les renseignements",
+        "rectification": "Marquer comme rectifiée"
+      },
+      "refuse": "Refuser"
+    },
+    "incidents": {
+      "kicker": "Loi 25",
+      "title": "Incidents",
+      "summary": "Cette année",
+      "register": "Registre des incidents",
+      "intro": "Tout incident de confidentialité est consigné, même sans conséquence. Le registre est conservé et ne se vide jamais.",
+      "new": "Consigner un incident",
+      "complete": "Compléter l'incident",
+      "recorded": "L'incident est consigné au registre.",
+      "updated": "L'incident est mis à jour.",
+      "empty": "Aucun incident consigné.",
+      "thisYear_one": "incident consigné en {{year}}",
+      "thisYear_other": "incidents consignés en {{year}}",
+      "riskSummary": {
+        "low": "risque faible au plus",
+        "medium": "dont un risque modéré",
+        "high": "dont un risque élevé"
+      },
+      "pending_one": "{{count}} avis obligatoire à envoyer",
+      "pending_other": "{{count}} avis obligatoires à envoyer",
+      "measureShort": "Mesure :",
+      "risks": {
+        "low": "Risque faible",
+        "medium": "Risque modéré",
+        "high": "Risque élevé"
+      },
+      "occurredShort": "Survenu le {{when}}",
+      "discoveredShort": "découvert le {{when}}",
+      "edit": "Compléter",
+      "editNamed": "Compléter l'incident du {{day}}",
+      "categories": "Renseignements touchés",
+      "data": {
+        "identity": "Identité",
+        "contact": "Coordonnées",
+        "health": "Santé",
+        "payment": "Paiement",
+        "account": "Compte"
+      },
+      "people_one": "{{count}} personne touchée",
+      "people_other": "{{count}} personnes touchées",
+      "measures": "Mesures prises",
+      "noticeRequired": "Risque élevé : avisez la Commission d'accès à l'information et les personnes touchées, puis notez-en la date.",
+      "caiOn": "Commission avisée le {{when}}",
+      "peopleOn": "personnes avisées le {{when}}",
+      "formHint": "Décrivez ce qui s'est passé et ce qui a été fait. Vous pourrez compléter l'incident plus tard.",
+      "occurred": "Survenu le",
+      "discovered": "Découvert le",
+      "description": "Ce qui s'est passé",
+      "descriptionHint": "Au moins 10 caractères. Évitez d'y inscrire des renseignements sur un patient.",
+      "peopleLabel": "Personnes touchées (si connu)",
+      "risk": "Risque de préjudice sérieux",
+      "highRisk": "Un risque élevé oblige à aviser sans délai la Commission d'accès à l'information et les personnes touchées.",
+      "cai": "Commission avisée le",
+      "peopleNotified": "Personnes avisées le",
+      "required": "Décrivez l'incident (10 caractères au moins) et les mesures prises.",
+      "noCategory": "Cochez au moins un type de renseignement touché.",
+      "badDates": "La découverte ne peut pas précéder l'incident."
     }
   }
 }

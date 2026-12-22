@@ -98,6 +98,8 @@ const DASHBOARD = {
   'GET /admin/audit': [200, page([entry(1, { unusual: true }), entry(2)])],
   'GET /admin/staff': [200, STAFF],
   'GET /admin/audit/actions': [200, ACTIONS],
+  'GET /admin/privacy-requests': [200, []],
+  'GET /admin/incidents': [200, []],
 };
 
 describe("tableau de bord de l'administration", () => {
