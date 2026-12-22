@@ -204,7 +204,11 @@
     "mfaOn": "On: a code is required at each sign-in.",
     "mfaOff": "Off. It protects your account if your password is stolen.",
     "mfaEnable": "Turn on",
-    "mfaDisable": "Turn off"
+    "mfaDisable": "Turn off",
+    "space": {
+      "therapist": "Go to the therapist area",
+      "admin": "Go to administration"
+    }
   },
   "roles": {
     "patient": "Patient",

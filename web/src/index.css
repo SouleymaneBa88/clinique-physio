@@ -5661,3 +5661,7 @@ main:has(> .portal) {
     text-align: left;
   }
 }
+
+.account-space {
+  margin-bottom: 24px;
+}
