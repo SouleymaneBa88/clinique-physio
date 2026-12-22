@@ -1,7 +1,10 @@
 import uuid
+from datetime import timedelta
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 
+from app.core.clinic_time import clinic_today
 from app.routers.dependencies import CurrentActor, DbSession, Sender, require_role
 from app.schemas.admin import (
     AdminRoom,
@@ -13,7 +16,10 @@ from app.schemas.admin import (
     StaffMember,
     StaffUpdate,
 )
-from app.services import admin, care
+from app.schemas.fields import IsoDate
+from app.schemas.pages import Page, Paging
+from app.schemas.reports import ActivityReport, AuditActions, AuditEntry, UnusualAccess
+from app.services import admin, care, reports
 
 router = APIRouter(
     prefix="/admin", tags=["Administration"], dependencies=[Depends(require_role("admin"))]
@@ -148,3 +154,68 @@ def resend_invitation(
     tasks: BackgroundTasks,
 ) -> None:
     tasks.add_task(send, admin.resend_invitation(session, actor, user_id))
+
+
+# Tableau de bord : rapports (B-ADM-02) et journal d'audit (B-ADM-03)
+
+From = Annotated[IsoDate | None, Query(alias="from", description="Premier jour, inclus")]
+To = Annotated[IsoDate | None, Query(alias="to", description="Dernier jour, inclus")]
+
+
+@router.get("/reports/{report}", summary="Lire un rapport d'activité")
+def read_report(
+    report: Literal["activity"],
+    session: DbSession,
+    actor: CurrentActor,
+    from_day: From = None,
+    to_day: To = None,
+) -> ActivityReport:
+    """Rendez-vous par semaine, occupation par thérapeute, annulations, absences et revenus.
+
+    Données agrégées, sans nom de patient. Sans période : les 8 dernières semaines, celle-ci
+    comprise. Au plus un an (422 `invalid_period`).
+    """
+    today = clinic_today()
+    end = to_day or reports.monday(today) + timedelta(days=6)
+    start = from_day or reports.monday(today) - timedelta(weeks=7)
+    return reports.activity_report(session, actor, start, end)
+
+
+@router.get("/audit", summary="Consulter le journal d'audit")
+def read_audit(
+    session: DbSession,
+    actor: CurrentActor,
+    page: Paging,
+    from_day: From = None,
+    to_day: To = None,
+    actor_id: Annotated[uuid.UUID | None, Query(description="Auteur de l'action")] = None,
+    patient_id: Annotated[uuid.UUID | None, Query(description="Dossier concerné")] = None,
+    action: Annotated[str | None, Query(max_length=80)] = None,
+) -> Page[AuditEntry]:
+    """Lecture seule, sans contenu clinique ; les plus récentes d'abord. Sans période : les 7
+    derniers jours. `unusual` marque les lignes d'un accès inhabituel. Cette consultation
+    est elle-même journalisée."""
+    start, end = reports.default_audit_period(clinic_today())
+    filters = reports.AuditFilters(
+        start=from_day or start,
+        end=to_day or end,
+        actor_id=actor_id,
+        patient_id=patient_id,
+        action=action,
+    )
+    items, total = reports.read_audit(session, actor, filters, page.limit, page.offset)
+    return Page[AuditEntry](items=items, total=total, **page.model_dump())
+
+
+@router.get("/audit/alerts", summary="Repérer les accès inhabituels")
+def read_alerts(
+    session: DbSession, from_day: From = None, to_day: To = None
+) -> list[UnusualAccess]:
+    """Un membre du personnel qui ouvre au moins 20 dossiers différents en 15 minutes."""
+    start, end = reports.default_audit_period(clinic_today())
+    return reports.unusual_access(session, from_day or start, to_day or end)
+
+
+@router.get("/audit/actions", summary="Lister les actions présentes dans le journal")
+def read_actions(session: DbSession) -> AuditActions:
+    return AuditActions(actions=reports.audit_actions(session))
