@@ -380,7 +380,7 @@
       "paying": "Paiement en cours…",
       "card": "Carte (Stripe, mode test)",
       "cardLoading": "Chargement du paiement sécurisé…",
-      "cardNote": "La carte va directement chez Stripe : la clinique ne la voit jamais. Mode test : carte 4242 4242 4242 4242, une date d’expiration future et n’importe quel code.",
+      "cardNote": "La carte va directement chez Stripe : la clinique ne la voit jamais.",
       "confirmFree": "Confirmer le rendez-vous",
       "retry": "Réessayer"
     },
