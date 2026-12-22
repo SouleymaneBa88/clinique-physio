@@ -33,11 +33,14 @@ export default function HeldStep({ held, services, onRestart }) {
   const [stripe, setStripe] = useState(null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  // Carte envoyée à Stripe : la page attend sa réponse, même si les 10 minutes s'achèvent
+  // entre-temps. L'API accepte encore le paiement pendant le court délai de confirmation.
+  const [paying, setPaying] = useState(false);
   const language = i18n.language;
   const free = held.deposit_cents === 0;
   const service = services.find(({ id }) => id === held.service_id);
   const left = useCountdown(payment?.pay_until ?? held.hold_expires_at);
-  const expired = left <= 0 || error === 'hold_expired';
+  const expired = (left <= 0 && !paying) || error === 'hold_expired';
   const minutes = Math.floor(left / 60);
   const seconds = String(left % 60).padStart(2, '0');
 
@@ -116,7 +119,7 @@ export default function HeldStep({ held, services, onRestart }) {
             ) : (
               !error && <p className="muted">{t('booking.held.cardLoading')}</p>
             )}
-            <p className="card-note">{t('booking.held.cardNote')}</p>
+            {/* <p className="card-note">{t('booking.held.cardNote')}</p> */}
           </div>
         )}
       </section>
@@ -151,7 +154,7 @@ export default function HeldStep({ held, services, onRestart }) {
         {free ? (
           <ConfirmFree held={held} expired={expired} onError={setError} />
         ) : ready ? (
-          <PayButton held={held} onError={setError} />
+          <PayButton held={held} paying={paying} onPaying={setPaying} onError={setError} />
         ) : (
           <button type="button" className="button button-lime button-block" disabled>
             {t('booking.held.pay')}
@@ -183,17 +186,16 @@ export default function HeldStep({ held, services, onRestart }) {
 }
 
 /** Envoie la carte à Stripe, puis demande à l'API de confirmer le rendez-vous. */
-function PayButton({ held, onError }) {
+function PayButton({ held, paying, onPaying, onError }) {
   const { t } = useTranslation();
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
-  const [paying, setPaying] = useState(false);
 
   async function pay() {
     if (!stripe || !elements) return;
     onError(null);
-    setPaying(true);
+    onPaying(true);
     const result = await stripe.confirmPayment({
       elements,
       // Une carte se paie dans la page ; seule une vérification de la banque peut en sortir.
@@ -204,7 +206,7 @@ function PayButton({ held, onError }) {
       // Les messages de Stripe sur la carte sont clairs et traduits ; les autres, non.
       const shown = ['card_error', 'validation_error'].includes(result.error.type);
       onError(shown && result.error.message ? { message: result.error.message } : 'card');
-      setPaying(false);
+      onPaying(false);
       return;
     }
     try {
@@ -213,7 +215,7 @@ function PayButton({ held, onError }) {
     } catch (problem) {
       // Carte acceptée mais plage déjà libérée : l'API rembourse le dépôt.
       onError(problem.code ?? 'unknown');
-      setPaying(false);
+      onPaying(false);
     }
   }
 

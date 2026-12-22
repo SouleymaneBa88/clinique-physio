@@ -319,6 +319,54 @@ describe('payer le dépôt par carte', () => {
     expect(pays(calls).length).toBeGreaterThanOrEqual(2);
   });
 
+  test('délai écoulé pendant que Stripe vérifie la carte : la page attend sa réponse', async () => {
+    let accept;
+    stripe.confirmPayment = vi.fn(
+      () => new Promise((resolve) => (accept = () => resolve({ paymentIntent: {} }))),
+    );
+    let answer = [200, { ...STARTED, pay_until: new Date(Date.now() + 3000).toISOString() }];
+    await hold(() => answer);
+    const pay = await screen.findByRole('button', { name: fr.booking.held.pay });
+    await vi.waitFor(() => expect(pay).toBeEnabled());
+
+    await userEvent.click(pay);
+    await vi.waitFor(() => expect(screen.getByRole('timer')).toHaveTextContent(/(^|\D)0:00$/), {
+      timeout: 5000,
+    });
+
+    // Le compte à rebours est fini, mais la carte est en cours : rien n'est retiré.
+    expect(screen.queryByText(fr.booking.held.expiredTitle)).not.toBeInTheDocument();
+    expect(screen.getByTestId('champ-carte')).toBeInTheDocument();
+    expect(button(fr.booking.held.paying)).toBeDisabled();
+
+    answer = [200, CONFIRMED];
+    accept();
+    expect(await screen.findByText(fr.portal.payment.paye)).toBeInTheDocument();
+  }, 10_000);
+
+  test('carte refusée après la fin du délai : la plage est perdue', async () => {
+    let refuse;
+    stripe.confirmPayment = vi.fn(
+      () =>
+        new Promise(
+          (resolve) =>
+            (refuse = () => resolve({ error: { type: 'card_error', message: 'Refusée.' } })),
+        ),
+    );
+    await hold([200, { ...STARTED, pay_until: new Date(Date.now() + 3000).toISOString() }]);
+    const pay = await screen.findByRole('button', { name: fr.booking.held.pay });
+    await vi.waitFor(() => expect(pay).toBeEnabled());
+
+    await userEvent.click(pay);
+    await vi.waitFor(() => expect(screen.getByRole('timer')).toHaveTextContent(/(^|\D)0:00$/), {
+      timeout: 5000,
+    });
+    refuse();
+
+    expect(await screen.findByText(fr.booking.held.expiredTitle)).toBeInTheDocument();
+    expect(screen.queryByTestId('champ-carte')).not.toBeInTheDocument();
+  }, 10_000);
+
   test('carte refusée : le message de Stripe, et la plage reste retenue', async () => {
     stripe.confirmPayment = vi.fn(async () => ({
       error: { type: 'card_error', message: 'Votre carte a été refusée.' },
