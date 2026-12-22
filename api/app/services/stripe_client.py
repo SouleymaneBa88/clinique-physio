@@ -5,6 +5,7 @@ Aucune donnée de carte ne passe par l'API : le patient la saisit dans un champ 
 Stripe (Payment Element), qui l'envoie directement à Stripe.
 """
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Protocol
@@ -16,6 +17,8 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 
 TIMEOUT_SECONDS = 15
+
+logger = logging.getLogger(__name__)
 
 
 class PaymentUnavailableError(AppError):
@@ -122,7 +125,16 @@ class StripeClient:
                 raise ValueError("réponse de Stripe inattendue")
             return body
         # La réponse de Stripe n'est pas recopiée : elle pourrait contenir la requête.
+        # Le journal garde seulement le code HTTP et le genre d'erreur.
         except (httpx.HTTPError, ValueError) as error:
+            answered = isinstance(error, httpx.HTTPStatusError)
+            status = error.response.status_code if answered else None
+            # Dans le message : le journal JSON ne reprend pas les champs ajoutés.
+            logger.error(
+                "paiement indisponible : Stripe a répondu %s (%s)",
+                status or "rien",
+                type(error).__name__,
+            )
             raise PaymentUnavailableError from error
 
 
@@ -130,6 +142,7 @@ def get_payment_gateway() -> PaymentGateway:
     """Remplacée dans les tests. Sans clé, le paiement répond 503."""
     settings = get_settings()
     if settings.stripe_secret_key is None:
+        logger.error("paiement indisponible : STRIPE_SECRET_KEY absente")
         raise PaymentUnavailableError
     return StripeClient(settings.stripe_secret_key.get_secret_value(), settings.stripe_api_url)
 

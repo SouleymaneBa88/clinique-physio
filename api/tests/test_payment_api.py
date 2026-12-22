@@ -275,7 +275,9 @@ def test_stripe_injoignable_ne_change_rien(api, session, stripe, appointment, as
     assert payments_of(session, held) == []
 
 
-def test_sans_cle_stripe_le_paiement_est_indisponible(api, appointment, as_anne, monkeypatch):
+def test_sans_cle_stripe_le_paiement_est_indisponible(
+    api, appointment, as_anne, monkeypatch, caplog
+):
     monkeypatch.setattr(
         "app.services.stripe_client.get_settings", lambda: Settings(stripe_secret_key=None)
     )
@@ -284,10 +286,12 @@ def test_sans_cle_stripe_le_paiement_est_indisponible(api, appointment, as_anne,
 
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "payment_unavailable"
+    # Le journal de l'hébergeur dit quelle variable manque.
+    assert "STRIPE_SECRET_KEY absente" in caplog.text
 
 
 def test_sans_cle_publique_le_paiement_est_indisponible(
-    api, session, stripe, appointment, as_anne, monkeypatch
+    api, session, stripe, appointment, as_anne, monkeypatch, caplog
 ):
     monkeypatch.setattr(
         "app.services.payments.get_settings", lambda: Settings(stripe_publishable_key=None)
@@ -296,6 +300,7 @@ def test_sans_cle_publique_le_paiement_est_indisponible(
 
     assert api.post(url(held), headers=as_anne).status_code == 503
     assert stripe.created == []
+    assert "STRIPE_PUBLISHABLE_KEY absente" in caplog.text
     session.refresh(held)
     assert held.status == "held"
 
@@ -365,14 +370,19 @@ def test_le_client_cree_un_paiement_par_carte(monkeypatch):
     }
 
 
-def test_une_erreur_de_stripe_devient_503(monkeypatch):
+def test_une_erreur_de_stripe_devient_503(monkeypatch, caplog):
     def refused(method, address, **options):
-        return httpx.Response(402, json={"error": {}}, request=httpx.Request(method, address))
+        body = {"error": {"message": "carte du patient"}}
+        return httpx.Response(401, json=body, request=httpx.Request(method, address))
 
     monkeypatch.setattr(httpx, "request", refused)
 
     with pytest.raises(PaymentUnavailableError):
         StripeClient("sk_test_secret", "https://api.stripe.test").read_intent("pi_test_1")
+    # Le code de Stripe est noté, jamais sa réponse ni la clé.
+    assert "Stripe a répondu 401 (HTTPStatusError)" in caplog.text
+    assert "carte du patient" not in caplog.text
+    assert "sk_test_secret" not in caplog.text
 
 
 def test_le_client_demande_un_remboursement(monkeypatch):

@@ -109,6 +109,7 @@ def start_payment(
 
     key = get_settings().stripe_publishable_key
     if key is None:
+        logger.error("paiement indisponible : STRIPE_PUBLISHABLE_KEY absente")
         raise PaymentUnavailableError
     payment = Payment(
         appointment_id=appointment.id,
@@ -355,6 +356,10 @@ def refund_deposit(
     intent = deposit.stripe_payment_intent or deposit.stripe_id
     if intent is None or not intent.startswith("pi_"):
         # Ne devrait pas arriver pour un dépôt payé : rien n'est annulé, on peut réessayer.
+        logger.error(
+            "remboursement impossible : dépôt sans paiement Stripe",
+            extra={"payment_id": str(deposit.id)},
+        )
         raise PaymentUnavailableError
     result = gateway().refund(intent, deposit.amount_cents, f"refund-{deposit.id}")
     session.add(
