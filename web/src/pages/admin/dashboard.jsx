@@ -1,16 +1,19 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import Icon from '../../components/Icon.jsx';
 import { ADMIN_HOME } from '../../auth/context.js';
-import { clinicDay, formatTime } from '../../dates.js';
+import Icon from '../../components/Icon.jsx';
+import { addDays, clinicDay, clinicToday, formatTime } from '../../dates.js';
+import { Problem } from './shared.jsx';
 
 /**
- * Morceaux communs au tableau de bord, aux rapports et au journal d'audit : chiffres clés,
- * rendez-vous par semaine, occupation, alerte d'accès inhabituel et lignes du journal.
+ * Morceaux communs au tableau de bord, aux rapports et au journal d'audit (B-ADM-02, B-ADM-03) :
+ * chiffres clés, semaines, occupation, alerte, lignes du journal, périodes et filtres.
  */
 
 const locale = (language) => `${language}-CA`;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function formatRate(rate, language) {
   if (rate === null || rate === undefined) return '—';
@@ -38,7 +41,51 @@ export function formatLongDate(day, language) {
   }).format(new Date(`${day}T00:00:00Z`));
 }
 
-/** Les quatre chiffres clés de la période ; `compared` nomme la période précédente. */
+/** « accueil-02 » pour accueil-02@example.com : le nom court de la maquette. */
+export const shortName = (email) => email.split('@')[0];
+
+/** Carte en verre dépoli, titre et contenu. */
+export function GlassCard({ id, title, intro, aside, className = '', children }) {
+  return (
+    <section className={`glass-card ${className}`} aria-labelledby={id}>
+      <div className="glass-card-head">
+        <div>
+          <h2 id={id}>{title}</h2>
+          {intro && <p>{intro}</p>}
+        </div>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Forme grise pendant la lecture, message et « Réessayer » en cas d'échec. */
+export function Loadable({ query, height = 160, children }) {
+  const { t } = useTranslation();
+  if (query.isPending) {
+    return <div className="glass-skeleton" style={{ height }} aria-busy="true" />;
+  }
+  if (query.isError && !query.data) {
+    return (
+      <div>
+        <Problem problem={query.error} />
+        <button type="button" className="button button-outline" onClick={() => query.refetch()}>
+          {t('common.retry')}
+        </button>
+      </div>
+    );
+  }
+  return children(query.data);
+}
+
+function signed(change) {
+  if (change > 0) return `+${change}`;
+  if (change < 0) return `−${Math.abs(change)}`;
+  return '±0';
+}
+
+/** Les quatre chiffres clés ; `compared` nomme la période précédente. */
 export function Kpis({ report, compared }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -46,24 +93,25 @@ export function Kpis({ report, compared }) {
   const taken = report.appointments + report.cancellations;
   const tiles = [
     {
+      key: 'appointments',
       label: t('admin.dashboard.appointments'),
-      value: report.appointments,
-      detail: t(`admin.dashboard.change.${compared}`, {
-        change: `${change > 0 ? '+' : change < 0 ? '−' : '±'}${Math.abs(change)}`,
-      }),
-      dark: true,
+      value: new Intl.NumberFormat(locale(language)).format(report.appointments),
+      detail: t(`admin.dashboard.change.${compared}`, { change: signed(change) }),
     },
     {
+      key: 'occupation',
       label: t('admin.dashboard.occupation'),
       value: formatRate(report.occupation_rate, language),
       detail: t('admin.dashboard.occupationDetail'),
     },
     {
+      key: 'late',
       label: t('admin.dashboard.lateCancellations'),
       value: formatRate(taken ? report.late_cancellations / taken : null, language),
       detail: t('admin.dashboard.lateDetail', { count: report.late_cancellations }),
     },
     {
+      key: 'noShows',
       label: t('admin.dashboard.noShows'),
       value: formatRate(report.no_show_rate, language),
       detail: t('admin.dashboard.noShowDetail', { count: report.no_shows }),
@@ -72,11 +120,21 @@ export function Kpis({ report, compared }) {
   return (
     <ul className="admin-kpis">
       {tiles.map((tile) => (
-        <li key={tile.label} className={tile.dark ? 'admin-kpi admin-kpi-dark' : 'admin-kpi'}>
-          <p>{tile.label}</p>
+        <li key={tile.key} className={`admin-kpi admin-kpi-${tile.key}`}>
+          <p className="admin-kpi-label">{tile.label}</p>
           <p className="admin-kpi-value">{tile.value}</p>
-          <p>{tile.detail}</p>
+          <p className="admin-kpi-detail">{tile.detail}</p>
         </li>
+      ))}
+    </ul>
+  );
+}
+
+export function KpisSkeleton() {
+  return (
+    <ul className="admin-kpis" aria-busy="true">
+      {[0, 1, 2, 3].map((n) => (
+        <li key={n} className="admin-kpi glass-skeleton" />
       ))}
     </ul>
   );
@@ -85,8 +143,9 @@ export function Kpis({ report, compared }) {
 /** Barres des rendez-vous par semaine ; la semaine en cours est foncée. */
 export function WeekChart({ weeks, current }) {
   const { t, i18n } = useTranslation();
-  const highest = Math.max(1, ...weeks.map((week) => week.appointments));
+  const language = i18n.language;
   const values = weeks.map((week) => week.appointments);
+  const highest = Math.max(1, ...values);
   const summary = t('admin.dashboard.weeksSummary', {
     count: weeks.length,
     low: Math.min(...values),
@@ -98,50 +157,64 @@ export function WeekChart({ weeks, current }) {
       className="admin-weeks"
       role="img"
       aria-label={summary}
-      style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
+      style={{ '--weeks': weeks.length }}
     >
-      {weeks.map((week) => (
-        <div key={week.week_start} className="admin-week">
-          <span className="admin-week-value">{week.appointments}</span>
-          <span
-            className={week.week_start === current ? 'admin-bar admin-bar-current' : 'admin-bar'}
-            style={{ height: `${Math.max(2, Math.round((week.appointments / highest) * 100))}%` }}
-          />
-          <span className="admin-week-label">
-            {formatShortDate(week.week_start, i18n.language)}
-          </span>
-        </div>
-      ))}
+      {weeks.map((week) => {
+        const label = formatShortDate(week.week_start, language);
+        return (
+          <div
+            key={week.week_start}
+            className={week.week_start === current ? 'admin-week is-current' : 'admin-week'}
+            title={t('admin.dashboard.weekTooltip', { count: week.appointments, day: label })}
+          >
+            <span className="admin-week-value">{week.appointments}</span>
+            <span className="admin-bar-track">
+              <span
+                className="admin-bar"
+                style={{ height: `${Math.max(3, (week.appointments / highest) * 100)}%` }}
+              />
+            </span>
+            <span className="admin-week-label">{label}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-/** Occupation de chaque thérapeute : barre et pourcentage. */
-export function Occupation({ therapists }) {
+/** Occupation de chaque thérapeute, du plus occupé au moins occupé ; `hours` ajoute les heures. */
+export function Occupation({ therapists, hours }) {
   const { t, i18n } = useTranslation();
   if (therapists.length === 0)
-    return <p className="area-intro">{t('admin.dashboard.noTherapist')}</p>;
+    return <p className="glass-empty">{t('admin.dashboard.noTherapist')}</p>;
+  const sorted = [...therapists].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
   return (
-    <ul className="admin-occupation">
-      {therapists.map((row) => {
-        const name = `${row.first_name.charAt(0)}. ${row.last_name}`;
-        const rate = row.rate ?? 0;
-        return (
-          <li key={row.therapist_id}>
-            <span>{name}</span>
-            <span className="admin-meter" aria-hidden="true">
-              <span style={{ width: `${Math.round(rate * 100)}%` }} />
+    <ul className={hours ? 'admin-occupation admin-occupation-hours' : 'admin-occupation'}>
+      {sorted.map((row) => (
+        <li key={row.therapist_id} title={`${row.first_name} ${row.last_name}`}>
+          <span className="admin-occupation-name">
+            {row.first_name.charAt(0)}. {row.last_name}
+          </span>
+          <span className="admin-meter" aria-hidden="true">
+            <span style={{ width: `${Math.round((row.rate ?? 0) * 100)}%` }} />
+          </span>
+          <span className="admin-meter-value">
+            {row.rate === null ? (
+              <abbr title={t('admin.dashboard.noAvailability')}>—</abbr>
+            ) : (
+              formatRate(row.rate, i18n.language)
+            )}
+          </span>
+          {hours && (
+            <span className="admin-occupation-detail">
+              {t('admin.reports.hoursOf', {
+                booked: hours(row.booked_minutes),
+                offered: hours(row.offered_minutes),
+              })}
             </span>
-            <span className="admin-meter-value">
-              {row.rate === null ? (
-                <span title={t('admin.dashboard.noAvailability')}>—</span>
-              ) : (
-                formatRate(row.rate, i18n.language)
-              )}
-            </span>
-          </li>
-        );
-      })}
+          )}
+        </li>
+      ))}
     </ul>
   );
 }
@@ -162,16 +235,20 @@ export function UnusualAlert({ alert, onExamine }) {
     Math.round((new Date(alert.ended_at) - new Date(alert.started_at)) / 60_000),
   );
   const day = clinicDay(alert.started_at);
+  const when =
+    day === clinicToday()
+      ? t('admin.audit.today')
+      : t('admin.audit.onDay', { day: formatLongDate(day, language) });
   return (
     <div className="admin-alert" role="alert">
-      <Icon name="alert" size={22} />
+      <Icon name="warning" size={22} />
       <p>
         <strong>{t('admin.audit.unusualTitle')}</strong>{' '}
         {t('admin.audit.unusualText', {
-          email: alert.actor_email,
+          name: shortName(alert.actor_email),
           count: alert.records,
           minutes,
-          day: formatLongDate(day, language),
+          when,
           start: formatTime(alert.started_at, language),
           end: formatTime(alert.ended_at, language),
         })}
@@ -199,46 +276,70 @@ export function useActionLabel() {
   };
 }
 
-/** Lignes du journal, les accès inhabituels sur fond orangé. */
+/** Lignes du journal ; un accès inhabituel est teinté. Sur mobile, chaque ligne devient une fiche. */
 export function AuditTable({ entries, withDate }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const actionLabel = useActionLabel();
+  const columns = {
+    time: t('admin.audit.time'),
+    user: t('admin.audit.user'),
+    role: t('admin.staff.role'),
+    action: t('admin.audit.action'),
+    patient: t('admin.audit.patient'),
+    origin: t('admin.audit.origin'),
+  };
   return (
-    <div className="staff-table-wrap admin-audit-wrap">
-      <table className="staff-table admin-audit">
+    <div className="admin-audit-scroll">
+      <table className="admin-audit">
         <caption className="visually-hidden">{t('admin.audit.title')}</caption>
         <thead>
           <tr>
-            <th scope="col">{t('admin.audit.time')}</th>
-            <th scope="col">{t('admin.audit.user')}</th>
-            <th scope="col">{t('admin.staff.role')}</th>
-            <th scope="col">{t('admin.audit.action')}</th>
-            <th scope="col">{t('admin.audit.patient')}</th>
-            <th scope="col">{t('admin.audit.origin')}</th>
+            {Object.entries(columns).map(([key, label]) => (
+              <th key={key} scope="col">
+                {label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
           {entries.map((entry) => (
             <tr key={entry.id} className={entry.unusual ? 'admin-unusual' : undefined}>
-              <td>
-                {withDate && `${formatShortDate(clinicDay(entry.created_at), language)} · `}
+              <td data-label={columns.time} className="admin-audit-time">
+                {withDate && clinicDay(entry.created_at) !== clinicToday() && (
+                  <>{formatShortDate(clinicDay(entry.created_at), language)}, </>
+                )}
                 {formatTime(entry.created_at, language)}
                 {entry.unusual && (
-                  <span className="visually-hidden"> · {t('admin.audit.unusualTitle')}</span>
+                  <span className="visually-hidden"> ({t('admin.audit.unusualRow')})</span>
                 )}
               </td>
-              <td className="admin-audit-user">{entry.actor_email ?? t('admin.audit.system')}</td>
-              <td>{entry.actor_role ? t(`roles.${entry.actor_role}`) : '—'}</td>
-              <td>{actionLabel(entry.action)}</td>
-              <td>
+              <td data-label={columns.user} className="admin-audit-user">
+                {entry.actor_email ? (
+                  <span title={entry.actor_email}>{shortName(entry.actor_email)}</span>
+                ) : (
+                  t('admin.audit.system')
+                )}
+              </td>
+              <td data-label={columns.role} className="admin-audit-role">
+                {entry.actor_role ? t(`roles.${entry.actor_role}`) : '—'}
+              </td>
+              <td data-label={columns.action} className="admin-audit-action">
+                {actionLabel(entry.action)}
+              </td>
+              <td
+                data-label={columns.patient}
+                className={entry.patient_id ? 'admin-audit-record' : 'admin-audit-none'}
+              >
                 {entry.patient_id ? (
-                  <code title={entry.patient_id}>{entry.patient_id.slice(0, 8)}</code>
+                  <span className="admin-audit-patient" title={entry.patient_id}>
+                    {entry.patient_id.slice(0, 8)}
+                  </span>
                 ) : (
                   '—'
                 )}
               </td>
-              <td className="admin-audit-origin">
+              <td data-label={columns.origin} className="admin-audit-origin">
                 {[entry.client_app && t(`admin.audit.apps.${entry.client_app}`), entry.ip]
                   .filter(Boolean)
                   .join(' · ') || '—'}
@@ -247,6 +348,183 @@ export function AuditTable({ entries, withDate }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** Période en un clic, ou deux dates au choix. `presets` : [{ key, from, to }]. */
+export function PeriodPicker({ presets, value, onChange, labelKey }) {
+  const { t } = useTranslation();
+  const match = presets.find((preset) => preset.from === value.from && preset.to === value.to);
+  const [custom, setCustom] = useState(!match);
+  const [draft, setDraft] = useState(value);
+  const [problem, setProblem] = useState(null);
+
+  function change(key, day) {
+    const next = { ...draft, [key]: day };
+    setDraft(next);
+    if (!next.from || !next.to) return;
+    if (next.to < next.from) return setProblem('admin.reports.badPeriod');
+    setProblem(null);
+    onChange(next);
+  }
+
+  return (
+    <div className="period-picker">
+      <div className="segmented" role="group" aria-label={t('admin.reports.periodLabel')}>
+        {presets.map((preset) => (
+          <button
+            key={preset.key}
+            type="button"
+            aria-pressed={!custom && match?.key === preset.key}
+            onClick={() => {
+              setCustom(false);
+              setProblem(null);
+              setDraft(preset);
+              onChange({ from: preset.from, to: preset.to });
+            }}
+          >
+            {t(`${labelKey}.${preset.key}`)}
+          </button>
+        ))}
+        <button type="button" aria-pressed={custom} onClick={() => setCustom(true)}>
+          {t('admin.reports.presets.custom')}
+        </button>
+      </div>
+      {custom && (
+        <div className="period-dates">
+          <label>
+            <span>{t('admin.reports.from')}</span>
+            <input
+              type="date"
+              value={draft.from}
+              onChange={(e) => change('from', e.target.value)}
+            />
+          </label>
+          <label>
+            <span>{t('admin.reports.to')}</span>
+            <input type="date" value={draft.to} onChange={(e) => change('to', e.target.value)} />
+          </label>
+        </div>
+      )}
+      <Problem problem={problem} />
+    </div>
+  );
+}
+
+/** Périodes du journal, du jour même aux 90 derniers jours. */
+export function auditPresets(today = clinicToday()) {
+  return [
+    { key: 'today', from: today, to: today },
+    { key: 'week', from: addDays(today, -6), to: today },
+    { key: 'month', from: addDays(today, -29), to: today },
+    { key: 'quarter', from: addDays(today, -89), to: today },
+  ];
+}
+
+/**
+ * Filtres du journal en pastilles, comme sur la maquette : personne, dossier patient, action
+ * et période. Chaque choix s'applique aussitôt ; une pastille remplie est un filtre actif.
+ */
+export function AuditFilters({ filters, onChange, staff = [], actions = [] }) {
+  const { t, i18n } = useTranslation();
+  const actionLabel = useActionLabel();
+  const [patient, setPatient] = useState(filters.patient_id ?? '');
+  const [problem, setProblem] = useState(null);
+  const presets = auditPresets();
+  const period = presets.find((p) => p.from === filters.from && p.to === filters.to);
+  const set = (key, value) => onChange({ ...filters, [key]: value || undefined });
+
+  function searchPatient() {
+    const value = patient.trim();
+    if (value && !UUID.test(value)) return setProblem('admin.audit.badPatient');
+    setProblem(null);
+    set('patient_id', value);
+  }
+
+  return (
+    <div className="filter-pills">
+      <label className={filters.actor_id ? 'filter-pill is-set' : 'filter-pill'}>
+        <span className="visually-hidden">{t('admin.audit.user')}</span>
+        <select value={filters.actor_id ?? ''} onChange={(e) => set('actor_id', e.target.value)}>
+          <option value="">{t('admin.audit.user')}</option>
+          {staff.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.email}
+            </option>
+          ))}
+        </select>
+        <Icon name="chevronDown" size={14} />
+      </label>
+      <div
+        className={
+          filters.patient_id
+            ? 'filter-pill filter-pill-search is-set'
+            : 'filter-pill filter-pill-search'
+        }
+      >
+        <label htmlFor="filtre-patient" className="visually-hidden">
+          {t('admin.audit.patientId')}
+        </label>
+        <input
+          id="filtre-patient"
+          type="search"
+          spellCheck={false}
+          placeholder={t('admin.audit.patient')}
+          value={patient}
+          aria-invalid={problem ? true : undefined}
+          onChange={(e) => {
+            setPatient(e.target.value);
+            if (!e.target.value && filters.patient_id) set('patient_id', '');
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && searchPatient()}
+        />
+        <button type="button" onClick={searchPatient} aria-label={t('admin.audit.searchPatient')}>
+          <Icon name="search" size={15} />
+        </button>
+      </div>
+      <label className={filters.action ? 'filter-pill is-set' : 'filter-pill'}>
+        <span className="visually-hidden">{t('admin.audit.action')}</span>
+        <select value={filters.action ?? ''} onChange={(e) => set('action', e.target.value)}>
+          <option value="">{t('admin.audit.action')}</option>
+          {actions.map((code) => (
+            <option key={code} value={code}>
+              {actionLabel(code)}
+            </option>
+          ))}
+        </select>
+        <Icon name="chevronDown" size={14} />
+      </label>
+      <label className="filter-pill">
+        <span className="visually-hidden">{t('admin.reports.periodLabel')}</span>
+        <select
+          value={period?.key ?? 'custom'}
+          onChange={(e) => {
+            const preset = presets.find((p) => p.key === e.target.value);
+            if (preset) onChange({ ...filters, from: preset.from, to: preset.to });
+          }}
+        >
+          {presets.map((preset) => (
+            <option key={preset.key} value={preset.key}>
+              {t(`admin.audit.presets.${preset.key}`)}
+            </option>
+          ))}
+          {!period && (
+            <option value="custom">
+              {t('admin.audit.customPeriod', {
+                from: formatShortDate(filters.from, i18n.language),
+                to: formatShortDate(filters.to, i18n.language),
+              })}
+            </option>
+          )}
+        </select>
+        <Icon name="chevronDown" size={14} />
+      </label>
+      {problem && (
+        <div className="filter-pills-problem">
+          <Problem problem={problem} />
+        </div>
+      )}
     </div>
   );
 }

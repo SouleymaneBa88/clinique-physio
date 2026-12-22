@@ -1,56 +1,93 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { ADMIN_HOME } from '../../auth/context.js';
-import { useActivityReport, useAuditAlerts, useAuditLog } from '../../api/reports.js';
-import QueryState from '../../components/QueryState.jsx';
-import { StaffPage } from '../../components/TherapistArea.jsx';
-import { addDays, clinicToday, mondayOf } from '../../dates.js';
+import { useStaff } from '../../api/admin.js';
 import {
+  useActivityReport,
+  useAuditActions,
+  useAuditAlerts,
+  useAuditLog,
+} from '../../api/reports.js';
+import { ADMIN_HOME } from '../../auth/context.js';
+import Icon from '../../components/Icon.jsx';
+import { StaffPage } from '../../components/TherapistArea.jsx';
+import { addDays, clinicToday, formatTime, mondayOf } from '../../dates.js';
+import {
+  AuditFilters,
+  auditPresets,
   AuditTable,
   formatLongDate,
+  GlassCard,
   Kpis,
+  KpisSkeleton,
+  Loadable,
   Occupation,
   UnusualAlert,
   WeekChart,
 } from './dashboard.jsx';
 
-const RECENT_ROWS = 6;
+const RECENT_ROWS = 5;
 
 /**
- * Accueil de l'administration : la semaine en cours, les 8 dernières semaines, l'occupation
- * et les dernières lignes du journal d'audit (B-ADM-02, B-ADM-03). Aucune donnée de patient.
+ * Accueil de l'administration, d'après la maquette : la semaine en cours, les 8 dernières
+ * semaines, l'occupation et le journal d'audit avec ses alertes (B-ADM-02, B-ADM-03).
  */
 export default function DashboardPage() {
   const { t, i18n } = useTranslation();
+  const client = useQueryClient();
   const week = mondayOf(clinicToday());
   const thisWeek = useActivityReport({ from: week, to: addDays(week, 6) });
   const trend = useActivityReport();
 
   return (
     <StaffPage
+      kicker={t('admin.dashboard.week', { day: formatLongDate(week, i18n.language) })}
       title={t('admin.dashboard.title')}
-      intro={t('admin.dashboard.week', { day: formatLongDate(week, i18n.language) })}
+      aside={
+        thisWeek.dataUpdatedAt > 0 && (
+          <p className="admin-freshness">
+            {t('admin.dashboard.updated', {
+              time: formatTime(thisWeek.dataUpdatedAt, i18n.language),
+            })}
+            <button
+              type="button"
+              className="admin-refresh"
+              onClick={() => client.invalidateQueries({ queryKey: ['admin'] })}
+              aria-label={t('admin.dashboard.refresh')}
+              title={t('admin.dashboard.refresh')}
+            >
+              <Icon name="repeat" size={16} />
+            </button>
+          </p>
+        )
+      }
     >
-      <QueryState query={thisWeek}>
-        {(report) => <Kpis report={report} compared="week" />}
-      </QueryState>
+      {thisWeek.isPending ? (
+        <KpisSkeleton />
+      ) : (
+        <Loadable query={thisWeek}>{(report) => <Kpis report={report} compared="week" />}</Loadable>
+      )}
 
-      <div className="admin-dashboard-grid">
-        <section className="area-card admin-card" aria-labelledby="semaines">
-          <h2 id="semaines">{t('admin.dashboard.weeks')}</h2>
-          <p className="area-intro">{t('admin.dashboard.weeksIntro')}</p>
-          <QueryState query={trend}>
+      <div className="glass-grid">
+        <GlassCard
+          id="semaines"
+          title={t('admin.dashboard.weeks')}
+          intro={t('admin.dashboard.weeksIntro')}
+        >
+          <Loadable query={trend} height={200}>
             {(report) => <WeekChart weeks={report.weeks} current={week} />}
-          </QueryState>
-        </section>
-        <section className="area-card admin-card" aria-labelledby="occupation">
-          <h2 id="occupation">{t('admin.dashboard.byTherapist')}</h2>
-          <p className="area-intro">{t('admin.dashboard.byTherapistIntro')}</p>
-          <QueryState query={thisWeek}>
+          </Loadable>
+        </GlassCard>
+        <GlassCard
+          id="occupation"
+          title={t('admin.dashboard.byTherapist')}
+          intro={t('admin.dashboard.byTherapistIntro')}
+        >
+          <Loadable query={thisWeek} height={200}>
             {(report) => <Occupation therapists={report.therapists} />}
-          </QueryState>
-        </section>
+          </Loadable>
+        </GlassCard>
       </div>
 
       <RecentAudit />
@@ -60,29 +97,51 @@ export default function DashboardPage() {
 
 function RecentAudit() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const alerts = useAuditAlerts();
   const recent = useAuditLog({ limit: RECENT_ROWS });
+  const staff = useStaff();
+  const actions = useAuditActions();
+  const [, week] = auditPresets();
+
+  function openJournal(filters) {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+    navigate(`${ADMIN_HOME}/journal?${query}`);
+  }
 
   return (
-    <section className="area-card admin-card" aria-labelledby="journal">
-      <div className="admin-card-head">
-        <h2 id="journal">{t('admin.audit.title')}</h2>
-        <Link className="button button-outline" to={`${ADMIN_HOME}/journal`}>
-          {t('admin.audit.all')}
-        </Link>
-      </div>
+    <GlassCard
+      id="journal"
+      className="glass-card-wide"
+      title={t('admin.audit.title')}
+      aside={
+        <AuditFilters
+          filters={{ from: week.from, to: week.to }}
+          onChange={openJournal}
+          staff={staff.data}
+          actions={actions.data?.actions}
+        />
+      }
+    >
       {alerts.data?.map((alert) => (
         <UnusualAlert key={`${alert.actor_id}-${alert.started_at}`} alert={alert} />
       ))}
-      <QueryState query={recent}>
+      <Loadable query={recent} height={260}>
         {(page) =>
           page.items.length === 0 ? (
-            <p className="area-intro">{t('admin.audit.empty')}</p>
+            <p className="glass-empty">{t('admin.audit.empty')}</p>
           ) : (
-            <AuditTable entries={page.items} withDate />
+            <>
+              <AuditTable entries={page.items} withDate />
+              <Link className="glass-more" to={`${ADMIN_HOME}/journal`}>
+                {t('admin.audit.seeAll', { count: page.total })}
+                <Icon name="chevronRight" size={16} />
+              </Link>
+            </>
           )
         }
-      </QueryState>
-    </section>
+      </Loadable>
+    </GlassCard>
   );
 }

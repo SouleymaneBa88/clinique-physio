@@ -31,10 +31,11 @@ export function useAuditLog(filters) {
   });
 }
 
-export function useAuditAlerts({ from, to } = {}) {
+export function useAuditAlerts({ from, to } = {}, options = {}) {
   return useQuery({
     queryKey: ['admin', 'alerts', from ?? null, to ?? null],
     queryFn: ({ signal }) => api(withQuery('/admin/audit/alerts', { from, to }), { signal }),
+    ...options,
   });
 }
 

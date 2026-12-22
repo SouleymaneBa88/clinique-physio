@@ -1,80 +1,69 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import { useActivityReport } from '../../api/reports.js';
-import Loading from '../../components/Loading.jsx';
 import { StaffPage } from '../../components/TherapistArea.jsx';
 import { addDays, clinicToday, formatPrice, mondayOf } from '../../dates.js';
-import { formatLongDate, formatRate, Kpis, WeekChart } from './dashboard.jsx';
-import { Problem } from './shared.jsx';
+import {
+  formatLongDate,
+  formatRate,
+  GlassCard,
+  Kpis,
+  KpisSkeleton,
+  Loadable,
+  Occupation,
+  PeriodPicker,
+  WeekChart,
+} from './dashboard.jsx';
 
-/** Les 8 dernières semaines, celle-ci comprise : comme l'API sans période. */
-function defaultPeriod() {
-  const week = mondayOf(clinicToday());
-  return { from: addDays(week, -49), to: addDays(week, 6) };
+/** Périodes en un clic ; « 8 semaines » est celle de l'API sans période. */
+function presets() {
+  const today = clinicToday();
+  const week = mondayOf(today);
+  const year = today.slice(0, 4);
+  return [
+    { key: 'week', from: week, to: addDays(week, 6) },
+    { key: 'weeks4', from: addDays(week, -21), to: addDays(week, 6) },
+    { key: 'weeks8', from: addDays(week, -49), to: addDays(week, 6) },
+    { key: 'weeks13', from: addDays(week, -84), to: addDays(week, 6) },
+    { key: 'year', from: `${year}-01-01`, to: `${year}-12-31` },
+  ];
 }
 
 /**
- * Rapports d'activité sur une période choisie (B-ADM-02) : rendez-vous, annulations,
- * absences, occupation par thérapeute et revenus. Données agrégées, sans patient.
+ * Rapports d'activité (B-ADM-02) : rendez-vous, annulations, absences, occupation et revenus,
+ * sur une période choisie. Données agrégées, sans nom de patient.
  */
 export default function ReportsPage() {
   const { t, i18n } = useTranslation();
   const [search, setSearch] = useSearchParams();
-  const fallback = defaultPeriod();
+  const options = presets();
+  const fallback = options[2];
   const period = { from: search.get('from') ?? fallback.from, to: search.get('to') ?? fallback.to };
   const report = useActivityReport(period);
-  const [draft, setDraft] = useState(period);
-  const [problem, setProblem] = useState(null);
-
-  function submit(event) {
-    event.preventDefault();
-    if (!draft.from || !draft.to || draft.to < draft.from) {
-      setProblem('admin.reports.badPeriod');
-      return;
-    }
-    setProblem(null);
-    setSearch({ from: draft.from, to: draft.to });
-  }
 
   return (
     <StaffPage
-      title={t('admin.reports.title')}
-      intro={t('admin.reports.period', {
+      kicker={t('admin.reports.period', {
         from: formatLongDate(period.from, i18n.language),
         to: formatLongDate(period.to, i18n.language),
       })}
+      title={t('admin.reports.title')}
+      aside={
+        <PeriodPicker
+          presets={options}
+          value={period}
+          labelKey="admin.reports.presets"
+          onChange={(next) => setSearch({ from: next.from, to: next.to })}
+        />
+      }
     >
-      <form className="admin-filters" onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor="rapport-debut">{t('admin.reports.from')}</label>
-          <input
-            id="rapport-debut"
-            type="date"
-            value={draft.from}
-            onChange={(event) => setDraft({ ...draft, from: event.target.value })}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="rapport-fin">{t('admin.reports.to')}</label>
-          <input
-            id="rapport-fin"
-            type="date"
-            value={draft.to}
-            onChange={(event) => setDraft({ ...draft, to: event.target.value })}
-          />
-        </div>
-        <button type="submit" className="button button-lime">
-          {t('admin.reports.show')}
-        </button>
-      </form>
-      <Problem problem={problem ?? (report.isError ? report.error : null)} />
-
       {report.isPending ? (
-        <Loading />
+        <KpisSkeleton />
       ) : (
-        report.data && <Report report={report.data} current={mondayOf(clinicToday())} />
+        <Loadable query={report}>
+          {(data) => <Report report={data} current={mondayOf(clinicToday())} />}
+        </Loadable>
       )}
     </StaffPage>
   );
@@ -86,10 +75,12 @@ function Report({ report, current }) {
   const money = (cents) => formatPrice(cents, language);
   const hours = (minutes) => {
     const count = Math.round(minutes / 6) / 10;
-    const value = new Intl.NumberFormat(`${language}-CA`).format(count);
-    return t('admin.reports.hours', { count, value });
+    return t('admin.reports.hours', {
+      count,
+      value: new Intl.NumberFormat(`${language}-CA`).format(count),
+    });
   };
-  const revenue = [
+  const lines = [
     ['deposits', report.revenue.deposits_cents],
     ['clinic', report.revenue.clinic_payments_cents],
     ['refunds', -report.revenue.refunds_cents],
@@ -98,66 +89,46 @@ function Report({ report, current }) {
   return (
     <>
       <Kpis report={report} compared="period" />
-      <div className="admin-dashboard-grid">
-        <section className="area-card admin-card" aria-labelledby="rapport-semaines">
-          <h2 id="rapport-semaines">{t('admin.dashboard.weeks')}</h2>
-          <p className="area-intro">
-            {t('admin.reports.cancellations', {
-              count: report.cancellations,
-              rate: formatRate(report.cancellation_rate, language),
-            })}
-          </p>
+      <div className="glass-grid">
+        <GlassCard
+          id="rapport-semaines"
+          title={t('admin.dashboard.weeks')}
+          intro={t('admin.reports.cancellations', {
+            count: report.cancellations,
+            rate: formatRate(report.cancellation_rate, language),
+          })}
+        >
           <WeekChart weeks={report.weeks} current={current} />
-        </section>
-        <section className="area-card admin-card" aria-labelledby="rapport-revenus">
-          <h2 id="rapport-revenus">{t('admin.reports.revenue')}</h2>
+        </GlassCard>
+        <GlassCard
+          id="rapport-revenus"
+          className="glass-card-dark"
+          title={t('admin.reports.revenue')}
+          intro={t('admin.reports.revenueNote')}
+        >
+          <p className="admin-revenue-net">
+            {money(report.revenue.net_cents)}
+            <span>{t('admin.reports.revenueLines.net')}</span>
+          </p>
           <dl className="admin-revenue">
-            {revenue.map(([key, cents]) => (
+            {lines.map(([key, cents]) => (
               <div key={key}>
                 <dt>{t(`admin.reports.revenueLines.${key}`)}</dt>
                 <dd>{money(cents)}</dd>
               </div>
             ))}
-            <div className="admin-revenue-total">
-              <dt>{t('admin.reports.revenueLines.net')}</dt>
-              <dd>{money(report.revenue.net_cents)}</dd>
-            </div>
           </dl>
-          <p className="area-intro">{t('admin.reports.revenueNote')}</p>
-        </section>
+        </GlassCard>
       </div>
 
-      <section className="admin-section" aria-labelledby="rapport-occupation">
-        <h2 id="rapport-occupation">{t('admin.dashboard.byTherapist')}</h2>
-        {report.therapists.length === 0 ? (
-          <p className="area-card">{t('admin.dashboard.noTherapist')}</p>
-        ) : (
-          <div className="staff-table-wrap">
-            <table className="staff-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('admin.reports.therapist')}</th>
-                  <th scope="col">{t('admin.reports.booked')}</th>
-                  <th scope="col">{t('admin.reports.offered')}</th>
-                  <th scope="col">{t('admin.dashboard.occupation')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.therapists.map((row) => (
-                  <tr key={row.therapist_id}>
-                    <th scope="row">
-                      {row.first_name} {row.last_name}
-                    </th>
-                    <td>{hours(row.booked_minutes)}</td>
-                    <td>{hours(row.offered_minutes)}</td>
-                    <td>{formatRate(row.rate, language)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      <GlassCard
+        id="rapport-occupation"
+        className="glass-card-wide"
+        title={t('admin.dashboard.byTherapist')}
+        intro={t('admin.reports.occupationIntro')}
+      >
+        <Occupation therapists={report.therapists} hours={hours} />
+      </GlassCard>
     </>
   );
 }

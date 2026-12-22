@@ -935,20 +935,23 @@
       "noShowDetail_one": "{{count}} patient absent",
       "noShowDetail_other": "{{count}} patients absents",
       "weeks": "Rendez-vous par semaine",
-      "weeksIntro": "Les 8 dernières semaines, celle-ci comprise.",
+      "weeksIntro": "Les 8 dernières semaines ; la semaine en cours en foncé.",
       "weeksSummary_one": "Rendez-vous sur {{count}} semaine : {{low}}",
       "weeksSummary_other": "Rendez-vous des {{count}} semaines, de {{low}} à {{high}}",
       "byTherapist": "Occupation par thérapeute",
       "byTherapistIntro": "Heures réservées sur heures offertes cette semaine, absences déduites.",
       "noTherapist": "Aucun thérapeute actif.",
-      "noAvailability": "Aucune disponibilité offerte"
+      "noAvailability": "Aucune disponibilité offerte",
+      "updated": "À jour à {{time}}",
+      "refresh": "Actualiser les chiffres",
+      "weekTooltip_one": "{{count}} rendez-vous, semaine du {{day}}",
+      "weekTooltip_other": "{{count}} rendez-vous, semaine du {{day}}"
     },
     "reports": {
       "title": "Rapports",
-      "period": "Du {{from}} au {{to}} · données agrégées, sans nom de patient",
+      "period": "Du {{from}} au {{to}}",
       "from": "Du",
       "to": "Au",
-      "show": "Afficher",
       "badPeriod": "Choisissez une date de début qui précède la date de fin.",
       "hours_one": "{{value}} h",
       "hours_other": "{{value}} h",
@@ -964,16 +967,26 @@
       "revenueNote": "Paiements réussis pendant la période, quelle que soit la date du rendez-vous.",
       "therapist": "Thérapeute",
       "booked": "Réservé",
-      "offered": "Offert"
+      "offered": "Offert",
+      "periodLabel": "Période",
+      "occupationIntro": "Heures réservées sur heures offertes, absences déduites.",
+      "presets": {
+        "week": "Cette semaine",
+        "weeks4": "4 semaines",
+        "weeks8": "8 semaines",
+        "weeks13": "3 mois",
+        "year": "Cette année",
+        "custom": "Dates précises"
+      },
+      "hoursOf": "{{booked}} sur {{offered}}"
     },
     "audit": {
       "title": "Journal d’audit",
-      "intro": "Qui a fait quoi, sur quel dossier, et quand. Lecture seule, sans contenu clinique ; chaque consultation du journal y est elle-même inscrite.",
-      "all": "Tout le journal",
+      "intro": "Qui a fait quoi, sur quel dossier, et quand. Lecture seule ; chaque consultation y est elle-même inscrite.",
       "empty": "Aucune ligne pour ces filtres.",
       "unusualTitle": "Accès inhabituel :",
-      "unusualText_one": "le compte « {{email}} » a ouvert {{count}} dossier patient en {{minutes}} min, le {{day}} de {{start}} à {{end}}.",
-      "unusualText_other": "le compte « {{email}} » a ouvert {{count}} dossiers patients en {{minutes}} min, le {{day}} de {{start}} à {{end}}.",
+      "unusualText_one": "le compte « {{name}} » a ouvert {{count}} fiche patient en {{minutes}} minutes, {{when}} de {{start}} à {{end}}.",
+      "unusualText_other": "le compte « {{name}} » a ouvert {{count}} fiches patients en {{minutes}} minutes, {{when}} de {{start}} à {{end}}.",
       "examine": "Examiner",
       "time": "Heure",
       "user": "Utilisateur",
@@ -986,11 +999,9 @@
         "mobile": "Mobile",
         "desktop": "Bureau"
       },
-      "everyone": "Tout le monde",
-      "allActions": "Toutes les actions",
       "patientId": "Identifiant du dossier patient",
       "badPatient": "L’identifiant du dossier est incomplet : copiez-le en entier.",
-      "reset": "Effacer les filtres",
+      "reset": "Retirer les filtres",
       "pages": "Pages du journal",
       "previous": "Précédent",
       "next": "Suivant",
@@ -1069,7 +1080,24 @@
           "password_reset": "Mot de passe changé par lien",
           "password_reset_requested": "Lien de mot de passe demandé"
         }
-      }
+      },
+      "badge_one": "accès inhabituel à examiner",
+      "badge_other": "accès inhabituels à examiner",
+      "today": "aujourd’hui",
+      "onDay": "le {{day}}",
+      "unusualRow": "accès inhabituel",
+      "searchPatient": "Chercher ce dossier",
+      "presets": {
+        "today": "Aujourd’hui",
+        "week": "7 derniers jours",
+        "month": "30 derniers jours",
+        "quarter": "90 derniers jours"
+      },
+      "customPeriod": "Du {{from}} au {{to}}",
+      "seeAll_one": "Voir la ligne des 7 derniers jours",
+      "seeAll_other": "Voir les {{count}} lignes des 7 derniers jours",
+      "count_one": "{{count}} ligne",
+      "count_other": "{{count}} lignes"
     }
   }
 }

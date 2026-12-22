@@ -935,20 +935,23 @@
       "noShowDetail_one": "{{count}} patient did not come",
       "noShowDetail_other": "{{count}} patients did not come",
       "weeks": "Appointments per week",
-      "weeksIntro": "The last 8 weeks, this one included.",
+      "weeksIntro": "The last 8 weeks; the current week in dark.",
       "weeksSummary_one": "Appointments over {{count}} week: {{low}}",
       "weeksSummary_other": "Appointments over {{count}} weeks, from {{low}} to {{high}}",
       "byTherapist": "Occupancy by therapist",
       "byTherapistIntro": "Booked hours over offered hours this week, time off deducted.",
       "noTherapist": "No active therapist.",
-      "noAvailability": "No availability offered"
+      "noAvailability": "No availability offered",
+      "updated": "Up to date at {{time}}",
+      "refresh": "Refresh the figures",
+      "weekTooltip_one": "{{count}} appointment, week of {{day}}",
+      "weekTooltip_other": "{{count}} appointments, week of {{day}}"
     },
     "reports": {
       "title": "Reports",
-      "period": "From {{from}} to {{to}} · aggregated data, no patient names",
+      "period": "From {{from}} to {{to}}",
       "from": "From",
       "to": "To",
-      "show": "Show",
       "badPeriod": "Choose a start date before the end date.",
       "hours_one": "{{value}} h",
       "hours_other": "{{value}} h",
@@ -964,16 +967,26 @@
       "revenueNote": "Successful payments made during the period, whatever the appointment date.",
       "therapist": "Therapist",
       "booked": "Booked",
-      "offered": "Offered"
+      "offered": "Offered",
+      "periodLabel": "Period",
+      "occupationIntro": "Booked hours over offered hours, time off deducted.",
+      "presets": {
+        "week": "This week",
+        "weeks4": "4 weeks",
+        "weeks8": "8 weeks",
+        "weeks13": "3 months",
+        "year": "This year",
+        "custom": "Exact dates"
+      },
+      "hoursOf": "{{booked}} of {{offered}}"
     },
     "audit": {
       "title": "Audit log",
-      "intro": "Who did what, on which record, and when. Read-only, with no clinical content; every look at the log is itself recorded.",
-      "all": "Full log",
+      "intro": "Who did what, on which record, and when. Read-only; every look at the log is itself recorded.",
       "empty": "No entries for these filters.",
       "unusualTitle": "Unusual access:",
-      "unusualText_one": "the account “{{email}}” opened {{count}} patient record in {{minutes}} min, on {{day}} from {{start}} to {{end}}.",
-      "unusualText_other": "the account “{{email}}” opened {{count}} patient records in {{minutes}} min, on {{day}} from {{start}} to {{end}}.",
+      "unusualText_one": "the account “{{name}}” opened {{count}} patient record in {{minutes}} minutes, {{when}} from {{start}} to {{end}}.",
+      "unusualText_other": "the account “{{name}}” opened {{count}} patient records in {{minutes}} minutes, {{when}} from {{start}} to {{end}}.",
       "examine": "Review",
       "time": "Time",
       "user": "User",
@@ -986,11 +999,9 @@
         "mobile": "Mobile",
         "desktop": "Desktop"
       },
-      "everyone": "Everyone",
-      "allActions": "All actions",
       "patientId": "Patient record ID",
       "badPatient": "The record ID is incomplete: copy all of it.",
-      "reset": "Clear filters",
+      "reset": "Remove filters",
       "pages": "Log pages",
       "previous": "Previous",
       "next": "Next",
@@ -1069,7 +1080,24 @@
           "password_reset": "Password changed by link",
           "password_reset_requested": "Password link requested"
         }
-      }
+      },
+      "badge_one": "unusual access to review",
+      "badge_other": "unusual accesses to review",
+      "today": "today",
+      "onDay": "on {{day}}",
+      "unusualRow": "unusual access",
+      "searchPatient": "Search this record",
+      "presets": {
+        "today": "Today",
+        "week": "Last 7 days",
+        "month": "Last 30 days",
+        "quarter": "Last 90 days"
+      },
+      "customPeriod": "From {{from}} to {{to}}",
+      "seeAll_one": "See the entry from the last 7 days",
+      "seeAll_other": "See the {{count}} entries from the last 7 days",
+      "count_one": "{{count}} entry",
+      "count_other": "{{count}} entries"
     }
   }
 }

@@ -89,15 +89,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const user = () => userEvent.setup();
+const STAFF = [{ id: id(3), email: 'accueil-02@example.com' }];
+const ACTIONS = { actions: ['note.read', 'patient.mystere'] };
+const DASHBOARD = {
+  ...AUTH,
+  'GET /admin/reports/activity': [200, REPORT],
+  'GET /admin/audit/alerts': [200, [ALERT]],
+  'GET /admin/audit': [200, page([entry(1, { unusual: true }), entry(2)])],
+  'GET /admin/staff': [200, STAFF],
+  'GET /admin/audit/actions': [200, ACTIONS],
+};
 
 describe("tableau de bord de l'administration", () => {
-  test('la maquette : chiffres clés, semaines, occupation et journal avec alerte', async () => {
-    const calls = stubApi({
-      ...AUTH,
-      'GET /admin/reports/activity': [200, REPORT],
-      'GET /admin/audit/alerts': [200, [ALERT]],
-      'GET /admin/audit': [200, page([entry(1, { unusual: true }), entry(2)])],
-    });
+  test('la maquette : chiffres clés, semaines, occupation, journal et alerte', async () => {
+    const calls = stubApi(DASHBOARD);
 
     renderApp('/administration');
 
@@ -105,69 +110,98 @@ describe("tableau de bord de l'administration", () => {
     expect(await screen.findByText('248', { selector: '.admin-kpi-value' })).toBeInTheDocument();
     expect(screen.getByText('+6 par rapport à la semaine passée')).toBeInTheDocument();
     expect(screen.getByText(/81\s?%/)).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /de 242 à 248/ })).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: /de 242 à 248/ })).toBeInTheDocument();
     expect(screen.getByText('C. Bérubé')).toBeInTheDocument();
-    expect(screen.getByText(/92\s?%/)).toBeInTheDocument();
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('accueil-02@example.com');
-    expect(alert).toHaveTextContent('38 dossiers patients en 12 min');
+    expect(alert).toHaveTextContent('« accueil-02 »');
+    expect(alert).toHaveTextContent('38 fiches patients en 12 minutes');
     expect(within(alert).getByRole('link', { name: fr.admin.audit.examine })).toHaveAttribute(
       'href',
       `/administration/journal?actor_id=${id(3)}&from=2026-12-22&to=2026-12-22`,
     );
 
-    const rows = screen.getAllByRole('row').filter((row) => row.closest('tbody'));
+    const rows = (await screen.findAllByRole('row')).filter((row) => row.closest('tbody'));
     expect(rows[0]).toHaveClass('admin-unusual');
     expect(rows[0]).toHaveTextContent(fr.admin.audit.actionNames.note.read);
     expect(rows[0]).toHaveTextContent('Bureau · 10.0.4.12');
     expect(rows[1]).not.toHaveClass('admin-unusual');
 
-    const weekCall = calls.find((call) => call.route.includes('/admin/reports/activity?from='));
-    expect(weekCall).toBeDefined();
-    expect(calls.some((call) => call.route === 'GET /admin/audit?limit=6')).toBe(true);
+    const menu = screen.getByRole('navigation', { name: fr.staff.nav });
+    expect(within(menu).getByText(fr.admin.audit.badge_one)).toBeInTheDocument();
+    expect(calls.some((call) => call.route === 'GET /admin/audit?limit=5')).toBe(true);
   });
 
-  test('le menu mène au tableau de bord, puis aux rapports', async () => {
-    const calls = stubApi({
-      ...AUTH,
-      'GET /admin/reports/activity': [200, REPORT],
+  test('un filtre choisi sur le tableau de bord ouvre le journal filtré', async () => {
+    const calls = stubApi(DASHBOARD);
+
+    renderApp('/administration');
+    await screen.findByRole('alert');
+    await user().selectOptions(await screen.findByLabelText(fr.admin.audit.user), id(3));
+
+    expect(
+      await screen.findByRole('heading', { name: fr.admin.audit.title, level: 1 }),
+    ).toBeVisible();
+    await vi.waitFor(() =>
+      expect(calls.some((call) => call.route.includes(`actor_id=${id(3)}`))).toBe(true),
+    );
+  });
+
+  test('sans alerte ni ligne, le tableau de bord le dit', async () => {
+    stubApi({
+      ...DASHBOARD,
       'GET /admin/audit/alerts': [200, []],
       'GET /admin/audit': [200, page([])],
     });
 
     renderApp('/administration');
-    const menu = await screen.findByRole('navigation', { name: fr.staff.nav });
-    expect(within(menu).getByRole('link', { name: fr.admin.dashboard.title })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+
     expect(await screen.findByText(fr.admin.audit.empty)).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-
-    await user().click(within(menu).getByRole('link', { name: fr.admin.reports.title }));
-
-    expect(await screen.findByRole('heading', { name: fr.admin.reports.title })).toBeVisible();
-    expect(await screen.findByText('1 675,00 $')).toBeInTheDocument();
-    expect(screen.getByText('+6 par rapport à la période précédente')).toBeInTheDocument();
-    expect(screen.getByRole('rowheader', { name: 'Claire Bérubé' })).toBeInTheDocument();
-    expect(calls.filter((call) => call.route.startsWith('GET /admin/reports'))).not.toHaveLength(0);
   });
 });
 
 describe('rapports', () => {
-  test('une période choisie est demandée à l’API', async () => {
-    const calls = stubApi({ ...AUTH, 'GET /admin/reports/activity': [200, REPORT] });
+  test('revenus, occupation et heures de chaque thérapeute', async () => {
+    stubApi({ ...DASHBOARD, 'GET /admin/audit/alerts': [200, []] });
+
+    renderApp('/administration/rapports');
+
+    expect(await screen.findByText('1 675,00 $')).toBeInTheDocument();
+    expect(screen.getByText('+6 par rapport à la période précédente')).toBeInTheDocument();
+    expect(screen.getByText('27,6 h sur 30 h')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: fr.admin.reports.presets.weeks8 })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('une période en un clic, puis des dates précises', async () => {
+    const calls = stubApi({ ...DASHBOARD, 'GET /admin/audit/alerts': [200, []] });
 
     renderApp('/administration/rapports');
     await screen.findByText('1 675,00 $');
+    await user().click(screen.getByRole('button', { name: fr.admin.reports.presets.week }));
+    await vi.waitFor(() => {
+      const [, query] = calls.at(-1).route.split('?');
+      const params = new URLSearchParams(query);
+      const days = (new Date(params.get('to')) - new Date(params.get('from'))) / 86_400_000;
+      expect(days).toBe(6);
+    });
+
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: fr.admin.reports.presets.week })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    );
+    await user().click(screen.getByRole('button', { name: fr.admin.reports.presets.custom }));
     const start = screen.getByLabelText(fr.admin.reports.from);
     const end = screen.getByLabelText(fr.admin.reports.to);
     await user().clear(start);
     await user().type(start, '2026-11-01');
     await user().clear(end);
     await user().type(end, '2026-11-30');
-    await user().click(screen.getByRole('button', { name: fr.admin.reports.show }));
 
     await vi.waitFor(() =>
       expect(calls.at(-1).route).toBe('GET /admin/reports/activity?from=2026-11-01&to=2026-11-30'),
@@ -175,7 +209,11 @@ describe('rapports', () => {
   });
 
   test('une période refusée par l’API est expliquée', async () => {
-    stubApi({ ...AUTH, 'GET /admin/reports/activity': [422, failure('invalid_period')] });
+    stubApi({
+      ...DASHBOARD,
+      'GET /admin/audit/alerts': [200, []],
+      'GET /admin/reports/activity': [422, failure('invalid_period')],
+    });
 
     renderApp('/administration/rapports?from=2025-01-01&to=2026-12-01');
 
@@ -183,51 +221,54 @@ describe('rapports', () => {
   });
 
   test('une fin avant le début est refusée avant l’envoi', async () => {
-    stubApi({ ...AUTH, 'GET /admin/reports/activity': [200, REPORT] });
+    const calls = stubApi({ ...DASHBOARD, 'GET /admin/audit/alerts': [200, []] });
 
     renderApp('/administration/rapports');
     await screen.findByText('1 675,00 $');
+    await user().click(screen.getByRole('button', { name: fr.admin.reports.presets.custom }));
+    const sent = calls.length;
     const end = screen.getByLabelText(fr.admin.reports.to);
     await user().clear(end);
     await user().type(end, '2020-01-01');
-    await user().click(screen.getByRole('button', { name: fr.admin.reports.show }));
 
     expect(await screen.findByText(fr.admin.reports.badPeriod)).toBeInTheDocument();
+    expect(calls.slice(sent).some((call) => call.route.includes('to=2020-01-01'))).toBe(false);
   });
 });
 
 describe("journal d'audit", () => {
-  const routes = (calls) => ({
-    ...AUTH,
-    'GET /admin/staff': [200, [{ id: id(3), email: 'accueil-02@example.com' }]],
-    'GET /admin/audit/actions': [200, { actions: ['note.read', 'patient.mystere'] }],
-    'GET /admin/audit/alerts': [200, [ALERT]],
+  const routes = (asked) => ({
+    ...DASHBOARD,
     'GET /admin/audit': (call) => {
-      calls.push(call.route);
+      asked.push(call.route);
       return [200, page([entry(1, { unusual: true })], { total: 60, limit: 25 })];
     },
   });
 
-  test('les filtres et les pages passent dans la demande', async () => {
+  test('chaque filtre s’applique aussitôt, et les pages le gardent', async () => {
     const asked = [];
     stubApi(routes(asked));
 
     renderApp('/administration/journal');
     expect(await screen.findByText('1 à 1 sur 60')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'patient.mystere' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '60 lignes' })).toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: 'patient.mystere' })).toBeInTheDocument();
 
     await user().selectOptions(screen.getByLabelText(fr.admin.audit.user), id(3));
+    await vi.waitFor(() => expect(asked.at(-1)).toContain(`actor_id=${id(3)}`));
     await user().selectOptions(
       screen.getByLabelText(fr.admin.audit.action),
       fr.admin.audit.actionNames.note.read,
     );
-    await user().click(screen.getByRole('button', { name: fr.admin.reports.show }));
-    await vi.waitFor(() => expect(asked.at(-1)).toContain(`actor_id=${id(3)}`));
-    expect(asked.at(-1)).toContain('action=note.read');
+    await vi.waitFor(() => expect(asked.at(-1)).toContain('action=note.read'));
+    expect(asked.at(-1)).toContain(`actor_id=${id(3)}`);
 
     await user().click(screen.getByRole('button', { name: fr.admin.audit.next }));
     await vi.waitFor(() => expect(asked.at(-1)).toContain('offset=25'));
     expect(asked.at(-1)).toContain('action=note.read');
+
+    await user().click(screen.getByRole('button', { name: fr.admin.audit.reset }));
+    await vi.waitFor(() => expect(asked.at(-1)).not.toContain('action='));
   });
 
   test('« Examiner » filtre sur la personne et le jour de l’alerte', async () => {
@@ -243,16 +284,20 @@ describe("journal d'audit", () => {
     );
   });
 
-  test('un identifiant de dossier incomplet est refusé', async () => {
+  test('un identifiant de dossier incomplet est refusé, un complet est cherché', async () => {
     const asked = [];
     stubApi(routes(asked));
 
     renderApp('/administration/journal');
     await screen.findByText('1 à 1 sur 60');
-    await user().type(screen.getByLabelText(fr.admin.audit.patientId), 'a1b2c3');
-    await user().click(screen.getByRole('button', { name: fr.admin.reports.show }));
+    const field = screen.getByLabelText(fr.admin.audit.patientId);
+    await user().type(field, 'a1b2c3{Enter}');
 
     expect(await screen.findByText(fr.admin.audit.badPatient)).toBeInTheDocument();
-    expect(asked).toHaveLength(1);
+    expect(asked.some((route) => route.includes('patient_id'))).toBe(false);
+
+    await user().clear(field);
+    await user().type(field, `${id(4)}{Enter}`);
+    await vi.waitFor(() => expect(asked.at(-1)).toContain(`patient_id=${id(4)}`));
   });
 });
