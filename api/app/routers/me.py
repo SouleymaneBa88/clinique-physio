@@ -3,12 +3,14 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi.responses import JSONResponse
 
 from app.routers.dependencies import CurrentActor, CurrentUser, DbSession, require_role
 from app.schemas.pages import Page, Paging
+from app.schemas.privacy import PatientPrivacyRequest, PrivacyRequestCreate
 from app.schemas.programs import PatientProgram, PatientProgramItem, SessionLog, SessionLogRequest
 from app.schemas.schedule import PatientAppointment
-from app.services import programs, schedule
+from app.services import privacy, programs, schedule
 from app.services.patient_changes import changeable
 from app.services.payments import FREE_CANCELLATION
 
@@ -110,6 +112,43 @@ def log_session(
 )
 def remove_log(log_id: uuid.UUID, session: DbSession, user: CurrentUser) -> None:
     programs.remove_log(session, user.id, log_id)
+
+
+@router.get("/privacy-requests", summary="Lister ses demandes liées à la vie privée")
+def list_privacy_requests(session: DbSession, user: CurrentUser) -> list[PatientPrivacyRequest]:
+    return privacy.own_requests(session, user.id)
+
+
+@router.post(
+    "/privacy-requests",
+    status_code=status.HTTP_201_CREATED,
+    summary="Demander l'accès, la suppression ou la rectification de ses renseignements",
+)
+def create_privacy_request(
+    data: PrivacyRequestCreate, session: DbSession, actor: CurrentActor
+) -> PatientPrivacyRequest:
+    """La clinique répond dans les 30 jours. 409 `privacy_request_open` si une demande du
+    même type est déjà en cours."""
+    return privacy.create_request(session, actor, data)
+
+
+@router.get(
+    "/privacy-requests/{request_id}/export",
+    summary="Télécharger l'export de ses renseignements",
+    response_class=JSONResponse,
+)
+def download_export(request_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> JSONResponse:
+    """Fichier JSON : compte, profil, consentements, rendez-vous, notes cliniques signées,
+    paiements et programmes. Disponible 30 jours après une demande d'accès traitée ; sinon
+    404 `export_not_found`."""
+    data = privacy.download_export(session, actor, request_id)
+    return JSONResponse(
+        data,
+        headers={
+            "Content-Disposition": 'attachment; filename="mes-renseignements.json"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 def appointment_body(appointment, therapist, service, paid_cents) -> PatientAppointment:

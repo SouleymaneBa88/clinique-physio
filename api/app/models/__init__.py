@@ -6,7 +6,7 @@ from app.models.exercises import Exercise, ExerciseLog, Program, ProgramItem
 from app.models.knowledge import DocumentChunk, KbDocument
 from app.models.payments import Payment, PaymentEvent
 from app.models.people import CareAssignment, Patient, Therapist
-from app.models.privacy import AuditLog, Consent
+from app.models.privacy import AuditLog, Consent, Incident, PrivacyRequest
 from app.models.schedule import (
     Appointment,
     AppointmentStatusHistory,
@@ -20,6 +20,7 @@ from app.models.session import AuthSession, EmailToken, RefreshToken
 from app.models.user import User
 
 __all__ = [
+    "PrivacyRequest",
     "Appointment",
     "AppointmentStatusHistory",
     "AuditLog",
@@ -33,6 +34,7 @@ __all__ = [
     "ClinicalNote",
     "DocumentChunk",
     "Consent",
+    "Incident",
     "EmailToken",
     "Exercise",
     "ExerciseLog",
