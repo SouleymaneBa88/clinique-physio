@@ -101,6 +101,22 @@ MFA_DISABLED = {
     ),
 }
 
+STAFF_INVITATION = {
+    "fr": (
+        "Votre compte à la Clinique Physio Mont-Royal",
+        "Bonjour,\n\nUn compte du personnel vient d'être créé pour vous. Pour choisir votre mot "
+        "de passe, ouvrez ce lien dans les 72 heures :\n{link}\n\nÀ votre première connexion, "
+        "vous configurerez aussi la vérification en deux étapes.\n\n"
+        "Si vous ne vous attendiez pas à ce message, ignorez-le.\n\n",
+    ),
+    "en": (
+        "Your account at Clinique Physio Mont-Royal",
+        "Hello,\n\nA staff account has just been created for you. To choose your password, "
+        "open this link within 72 hours:\n{link}\n\nWhen you first sign in, you will also set "
+        "up two-step verification.\n\nIf you were not expecting this message, ignore it.\n\n",
+    ),
+}
+
 
 def build(texts: dict[str, tuple[str, str]], to: str, language: str, path: str) -> Email:
     subject, body = texts[language]
@@ -123,6 +139,10 @@ def account_locked_email(to: str, language: str) -> Email:
 
 def reset_password_email(to: str, language: str, token: str) -> Email:
     return build(RESET_PASSWORD, to, language, f"/nouveau-mot-de-passe#jeton={token}")
+
+
+def staff_invitation_email(to: str, language: str, token: str) -> Email:
+    return build(STAFF_INVITATION, to, language, f"/nouveau-mot-de-passe#jeton={token}")
 
 
 def password_changed_email(to: str, language: str) -> Email:

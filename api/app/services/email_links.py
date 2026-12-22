@@ -22,8 +22,13 @@ class InvalidLinkError(AppError):
     message = "Lien invalide ou expiré"
 
 
-def create_link_token(session: Session, user: User, purpose: str) -> str:
-    """Prépare un nouveau lien et annule les précédents du même type."""
+def create_link_token(
+    session: Session, user: User, purpose: str, lifetime: timedelta | None = None
+) -> str:
+    """Prépare un nouveau lien et annule les précédents du même type.
+
+    `lifetime` remplace la durée habituelle : une invitation du personnel dure plus longtemps.
+    """
     cancel_links(session, user.id, purpose)
     token = new_token()
     session.add(
@@ -31,7 +36,7 @@ def create_link_token(session: Session, user: User, purpose: str) -> str:
             user_id=user.id,
             purpose=purpose,
             token_hash=hash_token(token),
-            expires_at=datetime.now(UTC) + LIFETIMES[purpose],
+            expires_at=datetime.now(UTC) + (lifetime or LIFETIMES[purpose]),
         )
     )
     return token

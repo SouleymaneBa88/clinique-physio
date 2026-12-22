@@ -34,6 +34,9 @@ const PATHS = {
   train:
     'M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2ZM4 11h16M8 15h.01M16 15h.01M8 18l-2 3M16 18l2 3',
   calendar: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4ZM4 10h16M8 2v4M16 2v4',
+  // Tracés de la maquette de l'administration.
+  tag: 'M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8.5-8.5 8.5ZM8.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z',
+  door: 'M5 21V4.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V21M3 21h18M11.5 12.5v1',
   menu: 'M4 7h16M4 12h16M4 17h16',
   plus: 'M12 5v14M5 12h14',
   repeat: 'M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5',

@@ -4712,6 +4712,11 @@ main:has(> .portal) {
   font-weight: 600;
 }
 
+.staff-person > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .staff-person small {
   display: block;
   font-weight: 400;
@@ -5550,5 +5555,109 @@ main:has(> .portal) {
   .staff-row {
     flex-wrap: wrap;
     padding: 16px;
+  }
+}
+
+/* Administration de la clinique (B-ADM-01) */
+
+.admin-notice {
+  margin: 0 0 20px;
+}
+
+.staff-table .admin-sub {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.admin-row-actions {
+  text-align: right;
+}
+
+.admin-row-actions .link-button {
+  display: inline-block;
+  margin: 0;
+}
+
+.admin-row-actions .link-button + .link-button {
+  margin-left: 16px;
+}
+
+.link-button.admin-danger {
+  color: var(--error);
+}
+
+.admin-form {
+  margin-bottom: 24px;
+}
+
+.admin-form h2 {
+  margin-top: 0;
+}
+
+.admin-form textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+
+.admin-form textarea:focus {
+  outline: none;
+  border-color: var(--green-700);
+  box-shadow: 0 0 0 4px rgb(47 122 98 / 16%);
+}
+
+.admin-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+.admin-form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.admin-fieldset,
+.admin-choices {
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-fieldset > legend {
+  margin-bottom: 12px;
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.admin-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-bottom: 16px;
+}
+
+.admin-choices > legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+@media (width < 720px) {
+  .admin-three {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-row-actions {
+    text-align: left;
   }
 }

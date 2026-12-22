@@ -2566,6 +2566,541 @@
         }
       }
     },
+    "/api/v1/admin/services": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Lister tous les services, désactivés compris",
+        "operationId": "list_services_api_v1_admin_services_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminService"
+                  },
+                  "type": "array",
+                  "title": "Response List Services Api V1 Admin Services Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Créer un service",
+        "operationId": "create_service_api_v1_admin_services_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminService"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/services/{service_id}": {
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Modifier, désactiver ou réactiver un service",
+        "description": "Les rendez-vous déjà pris gardent leur prix et leur dépôt.",
+        "operationId": "update_service_api_v1_admin_services__service_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Service Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminService"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Supprimer un service, ou le désactiver",
+        "description": "Un service déjà réservé est désactivé, jamais supprimé : `outcome` dit lequel.",
+        "operationId": "remove_service_api_v1_admin_services__service_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Service Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Removal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/rooms": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Lister toutes les salles, désactivées comprises",
+        "operationId": "list_rooms_api_v1_admin_rooms_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminRoom"
+                  },
+                  "type": "array",
+                  "title": "Response List Rooms Api V1 Admin Rooms Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Créer une salle",
+        "description": "409 `room_name_taken` si le nom existe déjà.",
+        "operationId": "create_room_api_v1_admin_rooms_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRoom"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/rooms/{room_id}": {
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Renommer, désactiver ou réactiver une salle",
+        "operationId": "update_room_api_v1_admin_rooms__room_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Room Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRoom"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Supprimer une salle, ou la désactiver",
+        "description": "Une salle déjà réservée est désactivée, jamais supprimée.",
+        "operationId": "remove_room_api_v1_admin_rooms__room_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Room Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Removal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Lister les comptes du personnel",
+        "operationId": "list_staff_api_v1_admin_staff_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StaffMember"
+                  },
+                  "type": "array",
+                  "title": "Response List Staff Api V1 Admin Staff Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Créer un compte du personnel",
+        "description": "Le compte n'a pas de mot de passe : un lien d'invitation, valable 72 h, part par courriel.\n\nLa MFA est exigée à la première connexion. Un thérapeute a besoin de son profil, avec son\nnuméro de permis (fictif). 409 `email_taken` ou `licence_taken` si déjà utilisés.",
+        "operationId": "create_staff_api_v1_admin_staff_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{user_id}": {
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Changer le rôle, la langue ou l'état d'un compte",
+        "description": "Un compte désactivé perd toutes ses sessions. Chaque changement de rôle est journalisé.\n\nLe rôle de thérapeute ne se change pas (409 `therapist_role_locked`) ; on ne change pas\nnon plus son propre rôle ni ne désactive son propre compte (409 `own_account`).",
+        "operationId": "update_staff_api_v1_admin_staff__user_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/staff/{user_id}/invitation": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Renvoyer le lien pour choisir son mot de passe",
+        "operationId": "resend_invitation_api_v1_admin_staff__user_id__invitation_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/chat/messages": {
       "post": {
         "tags": [
@@ -2887,6 +3422,100 @@
           "mfa_configured"
         ],
         "title": "AccountResponse"
+      },
+      "AdminRoom": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "in_use": {
+            "type": "boolean",
+            "title": "In Use"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_active",
+          "in_use"
+        ],
+        "title": "AdminRoom"
+      },
+      "AdminService": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name_fr": {
+            "type": "string",
+            "title": "Name Fr"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "description_fr": {
+            "type": "string",
+            "title": "Description Fr"
+          },
+          "description_en": {
+            "type": "string",
+            "title": "Description En"
+          },
+          "duration_min": {
+            "type": "integer",
+            "title": "Duration Min"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "deposit_cents": {
+            "type": "integer",
+            "title": "Deposit Cents"
+          },
+          "is_initial_evaluation": {
+            "type": "boolean",
+            "title": "Is Initial Evaluation"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "in_use": {
+            "type": "boolean",
+            "title": "In Use",
+            "description": "Déjà réservé : il ne peut plus qu'être désactivé"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name_fr",
+          "name_en",
+          "description_fr",
+          "description_en",
+          "duration_min",
+          "price_cents",
+          "deposit_cents",
+          "is_initial_evaluation",
+          "is_active",
+          "in_use"
+        ],
+        "title": "AdminService"
       },
       "AvailabilityResponse": {
         "properties": {
@@ -4837,6 +5466,24 @@
         ],
         "title": "RegisterRequest"
       },
+      "Removal": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "deleted",
+              "deactivated"
+            ],
+            "title": "Outcome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "title": "Removal",
+        "description": "Ce qu'est devenu un service ou une salle qu'on a voulu supprimer."
+      },
       "RescheduleRequest": {
         "properties": {
           "start": {
@@ -4887,6 +5534,97 @@
           "password"
         ],
         "title": "ResetPasswordRequest"
+      },
+      "RoomInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "RoomInput"
+      },
+      "ServiceInput": {
+        "properties": {
+          "name_fr": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name Fr"
+          },
+          "name_en": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name En"
+          },
+          "description_fr": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description Fr"
+          },
+          "description_en": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description En"
+          },
+          "duration_min": {
+            "type": "integer",
+            "enum": [
+              30,
+              45,
+              60
+            ],
+            "title": "Duration Min"
+          },
+          "price_cents": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Price Cents"
+          },
+          "deposit_cents": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Deposit Cents"
+          },
+          "is_initial_evaluation": {
+            "type": "boolean",
+            "title": "Is Initial Evaluation",
+            "default": false
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name_fr",
+          "name_en",
+          "description_fr",
+          "description_en",
+          "duration_min",
+          "price_cents",
+          "deposit_cents"
+        ],
+        "title": "ServiceInput"
       },
       "ServiceItem": {
         "properties": {
@@ -5116,6 +5854,172 @@
         "title": "SoapContent",
         "description": "Note de séance : Subjectif, Objectif, Analyse, Plan."
       },
+      "StaffCreate": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "therapist",
+              "receptionist",
+              "admin"
+            ],
+            "title": "Role"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "title": "Language",
+            "default": "fr"
+          },
+          "therapist": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TherapistProfileInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "role"
+        ],
+        "title": "StaffCreate"
+      },
+      "StaffMember": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "activated": {
+            "type": "boolean",
+            "title": "Activated"
+          },
+          "mfa_enabled": {
+            "type": "boolean",
+            "title": "Mfa Enabled"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "upcoming_appointments": {
+            "type": "integer",
+            "title": "Upcoming Appointments"
+          },
+          "therapist": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TherapistProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "role",
+          "language",
+          "is_active",
+          "activated",
+          "mfa_enabled",
+          "last_login_at",
+          "created_at",
+          "upcoming_appointments",
+          "therapist"
+        ],
+        "title": "StaffMember"
+      },
+      "StaffUpdate": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "therapist",
+              "receptionist",
+              "admin"
+            ],
+            "title": "Role"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "title": "Language"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "therapist": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TherapistProfileInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "language",
+          "is_active"
+        ],
+        "title": "StaffUpdate"
+      },
       "TherapistAppointment": {
         "properties": {
           "id": {
@@ -5262,6 +6166,184 @@
         ],
         "title": "TherapistItem",
         "description": "Profil public : ni courriel, ni numéro de permis, ni identifiant de compte."
+      },
+      "TherapistProfile": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "profession": {
+            "type": "string",
+            "title": "Profession"
+          },
+          "licence_number": {
+            "type": "string",
+            "title": "Licence Number"
+          },
+          "specialties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Specialties"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "bio_fr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio Fr"
+          },
+          "bio_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio En"
+          },
+          "service_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Service Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "profession",
+          "licence_number",
+          "specialties",
+          "languages",
+          "bio_fr",
+          "bio_en",
+          "service_ids"
+        ],
+        "title": "TherapistProfile"
+      },
+      "TherapistProfileInput": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Last Name"
+          },
+          "profession": {
+            "type": "string",
+            "enum": [
+              "physiotherapist",
+              "rehabilitation_therapist"
+            ],
+            "title": "Profession"
+          },
+          "licence_number": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{1,29}$",
+            "title": "Licence Number"
+          },
+          "specialties": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Specialties"
+          },
+          "languages": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "fr",
+                "en"
+              ]
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Languages"
+          },
+          "bio_fr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio Fr"
+          },
+          "bio_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio En"
+          },
+          "service_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Service Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_name",
+          "last_name",
+          "profession",
+          "licence_number",
+          "languages"
+        ],
+        "title": "TherapistProfileInput"
       },
       "TherapistSchedule": {
         "properties": {
