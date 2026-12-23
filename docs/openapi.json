@@ -3826,6 +3826,177 @@
         }
       }
     },
+    "/api/v1/admin/knowledge": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Lister les documents de l'assistant et les avis reçus",
+        "description": "Documents du dépôt (rag/sources, en lecture seule) et documents téléversés, avec\nleurs fragments, et les réponses utiles ou non des 30 derniers jours, en tout et par\ndocument cité.",
+        "operationId": "list_knowledge_api_v1_admin_knowledge_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeOverview"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Téléverser un document",
+        "description": "Fichier .md ou .txt, de 200 à 100 000 caractères, sans donnée de patient : un numéro\nd'assurance maladie le fait refuser (422 `patient_data_in_document`). Le document est\nindexé tout de suite ; 503 `assistant_unavailable` si Gemini ne répond pas, et rien\nn'est enregistré.",
+        "operationId": "add_knowledge_api_v1_admin_knowledge_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeUpload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/knowledge/{document_id}": {
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Remplacer un document téléversé",
+        "description": "Nouvelle version, réindexée. 409 `repository_document` pour un document du dépôt.",
+        "operationId": "replace_knowledge_api_v1_admin_knowledge__document_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Retirer un document téléversé",
+        "description": "L'agent cesse aussitôt de le citer. 409 `repository_document` pour un document du dépôt.",
+        "operationId": "remove_knowledge_api_v1_admin_knowledge__document_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/chat/messages": {
       "post": {
         "tags": [
@@ -5165,6 +5336,41 @@
         ],
         "title": "FeedbackRequest"
       },
+      "FeedbackSummary": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "answers": {
+            "type": "integer",
+            "title": "Answers",
+            "description": "Réponses de l'assistant sur la période"
+          },
+          "unknown": {
+            "type": "integer",
+            "title": "Unknown",
+            "description": "Réponses « je ne sais pas »"
+          },
+          "helpful": {
+            "type": "integer",
+            "title": "Helpful"
+          },
+          "unhelpful": {
+            "type": "integer",
+            "title": "Unhelpful"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "answers",
+          "unknown",
+          "helpful",
+          "unhelpful"
+        ],
+        "title": "FeedbackSummary"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -5518,6 +5724,200 @@
           "measures"
         ],
         "title": "IncidentInput"
+      },
+      "KnowledgeDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "title": "Language"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "published_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Published On"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "repository",
+              "admin"
+            ],
+            "title": "Origin",
+            "description": "repository : rag/sources, géré dans Git ; admin : téléversé ici"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "uploaded_by_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uploaded By Email"
+          },
+          "chunks": {
+            "type": "integer",
+            "title": "Chunks"
+          },
+          "words": {
+            "type": "integer",
+            "title": "Words"
+          },
+          "citations": {
+            "type": "integer",
+            "title": "Citations",
+            "description": "Réponses qui l'ont cité, sur les 30 derniers jours"
+          },
+          "helpful": {
+            "type": "integer",
+            "title": "Helpful"
+          },
+          "unhelpful": {
+            "type": "integer",
+            "title": "Unhelpful"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source_id",
+          "title",
+          "language",
+          "category",
+          "version",
+          "published_on",
+          "updated_at",
+          "origin",
+          "filename",
+          "uploaded_by_email",
+          "chunks",
+          "words",
+          "citations",
+          "helpful",
+          "unhelpful"
+        ],
+        "title": "KnowledgeDocument"
+      },
+      "KnowledgeOverview": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/FeedbackSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documents",
+          "feedback"
+        ],
+        "title": "KnowledgeOverview"
+      },
+      "KnowledgeUpload": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "title": "Language"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "general",
+              "policies",
+              "services",
+              "faq",
+              "insurance"
+            ],
+            "title": "Category"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename",
+            "description": "Nom du fichier d'origine, .md ou .txt"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 100000,
+            "minLength": 200,
+            "title": "Content",
+            "description": "Texte du fichier, en Markdown ou en texte brut, encodé en UTF-8"
+          },
+          "no_patient_data": {
+            "type": "boolean",
+            "const": true,
+            "title": "No Patient Data",
+            "description": "L'administrateur atteste que le document ne contient aucune donnée de patient"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "language",
+          "category",
+          "filename",
+          "content",
+          "no_patient_data"
+        ],
+        "title": "KnowledgeUpload",
+        "description": "Le navigateur lit le fichier et en envoie le texte : aucun binaire n'est accepté."
       },
       "LoginRequest": {
         "properties": {

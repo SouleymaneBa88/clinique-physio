@@ -8,7 +8,7 @@ import uuid
 from datetime import date
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Text, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, Index, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -18,11 +18,20 @@ from app.models.types import CreatedAt, Timestamp, UuidPk
 EMBEDDING_DIMENSIONS = 768
 
 
+# Dépôt : rag/sources, géré dans Git et par l'ingestion. Administration : téléversé (B-ADM-06).
+KB_ORIGINS = ("repository", "admin")
+
+
 class KbDocument(Base):
-    """Document de rag/sources, identifié par l'identifiant de son en-tête."""
+    """Document de rag/sources, identifié par l'identifiant de son en-tête, ou téléversé
+    par un administrateur ; seul ce dernier garde son texte pour être réindexé."""
 
     __tablename__ = "kb_documents"
-    __table_args__ = (CheckConstraint("language IN ('fr', 'en')", name="language"),)
+    __table_args__ = (
+        CheckConstraint("language IN ('fr', 'en')", name="language"),
+        CheckConstraint("origin IN ('repository', 'admin')", name="origin"),
+        CheckConstraint("origin = 'repository' OR body IS NOT NULL", name="admin_body"),
+    )
 
     id: Mapped[UuidPk]
     source_id: Mapped[str] = mapped_column(Text, unique=True)
@@ -33,6 +42,12 @@ class KbDocument(Base):
     published_on: Mapped[date]
     # Texte, modèle et dimension : changer de modèle réindexe le document.
     content_hash: Mapped[str] = mapped_column(Text)
+    origin: Mapped[str] = mapped_column(Text, server_default=text("'repository'"))
+    body: Mapped[str | None] = mapped_column(Text)
+    filename: Mapped[str | None] = mapped_column(Text)
+    uploaded_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
     created_at: Mapped[CreatedAt]
     updated_at: Mapped[Timestamp]
 

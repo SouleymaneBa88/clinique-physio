@@ -200,52 +200,88 @@ def content_hash(source: Source, model: str) -> str:
     return hashlib.sha256(signature.encode()).hexdigest()
 
 
+def index(session: Session, embedder: Embedder, document: KbDocument, source: Source) -> None:
+    """Découpe et vectorise le document, puis remplace ses fragments. Les vecteurs sont
+    demandés avant toute écriture : une panne du fournisseur ne laisse rien à moitié fait."""
+    chunks = chunk_source(source)
+    vectors = embedder.embed(
+        [embedding_text(source, chunk) for chunk in chunks], "RETRIEVAL_DOCUMENT"
+    )
+    if document.id is not None:
+        session.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document.id))
+    document.content_hash = content_hash(source, embedder.model)
+    document.updated_at = datetime.now(UTC)
+    if document.id is None:
+        session.add(document)
+    session.flush()
+    session.add_all(
+        DocumentChunk(
+            document_id=document.id,
+            position=chunk.position,
+            heading=chunk.heading,
+            content=chunk.content,
+            tokens=chunk.tokens,
+            embedding=vector,
+        )
+        for chunk, vector in zip(chunks, vectors, strict=True)
+    )
+
+
+def admin_source(document: KbDocument) -> Source:
+    """Un document téléversé, vu comme une source : son texte est gardé en base."""
+    meta = {
+        "id": document.source_id,
+        "title": document.title,
+        "language": document.language,
+        "category": document.category,
+        "version": document.version,
+        "date": document.published_on.isoformat(),
+    }
+    header = "\n".join(f"{key}: {value}" for key, value in meta.items())
+    body = document.body or ""
+    return Source(Path(document.filename or "document.md"), meta, body, f"{header}\n{body}")
+
+
 def ingest(session: Session, embedder: Embedder, root: Path = SOURCES) -> IngestReport:
     """Synchronise la base avec rag/sources. Chaque document est enregistré à part :
-    une panne du fournisseur garde le travail fait, et la reprise saute ces documents."""
+    une panne du fournisseur garde le travail fait, et la reprise saute ces documents.
+
+    Les documents téléversés par l'administration restent ; ils ne sont réindexés que si
+    le modèle ou le découpage change."""
     sources = load_sources(root)
     report = IngestReport()
-    existing = {doc.source_id: doc for doc in session.scalars(select(KbDocument))}
+    documents = list(session.scalars(select(KbDocument)))
+    existing = {doc.source_id: doc for doc in documents if doc.origin == "repository"}
 
     for source in sources:
         source_id = source.meta["id"]
-        digest = content_hash(source, embedder.model)
         document = existing.get(source_id)
-        if document is not None and document.content_hash == digest:
+        if document is not None and document.content_hash == content_hash(source, embedder.model):
             report.unchanged.append(source_id)
             continue
-
-        chunks = chunk_source(source)
-        vectors = embedder.embed(
-            [embedding_text(source, chunk) for chunk in chunks], "RETRIEVAL_DOCUMENT"
-        )
         if document is None:
-            document = KbDocument(source_id=source_id)
-            session.add(document)
+            document = KbDocument(source_id=source_id, origin="repository")
             report.added.append(source_id)
         else:
-            session.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document.id))
             report.updated.append(source_id)
         document.title = source.title
         document.language = source.meta["language"]
         document.category = source.meta["category"]
         document.version = source.meta["version"]
         document.published_on = date.fromisoformat(source.meta["date"])
-        document.content_hash = digest
-        document.updated_at = datetime.now(UTC)
-        session.flush()
-        session.add_all(
-            DocumentChunk(
-                document_id=document.id,
-                position=chunk.position,
-                heading=chunk.heading,
-                content=chunk.content,
-                tokens=chunk.tokens,
-                embedding=vector,
-            )
-            for chunk, vector in zip(chunks, vectors, strict=True)
-        )
+        index(session, embedder, document, source)
         session.commit()
+
+    for document in documents:
+        if document.origin != "admin":
+            continue
+        source = admin_source(document)
+        if document.content_hash == content_hash(source, embedder.model):
+            report.unchanged.append(document.source_id)
+            continue
+        index(session, embedder, document, source)
+        session.commit()
+        report.updated.append(document.source_id)
 
     kept = {source.meta["id"] for source in sources}
     for source_id, document in existing.items():
