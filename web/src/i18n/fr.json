@@ -993,7 +993,12 @@
       "updated": "À jour à {{time}}",
       "refresh": "Actualiser les chiffres",
       "weekTooltip_one": "{{count}} rendez-vous, semaine du {{day}}",
-      "weekTooltip_other": "{{count}} rendez-vous, semaine du {{day}}"
+      "weekTooltip_other": "{{count}} rendez-vous, semaine du {{day}}",
+      "months": "Rendez-vous par mois",
+      "monthsSummary_one": "Rendez-vous sur {{count}} mois : {{low}}",
+      "monthsSummary_other": "Rendez-vous des {{count}} mois, de {{low}} à {{high}}",
+      "monthTooltip_one": "{{count}} rendez-vous en {{day}}",
+      "monthTooltip_other": "{{count}} rendez-vous en {{day}}"
     },
     "reports": {
       "title": "Rapports",

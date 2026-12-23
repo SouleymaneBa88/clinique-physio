@@ -141,43 +141,85 @@ export function KpisSkeleton() {
 }
 
 /** Barres des rendez-vous par semaine ; la semaine en cours est foncée. */
+/** Au-delà de 13 semaines (un trimestre), les barres seraient trop étroites : on passe au mois. */
+export const MAX_WEEK_BARS = 13;
+
+export function byMonth(weeks) {
+  return weeks.length > MAX_WEEK_BARS;
+}
+
+/**
+ * Barres du graphique : une par semaine, ou une par mois sur une longue période. Une semaine
+ * compte dans le mois de son jeudi, comme les semaines ISO : celle du 29 décembre au 4 janvier
+ * va en janvier, et aucun mois n'apparaît pour quelques jours seulement.
+ */
+export function chartBars(weeks, current, language) {
+  if (!byMonth(weeks)) {
+    return weeks.map((week) => ({
+      key: week.week_start,
+      day: formatShortDate(week.week_start, language),
+      appointments: week.appointments,
+      current: week.week_start === current,
+    }));
+  }
+  const months = new Map();
+  for (const week of weeks) {
+    const month = addDays(week.week_start, 3).slice(0, 7);
+    const bar = months.get(month) ?? { key: month, appointments: 0, current: false };
+    bar.appointments += week.appointments;
+    bar.current ||= week.week_start === current;
+    months.set(month, bar);
+  }
+  const bars = [...months.values()];
+  // L'année n'est ajoutée que si la période en couvre plus d'une.
+  const years = new Set(bars.map((bar) => bar.key.slice(0, 4)));
+  const format = new Intl.DateTimeFormat(locale(language), {
+    month: 'short',
+    ...(years.size > 1 ? { year: '2-digit' } : {}),
+    timeZone: 'UTC',
+  });
+  return bars.map((bar) => ({ ...bar, day: format.format(new Date(`${bar.key}-15T00:00:00Z`)) }));
+}
+
+/** Rendez-vous par semaine, ou par mois sur une longue période ; la période en cours en foncé. */
 export function WeekChart({ weeks, current }) {
   const { t, i18n } = useTranslation();
-  const language = i18n.language;
-  const values = weeks.map((week) => week.appointments);
+  const monthly = byMonth(weeks);
+  const bars = chartBars(weeks, current, i18n.language);
+  const values = bars.map((bar) => bar.appointments);
   const highest = Math.max(1, ...values);
-  const summary = t('admin.dashboard.weeksSummary', {
-    count: weeks.length,
+  const summary = t(monthly ? 'admin.dashboard.monthsSummary' : 'admin.dashboard.weeksSummary', {
+    count: bars.length,
     low: Math.min(...values),
     high: Math.max(...values),
   });
 
   return (
     <div
-      className="admin-weeks"
+      className={bars.length > 8 ? 'admin-weeks is-dense' : 'admin-weeks'}
       role="img"
       aria-label={summary}
-      style={{ '--weeks': weeks.length }}
+      style={{ '--weeks': bars.length }}
     >
-      {weeks.map((week) => {
-        const label = formatShortDate(week.week_start, language);
-        return (
-          <div
-            key={week.week_start}
-            className={week.week_start === current ? 'admin-week is-current' : 'admin-week'}
-            title={t('admin.dashboard.weekTooltip', { count: week.appointments, day: label })}
-          >
-            <span className="admin-week-value">{week.appointments}</span>
-            <span className="admin-bar-track">
-              <span
-                className="admin-bar"
-                style={{ height: `${Math.max(3, (week.appointments / highest) * 100)}%` }}
-              />
-            </span>
-            <span className="admin-week-label">{label}</span>
-          </div>
-        );
-      })}
+      {bars.map((bar) => (
+        <div
+          key={bar.key}
+          className={bar.current ? 'admin-week is-current' : 'admin-week'}
+          title={t(monthly ? 'admin.dashboard.monthTooltip' : 'admin.dashboard.weekTooltip', {
+            count: bar.appointments,
+            day: bar.day,
+          })}
+        >
+          <span className="admin-week-value">{bar.appointments}</span>
+          <span className="admin-bar-track">
+            <span
+              className="admin-bar"
+              style={{ height: `${Math.max(3, (bar.appointments / highest) * 100)}%` }}
+            />
+          </span>
+          <span className="admin-week-label">{bar.day}</span>
+        </div>
+      ))}
     </div>
   );
 }

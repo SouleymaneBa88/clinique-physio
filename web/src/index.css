@@ -6561,6 +6561,15 @@ main:has(> .portal) {
     gap: 4px;
   }
 
+  /* Plus de 8 barres : un libellé sur deux, les chiffres en plus petit. */
+  .admin-weeks.is-dense .admin-week:nth-child(even) .admin-week-label {
+    visibility: hidden;
+  }
+
+  .admin-weeks.is-dense .admin-week-value {
+    font-size: 0.6875rem;
+  }
+
   .admin-week-label {
     width: min-content;
     font-size: 0.7rem;

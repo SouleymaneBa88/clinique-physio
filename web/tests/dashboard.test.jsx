@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import fr from '../src/i18n/fr.json';
+import { addDays } from '../src/dates.js';
 import i18n from '../src/i18n/index.js';
+import { chartBars } from '../src/pages/admin/dashboard.jsx';
 import { failure, renderApp, stubApi } from './render.jsx';
 
 const ADMIN = {
@@ -301,5 +303,63 @@ describe("journal d'audit", () => {
     await user().clear(field);
     await user().type(field, `${id(4)}{Enter}`);
     await vi.waitFor(() => expect(asked.at(-1)).toContain(`patient_id=${id(4)}`));
+  });
+});
+
+describe('graphique des rendez-vous sur une longue période', () => {
+  const weeks = (start, count) =>
+    Array.from({ length: count }, (_, n) => ({
+      week_start: addDays(start, 7 * n),
+      appointments: n + 1,
+    }));
+
+  test('jusqu’à 13 semaines, une barre par semaine', () => {
+    const bars = chartBars(weeks('2026-10-05', 13), '2026-12-28', 'fr');
+    expect(bars).toHaveLength(13);
+    expect(bars.at(-1)).toMatchObject({ key: '2026-12-28', current: true });
+  });
+
+  test('sur l’année, une barre par mois ; la semaine à cheval va au mois de son jeudi', () => {
+    // Du lundi 29 décembre 2025 au lundi 28 décembre 2026 : 53 semaines.
+    const bars = chartBars(weeks('2025-12-29', 53), '2026-12-21', 'fr');
+
+    expect(bars.map((bar) => bar.key)).toEqual([
+      '2026-01',
+      '2026-02',
+      '2026-03',
+      '2026-04',
+      '2026-05',
+      '2026-06',
+      '2026-07',
+      '2026-08',
+      '2026-09',
+      '2026-10',
+      '2026-11',
+      '2026-12',
+    ]);
+    expect(bars[0]).toMatchObject({ appointments: 1 + 2 + 3 + 4 + 5, day: 'janv.' });
+    expect(bars.at(-1).current).toBe(true);
+    expect(bars.reduce((sum, bar) => sum + bar.appointments, 0)).toBe((53 * 54) / 2);
+  });
+
+  test('sur deux années, le mois porte l’année', () => {
+    const bars = chartBars(weeks('2025-09-01', 30), null, 'fr');
+    expect(bars[0].day).toMatch(/sept\.? 25/);
+    expect(bars.at(-1).day).toMatch(/mars 26/);
+  });
+
+  test('le rapport de l’année affiche les mois', async () => {
+    const year = {
+      ...REPORT,
+      start: '2026-01-01',
+      end: '2026-12-31',
+      weeks: weeks('2025-12-29', 53),
+    };
+    stubApi({ ...DASHBOARD, 'GET /admin/reports/activity': [200, year] });
+
+    renderApp('/administration/rapports?from=2026-01-01&to=2026-12-31');
+
+    expect(await screen.findByRole('heading', { name: fr.admin.dashboard.months })).toBeVisible();
+    expect(screen.getByRole('img', { name: /Rendez-vous des 12 mois/ })).toBeInTheDocument();
   });
 });

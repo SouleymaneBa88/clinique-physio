@@ -13,6 +13,7 @@ import {
   Loadable,
   Occupation,
   PeriodPicker,
+  byMonth,
   WeekChart,
 } from './dashboard.jsx';
 
@@ -92,7 +93,7 @@ function Report({ report, current }) {
       <div className="glass-grid">
         <GlassCard
           id="rapport-semaines"
-          title={t('admin.dashboard.weeks')}
+          title={t(byMonth(report.weeks) ? 'admin.dashboard.months' : 'admin.dashboard.weeks')}
           intro={t('admin.reports.cancellations', {
             count: report.cancellations,
             rate: formatRate(report.cancellation_rate, language),

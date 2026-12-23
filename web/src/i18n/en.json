@@ -993,7 +993,12 @@
       "updated": "Up to date at {{time}}",
       "refresh": "Refresh the figures",
       "weekTooltip_one": "{{count}} appointment, week of {{day}}",
-      "weekTooltip_other": "{{count}} appointments, week of {{day}}"
+      "weekTooltip_other": "{{count}} appointments, week of {{day}}",
+      "months": "Appointments per month",
+      "monthsSummary_one": "Appointments over {{count}} month: {{low}}",
+      "monthsSummary_other": "Appointments over {{count}} months, from {{low}} to {{high}}",
+      "monthTooltip_one": "{{count}} appointment in {{day}}",
+      "monthTooltip_other": "{{count}} appointments in {{day}}"
     },
     "reports": {
       "title": "Reports",
