@@ -5963,17 +5963,26 @@ main:has(> .portal) {
 
 /* Rendez-vous par semaine */
 
+.admin-chart {
+  display: flex;
+  flex: 1;
+  container-type: inline-size;
+}
+
 .admin-weeks {
   display: grid;
   flex: 1;
   grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
-  gap: 10px;
+  /* Rangées partagées : un libellé sur deux lignes ne raccourcit pas sa barre. */
+  grid-template-rows: auto 1fr auto;
+  column-gap: 10px;
   min-height: 200px;
 }
 
 .admin-week {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
   gap: 6px;
   justify-items: center;
   min-width: 0;
@@ -6008,9 +6017,33 @@ main:has(> .portal) {
 }
 
 .admin-week-label {
+  display: grid;
+  justify-items: center;
   font-size: 0.78rem;
+  line-height: 1.25;
   color: var(--muted);
   white-space: nowrap;
+}
+
+.admin-week-label small {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Graphique étroit et barres nombreuses : un libellé sur deux, des chiffres plus petits. */
+@container (max-width: 640px) {
+  .admin-weeks.is-dense {
+    column-gap: 4px;
+  }
+
+  .admin-weeks.is-dense .admin-week-label.is-minor {
+    visibility: hidden;
+  }
+
+  .admin-weeks.is-dense .admin-week-value {
+    font-size: 0.6875rem;
+  }
 }
 
 /* Occupation par thérapeute */
@@ -6558,24 +6591,11 @@ main:has(> .portal) {
   }
 
   .admin-weeks {
-    gap: 4px;
-  }
-
-  /* Plus de 8 barres : un libellé sur deux, les chiffres en plus petit. */
-  .admin-weeks.is-dense .admin-week:nth-child(even) .admin-week-label {
-    visibility: hidden;
-  }
-
-  .admin-weeks.is-dense .admin-week-value {
-    font-size: 0.6875rem;
+    column-gap: 4px;
   }
 
   .admin-week-label {
-    width: min-content;
     font-size: 0.7rem;
-    line-height: 1.2;
-    text-align: center;
-    white-space: normal;
   }
 
   .filter-pill-search input:focus {
