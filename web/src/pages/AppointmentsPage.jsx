@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 
-import { isId, useMyAppointment, useMyAppointments } from '../api/me.js';
+import { downloadReceipt, isId, useMyAppointment, useMyAppointments } from '../api/me.js';
 import { appointmentIcs, downloadIcs } from '../calendar.js';
 import { CLINIC } from '../clinic.js';
 import AppointmentChange, { CancelledNotice } from '../components/AppointmentChange.jsx';
@@ -190,6 +190,7 @@ function AppointmentDetail() {
                 </button>
               </div>
             )}
+            {item.receipt_available && <ReceiptButton id={item.id} />}
             {changing && (
               <AppointmentChange
                 id="changer"
@@ -205,6 +206,41 @@ function AppointmentDetail() {
         );
       }}
     </QueryState>
+  );
+}
+
+/** Le reçu officiel, pour l'assurance : un fichier PDF demandé à l'API au moment du clic. */
+function ReceiptButton({ id }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+
+  async function download() {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await downloadReceipt(id);
+    } catch (error) {
+      setProblem(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="appointment-receipt">
+      <div>
+        <strong>{t('portal.receipt.title')}</strong>
+        <p className="muted small">{t('portal.receipt.intro')}</p>
+      </div>
+      <button type="button" className="button button-dark" onClick={download} disabled={busy}>
+        <Icon name="download" size={18} />
+        {busy ? t('portal.receipt.busy') : t('portal.receipt.download')}
+      </button>
+      {problem && (
+        <p role="alert">{t(`portal.receipt.errors.${problem.code}`, t('portal.receipt.failed'))}</p>
+      )}
+    </div>
   );
 }
 

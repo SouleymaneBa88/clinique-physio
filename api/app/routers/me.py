@@ -1,5 +1,6 @@
-"""Routes du patient sur lui-même (/me) : ses rendez-vous, son programme d'exercices et
-les séances faites, ses demandes liées à la vie privée et l'export de ses données."""
+"""Routes du patient sur lui-même (/me) : ses rendez-vous et leurs reçus, son programme
+d'exercices et les séances faites, ses demandes liées à la vie privée et l'export de ses
+données."""
 
 import uuid
 from datetime import UTC, datetime
@@ -13,7 +14,7 @@ from app.schemas.pages import Page, Paging
 from app.schemas.privacy import PatientPrivacyRequest, PrivacyRequestCreate
 from app.schemas.programs import PatientProgram, PatientProgramItem, SessionLog, SessionLogRequest
 from app.schemas.schedule import PatientAppointment
-from app.services import privacy, programs, schedule
+from app.services import privacy, programs, receipts, schedule
 from app.services.patient_changes import changeable
 from app.services.payments import FREE_CANCELLATION
 
@@ -45,6 +46,30 @@ def read_appointment(
 ) -> PatientAppointment:
     """Seulement les siens : 404 pour celui d'un autre patient, comme pour un inconnu."""
     return appointment_body(*schedule.patient_appointment(session, actor, appointment_id))
+
+
+@router.get(
+    "/receipts/{appointment_id}.pdf",
+    summary="Télécharger le reçu d'un rendez-vous",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}, "description": "Reçu en PDF"}},
+)
+def download_receipt(
+    appointment_id: uuid.UUID, session: DbSession, actor: CurrentActor
+) -> Response:
+    """Reçu pour l'assurance d'un rendez-vous terminé : clinique, thérapeute et permis,
+    service, date, prix et paiements, sans information clinique. 404 pour le rendez-vous
+    d'un autre patient, comme pour un inconnu ; 409 `receipt_not_available` avant la fin
+    du rendez-vous."""
+    receipt = receipts.patient_receipt(session, actor, appointment_id)
+    return Response(
+        receipt.content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{receipt.filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.get("/program", summary="Lire son programme d'exercices")
@@ -171,4 +196,5 @@ def appointment_body(appointment, therapist, service, paid_cents) -> PatientAppo
         deposit_paid_cents=paid_cents,
         free_change_until=start - FREE_CANCELLATION,
         can_change=changeable(appointment, datetime.now(UTC)),
+        receipt_available=appointment.status == "completed",
     )

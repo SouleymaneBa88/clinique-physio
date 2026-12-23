@@ -1,3 +1,4 @@
+import { saveFile } from './download.js';
 import { CLINIC } from './clinic.js';
 
 /** « 20261218T143000Z » : l'heure universelle que tous les agendas comprennent. */
@@ -35,10 +36,5 @@ export function appointmentIcs({ id, start, end, summary, description }) {
 
 /** Télécharge le fichier : le navigateur propose de l'ouvrir dans l'agenda. */
 export function downloadIcs(content, name) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
+  saveFile(new Blob([content], { type: 'text/calendar' }), name);
 }
