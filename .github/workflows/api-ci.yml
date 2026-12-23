@@ -46,4 +46,7 @@ jobs:
         run: alembic upgrade head && alembic downgrade base && alembic upgrade head
       - run: pytest --cov=app --cov-report=term --cov-fail-under=60
       - run: bandit -r app
-      - run: pip-audit --skip-editable
+      # GHSA-rr9w-vmjp-9cg9 (Pillow, ImageMath avec un TIFF piégé) : aucune version corrigée.
+      # Pillow vient de fpdf2 ; les reçus n'insèrent aucune image et n'appellent pas ImageMath.
+      # Retirer l'exception dès qu'une version corrigée de Pillow paraît.
+      - run: pip-audit --skip-editable --ignore-vuln GHSA-rr9w-vmjp-9cg9
