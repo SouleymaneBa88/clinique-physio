@@ -1,3 +1,5 @@
+"""Disponibilités hebdomadaires et absences des thérapeutes."""
+
 import re
 import uuid
 from datetime import datetime, time

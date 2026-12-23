@@ -131,6 +131,7 @@ def own_patient(session: Session, user_id: uuid.UUID) -> Patient:
 def create_request(
     session: Session, actor: Actor, data: PrivacyRequestCreate
 ) -> PatientPrivacyRequest:
+    """Enregistre une demande du patient connecté ; une seule demande ouverte par type."""
     patient = own_patient(session, actor.user_id)
     request = PrivacyRequest(patient_id=patient.id, type=data.type, details=data.details)
     try:
@@ -148,6 +149,7 @@ def create_request(
 
 
 def own_requests(session: Session, user_id: uuid.UUID) -> list[PatientPrivacyRequest]:
+    """Les demandes du patient connecté, la plus récente d'abord."""
     patient = own_patient(session, user_id)
     requests = session.scalars(
         select(PrivacyRequest)
@@ -398,6 +400,11 @@ def admin_view(
 def decide(
     session: Session, actor: Actor, request_id: uuid.UUID, decision: PrivacyDecision
 ) -> tuple[AdminPrivacyRequest, Email | None]:
+    """Prend en charge, traite ou refuse une demande, et prépare le courriel au patient.
+
+    Un refus ou une rectification demande une réponse. Une suppression est refusée tant
+    que le patient a des rendez-vous à venir ; elle efface le compte et garde le dossier
+    clinique et les paiements le temps que la loi l'exige, ce que la réponse explique."""
     request = session.scalar(
         select(PrivacyRequest).where(PrivacyRequest.id == request_id).with_for_update()
     )

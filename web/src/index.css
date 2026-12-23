@@ -6561,6 +6561,15 @@ main:has(> .portal) {
     gap: 4px;
   }
 
+  /* Plus de 8 barres : un libellé sur deux, les chiffres en plus petit. */
+  .admin-weeks.is-dense .admin-week:nth-child(even) .admin-week-label {
+    visibility: hidden;
+  }
+
+  .admin-weeks.is-dense .admin-week-value {
+    font-size: 0.6875rem;
+  }
+
   .admin-week-label {
     width: min-content;
     font-size: 0.7rem;
@@ -7151,5 +7160,240 @@ main:has(> .portal) {
   .incident-layout,
   .incident-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Base de connaissances (B-ADM-06) ---------- */
+
+.kb-table tbody th {
+  white-space: normal;
+}
+
+.kb-title {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.kb-language {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--green-950);
+  background: var(--lime-100);
+  border-radius: 6px;
+}
+
+.kb-language[lang='en'] {
+  background: var(--sage-100);
+}
+
+.kb-origin {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.kb-title + .kb-origin {
+  padding-left: 40px;
+}
+
+.kb-votes {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.kb-votes-bar {
+  position: relative;
+  width: 72px;
+  height: 6px;
+  overflow: hidden;
+  background: var(--peach-100);
+  border-radius: 999px;
+}
+
+.kb-votes-bar::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: var(--green-700);
+  border-radius: inherit;
+  transform: scaleX(var(--helpful));
+  transform-origin: left;
+}
+
+.kb-up {
+  font-weight: 600;
+  color: var(--green-700);
+}
+
+.kb-down {
+  font-weight: 600;
+  color: var(--coral-ink);
+}
+
+.kb-none,
+.kb-repo {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.kb-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.kb-actions .link-button {
+  min-height: 32px;
+  margin: 0;
+}
+
+.kb-form {
+  margin-bottom: 32px;
+}
+
+.kb-form-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.6fr);
+  gap: 20px 32px;
+}
+
+.kb-drop {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  place-content: center;
+  justify-items: center;
+  min-height: 200px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  background: rgb(255 255 255 / 55%);
+  border: 2px dashed rgb(12 46 39 / 22%);
+  border-radius: 20px;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.kb-drop:hover,
+.kb-drop:focus-within {
+  background: rgb(255 255 255 / 85%);
+  border-color: var(--green-700);
+}
+
+.kb-drop:focus-within {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.kb-drop input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.kb-drop svg {
+  color: var(--green-700);
+}
+
+.kb-drop span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.kb-drop.has-file {
+  background: var(--lime-100);
+  border-style: solid;
+  border-color: var(--green-700);
+}
+
+.kb-fields {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.kb-fields .field {
+  margin: 0;
+}
+
+.kb-fields fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kb-fields legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.kb-fields .segmented {
+  display: inline-flex;
+}
+
+.kb-attest {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  background: var(--sage-50);
+  border-radius: 14px;
+}
+
+.kb-attest input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 2px 0 0;
+  accent-color: var(--green-950);
+}
+
+@media (width < 760px) {
+  .kb-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kb-drop {
+    min-height: 140px;
+  }
+
+  .kb-table tbody th {
+    flex: 1 1 100%;
+  }
+
+  .kb-table td .kb-origin {
+    display: none;
+  }
+
+  .kb-table td[data-label]::before {
+    margin-right: 8px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    content: attr(data-label);
+  }
+
+  .kb-table .admin-row-actions {
+    flex: 1 1 100%;
+    width: auto;
+    text-align: left;
   }
 }

@@ -1,3 +1,5 @@
+"""Patients, thérapeutes et patients confiés à un thérapeute (relation de soins)."""
+
 import uuid
 from datetime import date
 

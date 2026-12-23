@@ -1,3 +1,5 @@
+"""Rendez-vous, plages libres et horaires."""
+
 import uuid
 from datetime import date
 from typing import Literal

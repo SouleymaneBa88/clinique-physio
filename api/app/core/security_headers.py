@@ -1,3 +1,5 @@
+"""En-têtes de sécurité ajoutés à chaque réponse (pas de cache, pas d'iframe, HSTS)."""
+
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 

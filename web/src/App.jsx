@@ -5,6 +5,7 @@ import TherapistArea, { AdminArea } from './components/TherapistArea.jsx';
 import AdminAuditPage from './pages/admin/AuditPage.jsx';
 import AdminDashboardPage from './pages/admin/DashboardPage.jsx';
 import AdminIncidentsPage from './pages/admin/IncidentsPage.jsx';
+import AdminKnowledgePage from './pages/admin/KnowledgePage.jsx';
 import AdminPrivacyPage from './pages/admin/PrivacyPage.jsx';
 import AdminReportsPage from './pages/admin/ReportsPage.jsx';
 import AdminRoomsPage from './pages/admin/RoomsPage.jsx';
@@ -84,6 +85,7 @@ export default function App() {
         <Route path="journal" element={<AdminAuditPage />} />
         <Route path="vie-privee" element={<AdminPrivacyPage />} />
         <Route path="incidents" element={<AdminIncidentsPage />} />
+        <Route path="connaissances" element={<AdminKnowledgePage />} />
       </Route>
     </Routes>
   );

@@ -103,6 +103,7 @@ def write_note(
 def update_draft(
     session: Session, actor: Actor, note_id: uuid.UUID, content: SoapContent
 ) -> ClinicalNote:
+    """Remplace le contenu d'un brouillon du thérapeute connecté ; une note signée est figée."""
     note, patient_id = own_draft(session, actor, note_id)
     seal(note, content)
     record_access(session, actor, "note.update", patient_id, "clinical_note", note.id)
@@ -111,6 +112,7 @@ def update_draft(
 
 
 def sign_note(session: Session, actor: Actor, note_id: uuid.UUID) -> ClinicalNote:
+    """Signe un brouillon : la note ne peut plus être modifiée."""
     note, patient_id = own_draft(session, actor, note_id)
     note.signed_at = datetime.now(UTC)
     record_access(session, actor, "note.sign", patient_id, "clinical_note", note.id)
@@ -222,6 +224,7 @@ def seal(note: ClinicalNote, content: SoapContent) -> None:
 
 
 def read_content(note: ClinicalNote) -> SoapContent:
+    """Déchiffre le contenu SOAP d'une note."""
     return SoapContent.model_validate_json(decrypt(note.content_encrypted, note_context(note)))
 
 

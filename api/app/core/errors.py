@@ -1,3 +1,6 @@
+"""Erreurs prévues de l'API : chacune porte un statut HTTP et un code stable que
+les clients traduisent, renvoyés sous la forme {"detail": {"code", "message"}}."""
+
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse

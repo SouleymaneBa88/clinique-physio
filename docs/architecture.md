@@ -131,6 +131,24 @@ Ce choix est volontaire : une consigne donnée au modèle peut être contournée
 
 La base de connaissances (`rag/sources`) ne contient donc jamais de renseignement sur un patient ; un test le vérifie à chaque PR. Le fournisseur (Gemini), les embeddings, le découpage et les garde-fous sont décrits dans l'[ADR 0010](adr/0010-assistant-rag.md).
 
+L'administrateur peut aussi téléverser des documents depuis le site (L3). Ils suivent le même découpage et sont indexés tout de suite ; l'ingestion de `rag/sources` les garde. Un fichier téléversé doit être un texte .md ou .txt, l'administrateur atteste qu'il ne contient aucune donnée de patient, et un numéro d'assurance maladie le fait refuser.
+
+## Administration (L3)
+
+Les pages de l'administration (`/administration` sur le site) appellent les routes `/admin` de l'API. Toutes exigent le rôle `admin` et une session validée par la vérification en deux étapes ; chaque modification laisse une ligne au journal d'audit.
+
+| Page | Routes | Règles principales |
+|---|---|---|
+| Tableau de bord | `/admin/reports/activity`, `/admin/audit`, `/admin/audit/alerts` | Chiffres de la semaine, 8 dernières semaines, occupation, dernières lignes du journal |
+| Services, Personnel, Salles | `/admin/services`, `/admin/staff`, `/admin/rooms` | Un élément déjà utilisé est désactivé, jamais supprimé ; un administrateur ne peut ni se rétrograder ni se désactiver |
+| Rapports | `/admin/reports/activity` | Période d'au plus un an, comparée à la précédente ; au-delà de 13 semaines, le graphique passe au mois |
+| Journal d'audit | `/admin/audit`, `/admin/audit/actions` | Filtres par personne, patient, action et période ; 20 dossiers ou plus ouverts en 15 minutes par une même personne lèvent une alerte |
+| Vie privée | `/admin/privacy-requests` | Réponse due 30 jours après la demande ; une suppression attend l'annulation des rendez-vous à venir |
+| Incidents | `/admin/incidents` | Registre conservé sans suppression ; un risque élevé rappelle les avis obligatoires |
+| Base de connaissances | `/admin/knowledge` | Documents du dépôt en lecture seule ; avis des utilisateurs des 30 derniers jours |
+
+Le patient exerce ses droits depuis son compte (`/me/privacy-requests`) : copie de ses renseignements (export JSON téléchargeable 30 jours), rectification ou suppression.
+
 ## Décisions
 
 | N° | Décision | Statut |

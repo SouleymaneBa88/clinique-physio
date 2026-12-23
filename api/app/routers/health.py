@@ -1,3 +1,5 @@
+"""Route de santé : l'API répond et joint la base de données."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status

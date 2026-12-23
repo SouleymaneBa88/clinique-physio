@@ -70,6 +70,7 @@ def ratio(part: int, whole: int) -> float | None:
 
 
 def monday(day: date) -> date:
+    """Le lundi de la semaine de `day`."""
     return day - timedelta(days=day.weekday())
 
 
@@ -77,6 +78,8 @@ def monday(day: date) -> date:
 
 
 def activity_report(session: Session, actor: Actor, start: date, end: date) -> ActivityReport:
+    """Rendez-vous, annulations, absences, occupation et revenus de la période,
+    avec la période précédente de même durée pour comparer."""
     check_period(start, end)
     since, until = instants(start, end)
     begins = func.lower(Appointment.during)
@@ -332,10 +335,12 @@ def read_audit(
 
 
 def audit_actions(session: Session) -> list[str]:
+    """Les actions déjà présentes au journal, pour le filtre."""
     return list(session.scalars(select(AuditLog.action).distinct().order_by(AuditLog.action)))
 
 
 def default_audit_period(today: date) -> tuple[date, date]:
+    """Les 7 derniers jours, aujourd'hui compris."""
     return today - timedelta(days=DEFAULT_AUDIT_DAYS - 1), today
 
 
@@ -391,6 +396,8 @@ def unusual_rows(session: Session, start: date, end: date) -> set[int]:
 
 
 def unusual_access(session: Session, start: date, end: date) -> list[UnusualAccess]:
+    """Les rafales de consultations : 20 dossiers différents ou plus ouverts par
+    une même personne en 15 minutes, la plus récente d'abord."""
     check_period(start, end)
     found = bursts(record_reads(session, start, end))
     people = {

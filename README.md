@@ -7,7 +7,7 @@ Toutes les données sont fictives.
 - Site : https://clinique-physio-tawny.vercel.app
 - API : https://clinique-api-v4m1.onrender.com/api/docs (environ une minute de réveil après une pause)
 
-État : fonctions de L1 écrites, recette à faire. Voir le [plan](docs/plan.md), le [carnet de produit](docs/backlog.md) et la [gestion de projet](docs/gestion/README.md).
+État : L3 en cours. Le site (patients, accueil, thérapeutes et administration) est en ligne ; les applications mobile et de bureau sont à compléter. Voir le [plan](docs/plan.md), le [carnet de produit](docs/backlog.md) et la [gestion de projet](docs/gestion/README.md).
 
 ## Architecture
 
@@ -70,6 +70,8 @@ Le personnel configure la vérification en deux étapes à sa première connexio
 Le contrat de l'API est dans [docs/openapi.json](docs/openapi.json), avec les routes prévues. Après un changement de route : `.venv/bin/python -m scripts.export_openapi`.
 
 Les courriels envoyés en local arrivent dans Mailpit, sur http://localhost:8025.
+
+L'administration (`admin@example.com`, puis `/administration`) gère les services, le personnel, les salles, les rapports, le journal d'audit, les demandes liées à la vie privée, le registre des incidents et la base de connaissances de l'assistant. Les opérations courantes sont décrites dans le [guide d'exploitation](docs/exploitation.md).
 
 Paiement du dépôt, en mode test seulement ([ADR 0011](docs/adr/0011-paiement-stripe.md)). Mettre `STRIPE_SECRET_KEY` (`sk_test_…`) dans `api/.env`, puis faire suivre les événements de Stripe vers l'API locale avec la [Stripe CLI](https://docs.stripe.com/stripe-cli) :
 
@@ -146,7 +148,7 @@ En ligne, l'API n'utilise pas le compte propriétaire de la base. À faire une s
 1. Depuis `api`, lancer `.venv/bin/python -m scripts.setup_online`. Le script demande l'URL du propriétaire (Neon, bouton « Connect »), crée le compte restreint `clinique_app`, vérifie ses droits et propose d'ajouter les données de démonstration.
 2. Dans Render, page « Environment » de l'API, donner à `DATABASE_URL` et `MIGRATION_DATABASE_URL` les valeurs écrites dans `api/.env.render`, puis effacer ce fichier.
 3. Au même endroit, régler `BREVO_API_KEY` et `EMAIL_FROM`.
-4. Assistant : dans Render, régler `GEMINI_API_KEY`. Puis charger la base de connaissances en ligne, depuis `api` : `DATABASE_URL='<URL de clinique_app sur Neon>' .venv/bin/python -m scripts.ingest_knowledge`. Relancer après chaque changement de `rag/sources` : seuls les documents modifiés sont revectorisés.
+4. Assistant : dans Render, régler `GEMINI_API_KEY`. Puis charger la base de connaissances en ligne, depuis `api` : `DATABASE_URL='<URL de clinique_app sur Neon>' .venv/bin/python -m scripts.ingest_knowledge`. Relancer après chaque changement de `rag/sources` : seuls les documents modifiés sont revectorisés, et les documents téléversés dans l'administration sont gardés.
 5. Dans le tableau de bord Stripe, en mode test : Développeurs, Webhooks, ajouter l'endpoint `https://clinique-api-v4m1.onrender.com/api/v1/payments/webhook` avec les événements `payment_intent.succeeded` et `payment_intent.canceled`. Dans Render, régler `STRIPE_SECRET_KEY` (`sk_test_…`), `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`, remise au navigateur pour le champ carte) et `STRIPE_WEBHOOK_SECRET`, le secret de signature de cet endpoint ([ADR 0012](docs/adr/0012-paiement-carte-dans-la-page.md)).
 
 Les comptes de démonstration sont accessibles à tous sur Internet : leur donner un mot de passe long et unique, jamais écrit dans le dépôt. Configurer ensuite la vérification en deux étapes de chaque compte du personnel utilisé.

@@ -107,17 +107,19 @@ Le champ `id` de chaque table est **interne** : il est impossible à deviner, ma
 |---|---|---|---|
 | audit_logs | actor_id, patient_id, ip | Personnelle | RÔLE, FIGÉ |
 | audit_logs | action, resource_type, resource_id, client_app, created_at | Interne | RÔLE, FIGÉ |
-| privacy_requests | patient_id, type, status, requested_at, completed_at, decision_reason | Personnelle | RÔLE, PROPRIO, AUDIT |
+| privacy_requests | patient_id, type, status, details, requested_at, completed_at, response | Personnelle | RÔLE, PROPRIO, AUDIT |
 | privacy_requests | handled_by | Interne | RÔLE |
-| incident_register | occurred_at, discovered_at, description, data_categories, risk_level, measures, notified_at | Interne | RÔLE ; aucun nom de patient dans le texte |
-| kb_documents | title, language, category, version, updated_at | Publique | Modification par l'administrateur |
+| incident_register | occurred_at, discovered_at, description, data_categories, people_affected, risk_level, measures, cai_notified_at, people_notified_at, recorded_by | Interne | RÔLE, AUDIT ; aucun nom de patient dans le texte ; jamais supprimé |
+| kb_documents | title, language, category, version, updated_at, filename | Publique | Modification par l'administrateur, AUDIT |
+| kb_documents | body | Publique | Aucune donnée de patient : attestation de l'administrateur, numéro d'assurance maladie refusé |
+| kb_documents | origin, uploaded_by | Interne | RÔLE |
 | kb_documents | content_hash | Interne | JAMAIS |
 | document_chunks | content | Publique | Aucune donnée de patient |
 | document_chunks | document_id, position, embedding | Interne | JAMAIS |
 | chat_sessions | created_at | Interne | Suppression après 30 jours |
 | chat_messages | content | Santé | Renseignements personnels masqués avant l'enregistrement, suppression après 30 jours |
 | chat_messages | session_id, role, sources, created_at | Interne | Suppression après 30 jours |
-| chat_feedback | message_id, is_helpful | Interne | Suppression après 30 jours |
+| chat_feedback | message_id, helpful | Interne | Suppression après 30 jours ; l'administrateur n'en voit que les totaux |
 
 ## Choix à retenir
 

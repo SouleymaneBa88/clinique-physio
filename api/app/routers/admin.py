@@ -1,4 +1,8 @@
+"""Routes de l'administration (/admin) : services, salles, personnel, rapports, journal
+d'audit, vie privée, incidents et base de connaissances."""
+
 import uuid
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Annotated, Literal
 
@@ -17,6 +21,7 @@ from app.schemas.admin import (
     StaffUpdate,
 )
 from app.schemas.fields import IsoDate
+from app.schemas.knowledge import KnowledgeDocument, KnowledgeOverview, KnowledgeUpload
 from app.schemas.pages import Page, Paging
 from app.schemas.privacy import (
     AdminPrivacyRequest,
@@ -25,7 +30,8 @@ from app.schemas.privacy import (
     PrivacyDecision,
 )
 from app.schemas.reports import ActivityReport, AuditActions, AuditEntry, UnusualAccess
-from app.services import admin, care, incidents, privacy, reports
+from app.services import admin, care, incidents, knowledge_admin, privacy, reports
+from app.services.gemini import Embedder, get_gemini
 
 router = APIRouter(
     prefix="/admin", tags=["Administration"], dependencies=[Depends(require_role("admin"))]
@@ -281,3 +287,55 @@ def update_incident(
     incident_id: uuid.UUID, data: IncidentInput, session: DbSession, actor: CurrentActor
 ) -> IncidentEntry:
     return incidents.update_incident(session, actor, incident_id, data)
+
+
+# Base de connaissances de l'assistant (B-ADM-06)
+
+
+def get_embedder() -> Callable[[], Embedder]:
+    """Créé au besoin : lister les documents ne demande pas la clé Gemini."""
+    return get_gemini
+
+
+EmbedderFactory = Annotated[Callable[[], Embedder], Depends(get_embedder)]
+
+
+@router.get("/knowledge", summary="Lister les documents de l'assistant et les avis reçus")
+def list_knowledge(session: DbSession) -> KnowledgeOverview:
+    """Documents du dépôt (rag/sources, en lecture seule) et documents téléversés, avec
+    leurs fragments, et les réponses utiles ou non des 30 derniers jours, en tout et par
+    document cité."""
+    return knowledge_admin.overview(session)
+
+
+@router.post("/knowledge", status_code=status.HTTP_201_CREATED, summary="Téléverser un document")
+def add_knowledge(
+    data: KnowledgeUpload, session: DbSession, actor: CurrentActor, factory: EmbedderFactory
+) -> KnowledgeDocument:
+    """Fichier .md ou .txt, de 200 à 100 000 caractères, sans donnée de patient : un numéro
+    d'assurance maladie le fait refuser (422 `patient_data_in_document`). Le document est
+    indexé tout de suite ; 503 `assistant_unavailable` si Gemini ne répond pas, et rien
+    n'est enregistré."""
+    return knowledge_admin.add_document(session, actor, factory(), data)
+
+
+@router.put("/knowledge/{document_id}", summary="Remplacer un document téléversé")
+def replace_knowledge(
+    document_id: uuid.UUID,
+    data: KnowledgeUpload,
+    session: DbSession,
+    actor: CurrentActor,
+    factory: EmbedderFactory,
+) -> KnowledgeDocument:
+    """Nouvelle version, réindexée. 409 `repository_document` pour un document du dépôt."""
+    return knowledge_admin.replace_document(session, actor, factory(), document_id, data)
+
+
+@router.delete(
+    "/knowledge/{document_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Retirer un document téléversé",
+)
+def remove_knowledge(document_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> None:
+    """L'agent cesse aussitôt de le citer. 409 `repository_document` pour un document du dépôt."""
+    knowledge_admin.remove_document(session, actor, document_id)

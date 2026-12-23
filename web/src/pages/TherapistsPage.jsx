@@ -5,6 +5,7 @@ import Page from '../components/Page.jsx';
 import QueryState from '../components/QueryState.jsx';
 import TherapistCard from '../components/TherapistCard.jsx';
 
+/** Liste publique des thérapeutes, avec leurs spécialités. */
 export default function TherapistsPage() {
   const { t } = useTranslation();
   const therapists = useTherapists();

@@ -1,3 +1,5 @@
+"""Configuration lue dans l'environnement (fichier api/.env en local, Render en ligne)."""
+
 import base64
 import binascii
 import secrets

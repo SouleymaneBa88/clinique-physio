@@ -1,3 +1,5 @@
+"""Corps et réponses des routes d'identité et de vérification en deux étapes."""
+
 from datetime import date
 from typing import Annotated, Literal, Self
 

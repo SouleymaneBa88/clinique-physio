@@ -1,3 +1,6 @@
+"""Services, disponibilités, absences, salles et rendez-vous, avec l'historique de leurs
+statuts."""
+
 import uuid
 from datetime import datetime, time
 

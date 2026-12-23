@@ -1,3 +1,5 @@
+"""Routes publiques, à débit limité : services, thérapeutes et plages libres."""
+
 import uuid
 from datetime import date
 from typing import Annotated

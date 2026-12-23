@@ -1,3 +1,6 @@
+"""Routes des rendez-vous du patient (/appointments) : réserver, payer le dépôt,
+déplacer et annuler."""
+
 import uuid
 from typing import Annotated
 

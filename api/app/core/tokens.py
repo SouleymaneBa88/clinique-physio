@@ -1,3 +1,5 @@
+"""Jetons d'accès JWT de courte durée et jetons aléatoires de rafraîchissement et de lien."""
+
 import hashlib
 import secrets
 import uuid

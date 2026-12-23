@@ -1,3 +1,6 @@
+"""Réservation : retenue d'une plage pendant le paiement, sans double réservation
+(ADR 0001), et libération des retenues expirées."""
+
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager

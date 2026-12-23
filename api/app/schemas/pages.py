@@ -1,3 +1,5 @@
+"""Pagination commune des listes : limit, offset et total."""
+
 from typing import Annotated
 
 from fastapi import Depends, Query

@@ -1,3 +1,5 @@
+"""Notes cliniques SOAP, chiffrées, rattachées à un rendez-vous et signées par le thérapeute."""
+
 import uuid
 
 from sqlalchemy import (

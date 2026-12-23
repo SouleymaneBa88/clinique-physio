@@ -1,3 +1,5 @@
+"""Envoi des courriels : Brevo en ligne, serveur SMTP local (Mailpit) en développement."""
+
 import logging
 import smtplib
 from collections.abc import Callable

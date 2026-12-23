@@ -1,8 +1,18 @@
+"""Limite la taille des requêtes : 64 Ko, et 512 Ko pour les documents de l'assistant."""
+
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-# Largement assez pour du JSON. L'envoi de documents aura sa propre limite.
+# Largement assez pour du JSON.
 MAX_BODY_BYTES = 64 * 1024
+# Le texte d'un document de l'assistant (B-ADM-06) : 100 000 caractères, accents et
+# échappements JSON compris.
+DOCUMENT_PATH = "/api/v1/admin/knowledge"
+MAX_DOCUMENT_BYTES = 512 * 1024
+
+
+def body_limit(path: str) -> int:
+    return MAX_DOCUMENT_BYTES if path.startswith(DOCUMENT_PATH) else MAX_BODY_BYTES
 
 
 class BodyLimitMiddleware:
@@ -18,6 +28,7 @@ class BodyLimitMiddleware:
 
         # L'en-tête Content-Length peut manquer ou mentir : on compte les octets reçus.
         messages: list[Message] = []
+        limit = body_limit(scope.get("path", ""))
         size = 0
         more = True
         while more:
@@ -25,7 +36,7 @@ class BodyLimitMiddleware:
             messages.append(message)
             size += len(message.get("body", b""))
             more = message.get("more_body", False)
-            if size > MAX_BODY_BYTES:
+            if size > limit:
                 error = {"code": "body_too_large", "message": "Requête trop volumineuse"}
                 await JSONResponse({"detail": error}, status_code=413)(scope, receive, send)
                 return

@@ -23,6 +23,7 @@ class IncidentNotFoundError(NotFoundError):
 
 
 def list_incidents(session: Session) -> list[IncidentEntry]:
+    """Le registre, du plus récemment découvert au plus ancien."""
     rows = session.execute(
         select(Incident, User.email)
         .join(User, User.id == Incident.recorded_by)
@@ -32,6 +33,7 @@ def list_incidents(session: Session) -> list[IncidentEntry]:
 
 
 def create_incident(session: Session, actor: Actor, data: IncidentInput) -> IncidentEntry:
+    """Consigne un incident au registre et l'inscrit au journal d'audit."""
     incident = Incident(**data.model_dump(), recorded_by=actor.user_id)
     session.add(incident)
     session.flush()

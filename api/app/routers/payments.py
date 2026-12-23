@@ -1,3 +1,5 @@
+"""Routes des paiements (/payments) : événements de Stripe reçus par le webhook signé."""
+
 import json
 from typing import Annotated
 

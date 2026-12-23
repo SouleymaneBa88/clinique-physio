@@ -1,3 +1,5 @@
+"""Mots de passe : règles de longueur et hachage Argon2id, à débit borné."""
+
 import threading
 import unicodedata
 from functools import lru_cache

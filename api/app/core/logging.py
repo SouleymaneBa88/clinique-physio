@@ -1,3 +1,5 @@
+"""Journaux applicatifs en JSON, une ligne par requête, avec son identifiant."""
+
 import json
 import logging
 import time

@@ -1,3 +1,5 @@
+"""Profil du patient et contact en cas d'urgence."""
+
 import uuid
 from datetime import date
 
