@@ -269,7 +269,13 @@
     "response_required": "An answer to the patient is required.",
     "upcoming_appointments": "This patient still has upcoming appointments: cancel them first.",
     "export_not_found": "The export is no longer available. Make a new access request.",
-    "incident_not_found": "This incident no longer exists."
+    "incident_not_found": "This incident no longer exists.",
+    "knowledge_document_not_found": "This document no longer exists.",
+    "repository_document": "This document comes from the repository: edit it in rag/sources.",
+    "knowledge_document_exists": "A document already has this title in this language.",
+    "patient_data_in_document": "The document seems to contain a health insurance number: remove it before sending.",
+    "body_too_large": "The file is too large.",
+    "assistant_unavailable": "The indexing service is unavailable right now. Try again later."
   },
   "privacy": {
     "title": "Privacy policy",
@@ -1073,7 +1079,12 @@
             "admin": "Role changed: admin",
             "receptionist": "Role changed: front desk",
             "therapist": "Role changed: therapist"
-          }
+          },
+          "incident_recorded": "Incident recorded",
+          "incident_updated": "Incident completed",
+          "knowledge_added": "Assistant document added",
+          "knowledge_replaced": "Assistant document replaced",
+          "knowledge_removed": "Assistant document removed"
         },
         "note": {
           "list": "Clinical notes listed",
@@ -1121,6 +1132,15 @@
           "token_reused": "Session token reused",
           "password_reset": "Password changed by link",
           "password_reset_requested": "Password link requested"
+        },
+        "privacy": {
+          "access_requested": "Access request",
+          "deletion_requested": "Deletion request",
+          "rectification_requested": "Correction request",
+          "export_downloaded": "Export downloaded",
+          "request_in_progress": "Request taken on",
+          "request_completed": "Request handled",
+          "request_refused": "Request refused"
         }
       },
       "badge_one": "unusual access to review",
@@ -1267,6 +1287,92 @@
       "required": "Describe the incident (at least 10 characters) and the measures taken.",
       "noCategory": "Check at least one type of information affected.",
       "badDates": "The discovery cannot come before the incident."
+    },
+    "knowledge": {
+      "kicker": "Assistant",
+      "title": "Knowledge base",
+      "intro": "The documents the assistant relies on to answer, and what the people using it think of the answers.",
+      "upload": "Upload a document",
+      "documents_one": "{{count}} document",
+      "documents_other": "{{count}} documents",
+      "documentsIntro": "Citations and feedback from the last {{days}} days, how long conversations are kept.",
+      "originFilter": "Show documents",
+      "origins": {
+        "all": "All",
+        "admin": "Uploaded",
+        "repository": "From the repository"
+      },
+      "empty": {
+        "all": "No documents: the assistant will say it doesn't know.",
+        "admin": "No uploaded documents yet.",
+        "repository": "No repository document is indexed."
+      },
+      "kpi": {
+        "documents": "Documents",
+        "languages": "{{fr}} in French · {{en}} in English",
+        "answers": "Answers over {{days}} days",
+        "unknown_one": "{{count}} question left unanswered",
+        "unknown_other": "{{count}} questions left unanswered",
+        "helpful": "Rated helpful",
+        "helpfulDetail_one": "{{count}} positive rating",
+        "helpfulDetail_other": "{{count}} positive ratings",
+        "unhelpful": "Rated unhelpful",
+        "rated_one": "out of {{count}} rated answer",
+        "rated_other": "out of {{count}} rated answers"
+      },
+      "document": "Document",
+      "category": "Section",
+      "size": "Size",
+      "citations": "Citations",
+      "feedback": "Feedback",
+      "updated": "Version",
+      "uploadedBy": "{{file}} · {{email}}",
+      "fromRepository": "Repository · {{id}}",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "chunks_one": "{{count}} chunk",
+      "chunks_other": "{{count}} chunks",
+      "version": "v{{version}} · {{day}}",
+      "noFeedback": "No feedback",
+      "votes": "{{helpful}} helpful, {{unhelpful}} unhelpful",
+      "replace": "Replace",
+      "replaceNamed": "Replace “{{title}}”",
+      "remove": "Remove",
+      "removeNamed": "Remove “{{title}}”",
+      "readOnly": "Read-only",
+      "repositoryHint": "This document is edited in rag/sources, then the ingestion reindexes it.",
+      "confirmRemove": "Remove “{{title}}”? The assistant will stop using it right away.",
+      "removed": "“{{title}}” is removed; the assistant no longer uses it.",
+      "added": "“{{title}}” is indexed; the assistant uses it from now on.",
+      "replaced": "The new version of “{{title}}” is indexed.",
+      "formHint": "A text file (.md or .txt) of up to 100,000 characters. It is split and indexed right away.",
+      "chooseFile": "Choose a file",
+      "fileHint": ".md or .txt, UTF-8, 200 to 100,000 characters",
+      "fileReady_one": "{{count}} word, ready to index",
+      "fileReady_other": "{{count}} words, ready to index",
+      "titleLabel": "Title cited by the assistant",
+      "language": "Language",
+      "languages": {
+        "fr": "French",
+        "en": "English"
+      },
+      "categories": {
+        "general": "General information",
+        "policies": "Policies",
+        "services": "Services",
+        "faq": "FAQ",
+        "insurance": "Insurance"
+      },
+      "attestLabel": "I confirm this document contains no patient data: no name, no record, no health insurance number.",
+      "submit": "Index the document",
+      "indexing": "Indexing…",
+      "badType": "Choose a .md or .txt file.",
+      "notText": "This file is not readable UTF-8 text.",
+      "tooShort": "This file is too short: at least 200 characters.",
+      "tooLong": "This file exceeds 100,000 characters.",
+      "noFile": "Choose the file to index.",
+      "noTitle": "Enter a title of at least 3 characters.",
+      "attest": "Confirm the document contains no patient data."
     }
   }
 }

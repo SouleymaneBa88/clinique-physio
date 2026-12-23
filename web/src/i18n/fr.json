@@ -269,7 +269,13 @@
     "response_required": "Une réponse au patient est requise.",
     "upcoming_appointments": "Ce patient a encore des rendez-vous à venir : annulez-les d'abord.",
     "export_not_found": "L'export n'est plus disponible. Faites une nouvelle demande d'accès.",
-    "incident_not_found": "Cet incident n'existe plus."
+    "incident_not_found": "Cet incident n'existe plus.",
+    "knowledge_document_not_found": "Ce document n'existe plus.",
+    "repository_document": "Ce document vient du dépôt : il se modifie dans rag/sources.",
+    "knowledge_document_exists": "Un document porte déjà ce titre dans cette langue.",
+    "patient_data_in_document": "Le document semble contenir un numéro d'assurance maladie : retirez-le avant de l'envoyer.",
+    "body_too_large": "Le fichier est trop volumineux.",
+    "assistant_unavailable": "Le service d'indexation est indisponible pour le moment. Réessayez plus tard."
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -1073,7 +1079,12 @@
             "admin": "Rôle changé : admin",
             "receptionist": "Rôle changé : accueil",
             "therapist": "Rôle changé : thérapeute"
-          }
+          },
+          "incident_recorded": "Incident consigné",
+          "incident_updated": "Incident complété",
+          "knowledge_added": "Document de l’assistant ajouté",
+          "knowledge_replaced": "Document de l’assistant remplacé",
+          "knowledge_removed": "Document de l’assistant retiré"
         },
         "note": {
           "list": "Liste des notes cliniques",
@@ -1121,6 +1132,15 @@
           "token_reused": "Jeton de session réutilisé",
           "password_reset": "Mot de passe changé par lien",
           "password_reset_requested": "Lien de mot de passe demandé"
+        },
+        "privacy": {
+          "access_requested": "Demande d’accès",
+          "deletion_requested": "Demande de suppression",
+          "rectification_requested": "Demande de rectification",
+          "export_downloaded": "Export téléchargé",
+          "request_in_progress": "Demande prise en charge",
+          "request_completed": "Demande traitée",
+          "request_refused": "Demande refusée"
         }
       },
       "badge_one": "accès inhabituel à examiner",
@@ -1267,6 +1287,92 @@
       "required": "Décrivez l'incident (10 caractères au moins) et les mesures prises.",
       "noCategory": "Cochez au moins un type de renseignement touché.",
       "badDates": "La découverte ne peut pas précéder l'incident."
+    },
+    "knowledge": {
+      "kicker": "Assistant",
+      "title": "Base de connaissances",
+      "intro": "Les documents sur lesquels l'assistant s'appuie pour répondre, et ce qu'en pensent les personnes qui l'utilisent.",
+      "upload": "Téléverser un document",
+      "documents_one": "{{count}} document",
+      "documents_other": "{{count}} documents",
+      "documentsIntro": "Citations et avis des {{days}} derniers jours, la durée de conservation des conversations.",
+      "originFilter": "Afficher les documents",
+      "origins": {
+        "all": "Tous",
+        "admin": "Téléversés",
+        "repository": "Du dépôt"
+      },
+      "empty": {
+        "all": "Aucun document : l'assistant répondra qu'il ne sait pas.",
+        "admin": "Aucun document téléversé pour l'instant.",
+        "repository": "Aucun document du dépôt n'est indexé."
+      },
+      "kpi": {
+        "documents": "Documents",
+        "languages": "{{fr}} en français · {{en}} en anglais",
+        "answers": "Réponses sur {{days}} jours",
+        "unknown_one": "{{count}} question restée sans réponse",
+        "unknown_other": "{{count}} questions restées sans réponse",
+        "helpful": "Jugées utiles",
+        "helpfulDetail_one": "{{count}} avis positif",
+        "helpfulDetail_other": "{{count}} avis positifs",
+        "unhelpful": "Jugées inutiles",
+        "rated_one": "sur {{count}} réponse notée",
+        "rated_other": "sur {{count}} réponses notées"
+      },
+      "document": "Document",
+      "category": "Rubrique",
+      "size": "Taille",
+      "citations": "Citations",
+      "feedback": "Avis",
+      "updated": "Version",
+      "uploadedBy": "{{file}} · {{email}}",
+      "fromRepository": "Dépôt · {{id}}",
+      "words_one": "{{count}} mot",
+      "words_other": "{{count}} mots",
+      "chunks_one": "{{count}} fragment",
+      "chunks_other": "{{count}} fragments",
+      "version": "v{{version}} · {{day}}",
+      "noFeedback": "Aucun avis",
+      "votes": "{{helpful}} utiles, {{unhelpful}} inutiles",
+      "replace": "Remplacer",
+      "replaceNamed": "Remplacer « {{title}} »",
+      "remove": "Retirer",
+      "removeNamed": "Retirer « {{title}} »",
+      "readOnly": "Lecture seule",
+      "repositoryHint": "Ce document se modifie dans rag/sources, puis l'ingestion le réindexe.",
+      "confirmRemove": "Retirer « {{title}} » ? L'assistant cessera aussitôt de s'en servir.",
+      "removed": "« {{title}} » est retiré ; l'assistant ne s'en sert plus.",
+      "added": "« {{title}} » est indexé ; l'assistant s'en sert dès maintenant.",
+      "replaced": "La nouvelle version de « {{title}} » est indexée.",
+      "formHint": "Un fichier texte (.md ou .txt) d'au plus 100 000 caractères. Il est découpé et indexé tout de suite.",
+      "chooseFile": "Choisir un fichier",
+      "fileHint": ".md ou .txt, en UTF-8, de 200 à 100 000 caractères",
+      "fileReady_one": "{{count}} mot, prêt à indexer",
+      "fileReady_other": "{{count}} mots, prêts à indexer",
+      "titleLabel": "Titre cité par l'assistant",
+      "language": "Langue",
+      "languages": {
+        "fr": "Français",
+        "en": "Anglais"
+      },
+      "categories": {
+        "general": "Information générale",
+        "policies": "Politiques",
+        "services": "Services",
+        "faq": "Questions fréquentes",
+        "insurance": "Assurances"
+      },
+      "attestLabel": "Je confirme que ce document ne contient aucune donnée de patient : ni nom, ni dossier, ni numéro d'assurance maladie.",
+      "submit": "Indexer le document",
+      "indexing": "Indexation…",
+      "badType": "Choisissez un fichier .md ou .txt.",
+      "notText": "Ce fichier n'est pas un texte UTF-8 lisible.",
+      "tooShort": "Ce fichier est trop court : 200 caractères au moins.",
+      "tooLong": "Ce fichier dépasse 100 000 caractères.",
+      "noFile": "Choisissez le fichier à indexer.",
+      "noTitle": "Donnez un titre d'au moins 3 caractères.",
+      "attest": "Confirmez que le document ne contient aucune donnée de patient."
     }
   }
 }

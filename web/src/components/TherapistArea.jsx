@@ -26,6 +26,7 @@ const ADMIN_LINKS = [
   { to: `${ADMIN_HOME}/journal`, icon: 'list', label: 'admin.audit.title', alerts: true },
   { to: `${ADMIN_HOME}/vie-privee`, icon: 'shield', label: 'admin.privacy.title', requests: true },
   { to: `${ADMIN_HOME}/incidents`, icon: 'warning', label: 'admin.incidents.title' },
+  { to: `${ADMIN_HOME}/connaissances`, icon: 'book', label: 'admin.knowledge.title' },
 ];
 
 /**
