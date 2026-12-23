@@ -342,10 +342,35 @@ describe('graphique des rendez-vous sur une longue période', () => {
     expect(bars.reduce((sum, bar) => sum + bar.appointments, 0)).toBe((53 * 54) / 2);
   });
 
-  test('sur deux années, le mois porte l’année', () => {
+  test('sur deux années, l’année sous la première barre et sous janvier seulement', () => {
     const bars = chartBars(weeks('2025-09-01', 30), null, 'fr');
-    expect(bars[0].day).toMatch(/sept\.? 25/);
-    expect(bars.at(-1).day).toMatch(/mars 26/);
+
+    expect(bars.map((bar) => bar.year)).toEqual(['2025', null, null, null, '2026', null, null]);
+    expect(bars[0]).toMatchObject({ day: 'sept.', label: 'septembre 2025' });
+    expect(bars.at(-1)).toMatchObject({ day: 'mars', label: 'mars 2026' });
+  });
+
+  test('graphique étroit : les libellés effacés épargnent l’année et la dernière barre', () => {
+    const year = chartBars(weeks('2025-12-29', 53), null, 'fr');
+    expect(year.filter((bar) => !bar.minor).map((bar) => bar.day)).toEqual([
+      'févr.',
+      'avr.',
+      'juin',
+      'août',
+      'oct.',
+      'déc.',
+    ]);
+
+    const across = chartBars(weeks('2025-06-30', 53), null, 'fr');
+    expect(across.filter((bar) => !bar.minor).map((bar) => bar.key)).toEqual([
+      '2025-07',
+      '2025-09',
+      '2025-11',
+      '2026-01',
+      '2026-03',
+      '2026-05',
+      '2026-07',
+    ]);
   });
 
   test('le rapport de l’année affiche les mois', async () => {

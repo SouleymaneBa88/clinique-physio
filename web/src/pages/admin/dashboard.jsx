@@ -155,12 +155,19 @@ export function byMonth(weeks) {
  */
 export function chartBars(weeks, current, language) {
   if (!byMonth(weeks)) {
-    return weeks.map((week) => ({
-      key: week.week_start,
-      day: formatShortDate(week.week_start, language),
-      appointments: week.appointments,
-      current: week.week_start === current,
-    }));
+    return withMinorLabels(
+      weeks.map((week) => {
+        const day = formatShortDate(week.week_start, language);
+        return {
+          key: week.week_start,
+          day,
+          year: null,
+          label: day,
+          appointments: week.appointments,
+          current: week.week_start === current,
+        };
+      }),
+    );
   }
   const months = new Map();
   for (const week of weeks) {
@@ -171,14 +178,40 @@ export function chartBars(weeks, current, language) {
     months.set(month, bar);
   }
   const bars = [...months.values()];
-  // L'année n'est ajoutée que si la période en couvre plus d'une.
+  // Sur deux années, l'année s'écrit sous la première barre et sous janvier, pas sous chaque mois :
+  // les libellés restent courts et tiennent dans leur colonne.
   const years = new Set(bars.map((bar) => bar.key.slice(0, 4)));
-  const format = new Intl.DateTimeFormat(locale(language), {
-    month: 'short',
-    ...(years.size > 1 ? { year: '2-digit' } : {}),
+  const month = new Intl.DateTimeFormat(locale(language), { month: 'short', timeZone: 'UTC' });
+  const full = new Intl.DateTimeFormat(locale(language), {
+    month: 'long',
+    year: 'numeric',
     timeZone: 'UTC',
   });
-  return bars.map((bar) => ({ ...bar, day: format.format(new Date(`${bar.key}-15T00:00:00Z`)) }));
+  return withMinorLabels(
+    bars.map((bar, index) => {
+      const middle = new Date(`${bar.key}-15T00:00:00Z`);
+      const marked = years.size > 1 && (index === 0 || bar.key.endsWith('-01'));
+      return {
+        ...bar,
+        day: month.format(middle),
+        year: marked ? bar.key.slice(0, 4) : null,
+        label: full.format(middle),
+      };
+    }),
+  );
+}
+
+/**
+ * Quand le graphique est étroit, un libellé sur deux s'efface (`minor`). Restent toujours la
+ * dernière barre, la plus récente, et celles qui portent l'année ; leurs voisines s'effacent.
+ */
+function withMinorLabels(bars) {
+  const kept = new Set([bars.length - 1]);
+  bars.forEach((bar, index) => bar.year && kept.add(index));
+  for (let index = bars.length - 1; index >= 0; index -= 1) {
+    if (!kept.has(index - 1) && !kept.has(index + 1)) kept.add(index);
+  }
+  return bars.map((bar, index) => ({ ...bar, minor: !kept.has(index) }));
 }
 
 /** Rendez-vous par semaine, ou par mois sur une longue période ; la période en cours en foncé. */
@@ -194,32 +227,38 @@ export function WeekChart({ weeks, current }) {
     high: Math.max(...values),
   });
 
+  // L'enveloppe mesure la largeur du graphique : les règles @container s'y réfèrent.
   return (
-    <div
-      className={bars.length > 8 ? 'admin-weeks is-dense' : 'admin-weeks'}
-      role="img"
-      aria-label={summary}
-      style={{ '--weeks': bars.length }}
-    >
-      {bars.map((bar) => (
-        <div
-          key={bar.key}
-          className={bar.current ? 'admin-week is-current' : 'admin-week'}
-          title={t(monthly ? 'admin.dashboard.monthTooltip' : 'admin.dashboard.weekTooltip', {
-            count: bar.appointments,
-            day: bar.day,
-          })}
-        >
-          <span className="admin-week-value">{bar.appointments}</span>
-          <span className="admin-bar-track">
-            <span
-              className="admin-bar"
-              style={{ height: `${Math.max(3, (bar.appointments / highest) * 100)}%` }}
-            />
-          </span>
-          <span className="admin-week-label">{bar.day}</span>
-        </div>
-      ))}
+    <div className="admin-chart">
+      <div
+        className={bars.length > 8 ? 'admin-weeks is-dense' : 'admin-weeks'}
+        role="img"
+        aria-label={summary}
+        style={{ '--weeks': bars.length }}
+      >
+        {bars.map((bar) => (
+          <div
+            key={bar.key}
+            className={bar.current ? 'admin-week is-current' : 'admin-week'}
+            title={t(monthly ? 'admin.dashboard.monthTooltip' : 'admin.dashboard.weekTooltip', {
+              count: bar.appointments,
+              day: bar.label,
+            })}
+          >
+            <span className="admin-week-value">{bar.appointments}</span>
+            <span className="admin-bar-track">
+              <span
+                className="admin-bar"
+                style={{ height: `${Math.max(3, (bar.appointments / highest) * 100)}%` }}
+              />
+            </span>
+            <span className={bar.minor ? 'admin-week-label is-minor' : 'admin-week-label'}>
+              {bar.day}
+              {bar.year && <small>{bar.year}</small>}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
