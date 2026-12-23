@@ -959,6 +959,128 @@
         }
       }
     },
+    "/api/v1/me/privacy-requests": {
+      "get": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Lister ses demandes liées à la vie privée",
+        "operationId": "list_privacy_requests_api_v1_me_privacy_requests_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PatientPrivacyRequest"
+                  },
+                  "type": "array",
+                  "title": "Response List Privacy Requests Api V1 Me Privacy Requests Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Demander l'accès, la suppression ou la rectification de ses renseignements",
+        "description": "La clinique répond dans les 30 jours. 409 `privacy_request_open` si une demande du\nmême type est déjà en cours.",
+        "operationId": "create_privacy_request_api_v1_me_privacy_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyRequestCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientPrivacyRequest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/privacy-requests/{request_id}/export": {
+      "get": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Télécharger l'export de ses renseignements",
+        "description": "Fichier JSON : compte, profil, consentements, rendez-vous, notes cliniques signées,\npaiements et programmes. Disponible 30 jours après une demande d'accès traitée ; sinon\n404 `export_not_found`.",
+        "operationId": "download_export_api_v1_me_privacy_requests__request_id__export_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments/hold": {
       "post": {
         "tags": [
@@ -3451,6 +3573,259 @@
         ]
       }
     },
+    "/api/v1/admin/privacy-requests": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Lister les demandes liées à la vie privée",
+        "description": "Les demandes ouvertes d'abord, par échéance (30 jours après la demande). `overdue`\nsignale une demande en retard.",
+        "operationId": "list_privacy_requests_api_v1_admin_privacy_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "type": "string",
+              "description": "À traiter, terminées ou toutes",
+              "default": "open",
+              "title": "State"
+            },
+            "description": "À traiter, terminées ou toutes"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPrivacyRequest"
+                  },
+                  "title": "Response List Privacy Requests Api V1 Admin Privacy Requests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/privacy-requests/{request_id}/decision": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Traiter une demande liée à la vie privée",
+        "description": "`in_progress` : prise en charge. `completed` : accès (export prêt pour le patient),\nrectification (réponse obligatoire) ou suppression (compte fermé, coordonnées effacées,\ndossier clinique et paiements conservés avec justification ; 409 `upcoming_appointments`\ns'il reste des rendez-vous). `refused` : réponse obligatoire. Le patient reçoit un courriel.",
+        "operationId": "decide_privacy_request_api_v1_admin_privacy_requests__request_id__decision_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPrivacyRequest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/incidents": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Lire le registre des incidents",
+        "description": "Du plus récemment découvert au plus ancien. Le registre ne se vide jamais.",
+        "operationId": "list_incidents_api_v1_admin_incidents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IncidentEntry"
+                  },
+                  "type": "array",
+                  "title": "Response List Incidents Api V1 Admin Incidents Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Consigner un incident",
+        "description": "Date, découverte, description, renseignements touchés, risque, mesures et avis.",
+        "operationId": "create_incident_api_v1_admin_incidents_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/incidents/{incident_id}": {
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Compléter un incident du registre",
+        "operationId": "update_incident_api_v1_admin_incidents__incident_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/chat/messages": {
       "post": {
         "tags": [
@@ -3575,36 +3950,6 @@
         ],
         "summary": "Envoyer les actions faites hors ligne",
         "description": "Prévu pour L3. Accès : Accueil.",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        }
-      }
-    },
-    "/api/v1/admin/privacy-requests": {
-      "get": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Traiter les demandes de vie privée",
-        "description": "Prévu pour L3. Accès : Administrateur.",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        }
-      }
-    },
-    "/api/v1/admin/incidents": {
-      "get": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Tenir le registre des incidents",
-        "description": "Prévu pour L3. Accès : Administrateur.",
         "x-status": "planned",
         "responses": {
           "501": {
@@ -3837,6 +4182,143 @@
         ],
         "title": "ActivityReport",
         "description": "Données agrégées seulement : aucun nom ni identifiant de patient (B-ADM-02)."
+      },
+      "AdminPrivacyRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "access",
+              "deletion",
+              "rectification"
+            ],
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "received",
+              "in_progress",
+              "completed",
+              "refused"
+            ],
+            "title": "Status"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At",
+            "description": "Réponse au plus tard 30 jours après la demande"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response"
+          },
+          "export_available": {
+            "type": "boolean",
+            "title": "Export Available",
+            "description": "Export JSON prêt à télécharger"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "patient_email": {
+            "type": "string",
+            "title": "Patient Email"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue",
+            "description": "Ouverte après le délai de 30 jours"
+          },
+          "handled_by_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handled By Email"
+          },
+          "upcoming_appointments": {
+            "type": "integer",
+            "title": "Upcoming Appointments",
+            "description": "Rendez-vous à venir du patient"
+          },
+          "has_clinical_record": {
+            "type": "boolean",
+            "title": "Has Clinical Record",
+            "description": "Rendez-vous, notes ou programmes à conserver avant toute suppression"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "details",
+          "requested_at",
+          "due_at",
+          "completed_at",
+          "response",
+          "export_available",
+          "patient_id",
+          "patient_name",
+          "patient_email",
+          "overdue",
+          "handled_by_email",
+          "upcoming_appointments",
+          "has_clinical_record"
+        ],
+        "title": "AdminPrivacyRequest"
       },
       "AdminRoom": {
         "properties": {
@@ -4816,6 +5298,227 @@
         ],
         "title": "HoldRequest"
       },
+      "IncidentEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "discovered_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Discovered At"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "data_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Data Categories"
+          },
+          "people_affected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Affected"
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Risk Level"
+          },
+          "measures": {
+            "type": "string",
+            "title": "Measures"
+          },
+          "cai_notified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cai Notified At"
+          },
+          "people_notified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Notified At"
+          },
+          "notice_pending": {
+            "type": "boolean",
+            "title": "Notice Pending",
+            "description": "Risque élevé sans avis à la Commission ou aux personnes concernées"
+          },
+          "recorded_by_email": {
+            "type": "string",
+            "title": "Recorded By Email"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "occurred_at",
+          "discovered_at",
+          "description",
+          "data_categories",
+          "people_affected",
+          "risk_level",
+          "measures",
+          "cai_notified_at",
+          "people_notified_at",
+          "notice_pending",
+          "recorded_by_email",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "IncidentEntry"
+      },
+      "IncidentInput": {
+        "properties": {
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "discovered_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Discovered At"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Description"
+          },
+          "data_categories": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "identity",
+                "contact",
+                "health",
+                "payment",
+                "account"
+              ]
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Data Categories"
+          },
+          "people_affected": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Affected"
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Risk Level"
+          },
+          "measures": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Measures"
+          },
+          "cai_notified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cai Notified At"
+          },
+          "people_notified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Notified At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "occurred_at",
+          "discovered_at",
+          "description",
+          "data_categories",
+          "risk_level",
+          "measures"
+        ],
+        "title": "IncidentInput"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -5402,6 +6105,97 @@
         ],
         "title": "PatientAppointment"
       },
+      "PatientPrivacyRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "access",
+              "deletion",
+              "rectification"
+            ],
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "received",
+              "in_progress",
+              "completed",
+              "refused"
+            ],
+            "title": "Status"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At",
+            "description": "Réponse au plus tard 30 jours après la demande"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response"
+          },
+          "export_available": {
+            "type": "boolean",
+            "title": "Export Available",
+            "description": "Export JSON prêt à télécharger"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "details",
+          "requested_at",
+          "due_at",
+          "completed_at",
+          "response",
+          "export_available"
+        ],
+        "title": "PatientPrivacyRequest"
+      },
       "PatientProgram": {
         "properties": {
           "id": {
@@ -5731,6 +6525,72 @@
         ],
         "title": "PaymentStarted",
         "description": "De quoi afficher le champ carte de Stripe, ou l'état du paiement."
+      },
+      "PrivacyDecision": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "completed",
+              "refused"
+            ],
+            "title": "Status"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response",
+            "description": "Réponse au patient ; obligatoire pour refuser ou rectifier"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "PrivacyDecision"
+      },
+      "PrivacyRequestCreate": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "access",
+              "deletion",
+              "rectification"
+            ],
+            "title": "Type"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details",
+            "description": "Ce qu'il faut corriger ; obligatoire pour une rectification"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "PrivacyRequestCreate"
       },
       "Program": {
         "properties": {

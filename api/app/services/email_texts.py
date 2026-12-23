@@ -117,6 +117,51 @@ STAFF_INVITATION = {
     ),
 }
 
+# Demandes liées à la vie privée (B-ADM-04) : la réponse détaillée est dans le portail.
+PRIVACY_COMPLETED = {
+    "fr": (
+        "Votre demande sur vos renseignements est traitée",
+        "Bonjour,\n\nLa clinique a traité votre demande concernant vos renseignements "
+        "personnels. Vous trouverez la réponse, et l'export de vos données s'il y a lieu, dans "
+        "votre espace :\n{link}\n\n",
+    ),
+    "en": (
+        "Your request about your information has been handled",
+        "Hello,\n\nThe clinic has handled your request about your personal information. "
+        "You will find the answer, and your data export if applicable, in your account:\n"
+        "{link}\n\n",
+    ),
+}
+PRIVACY_REFUSED = {
+    "fr": (
+        "Réponse à votre demande sur vos renseignements",
+        "Bonjour,\n\nLa clinique ne peut pas donner suite à votre demande concernant vos "
+        "renseignements personnels. La raison est indiquée dans votre espace :\n{link}\n\n"
+        "Vous pouvez soumettre une demande de révision à la Commission d'accès à "
+        "l'information du Québec.\n\n",
+    ),
+    "en": (
+        "Answer to your request about your information",
+        "Hello,\n\nThe clinic cannot act on your request about your personal information. "
+        "The reason is given in your account:\n{link}\n\nYou may ask the Commission "
+        "d'accès à l'information du Québec to review this decision.\n\n",
+    ),
+}
+PRIVACY_DELETED = {
+    "fr": (
+        "Votre compte est fermé",
+        "Bonjour,\n\nComme vous l'avez demandé, votre compte est fermé et vos coordonnées sont "
+        "effacées. Ce que la loi oblige la clinique à conserver :\n\n{link}\n\n"
+        "Ce message est le dernier que vous recevrez de notre part.\n\n",
+    ),
+    "en": (
+        "Your account is closed",
+        "Hello,\n\nAs you asked, your account is closed and your contact details are erased. "
+        "What the law requires the clinic to keep:\n\n{link}\n\n"
+        "This is the last message you will receive from us.\n\n",
+    ),
+}
+
 
 def build(texts: dict[str, tuple[str, str]], to: str, language: str, path: str) -> Email:
     subject, body = texts[language]
@@ -151,3 +196,14 @@ def password_changed_email(to: str, language: str) -> Email:
 
 def mfa_email(to: str, language: str, enabled: bool) -> Email:
     return build(MFA_ENABLED if enabled else MFA_DISABLED, to, language, "/mot-de-passe-oublie")
+
+
+def privacy_answer_email(to: str, language: str, refused: bool) -> Email:
+    return build(
+        PRIVACY_REFUSED if refused else PRIVACY_COMPLETED, to, language, "/compte/parametres"
+    )
+
+
+def privacy_deleted_email(to: str, language: str, kept: str) -> Email:
+    subject, body = PRIVACY_DELETED[language]
+    return Email(to=to, subject=subject, body=body.format(link=kept) + SIGNATURE)

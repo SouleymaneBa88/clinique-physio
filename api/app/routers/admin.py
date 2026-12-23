@@ -18,8 +18,14 @@ from app.schemas.admin import (
 )
 from app.schemas.fields import IsoDate
 from app.schemas.pages import Page, Paging
+from app.schemas.privacy import (
+    AdminPrivacyRequest,
+    IncidentEntry,
+    IncidentInput,
+    PrivacyDecision,
+)
 from app.schemas.reports import ActivityReport, AuditActions, AuditEntry, UnusualAccess
-from app.services import admin, care, reports
+from app.services import admin, care, incidents, privacy, reports
 
 router = APIRouter(
     prefix="/admin", tags=["Administration"], dependencies=[Depends(require_role("admin"))]
@@ -219,3 +225,59 @@ def read_alerts(
 @router.get("/audit/actions", summary="Lister les actions présentes dans le journal")
 def read_actions(session: DbSession) -> AuditActions:
     return AuditActions(actions=reports.audit_actions(session))
+
+
+# Vie privée (B-ADM-04) et registre des incidents (B-ADM-05), Loi 25
+
+
+@router.get("/privacy-requests", summary="Lister les demandes liées à la vie privée")
+def list_privacy_requests(
+    session: DbSession,
+    state: Annotated[
+        Literal["open", "closed", "all"], Query(description="À traiter, terminées ou toutes")
+    ] = "open",
+) -> list[AdminPrivacyRequest]:
+    """Les demandes ouvertes d'abord, par échéance (30 jours après la demande). `overdue`
+    signale une demande en retard."""
+    return privacy.list_requests(session, state)
+
+
+@router.post(
+    "/privacy-requests/{request_id}/decision", summary="Traiter une demande liée à la vie privée"
+)
+def decide_privacy_request(
+    request_id: uuid.UUID,
+    data: PrivacyDecision,
+    session: DbSession,
+    actor: CurrentActor,
+    send: Sender,
+    tasks: BackgroundTasks,
+) -> AdminPrivacyRequest:
+    """`in_progress` : prise en charge. `completed` : accès (export prêt pour le patient),
+    rectification (réponse obligatoire) ou suppression (compte fermé, coordonnées effacées,
+    dossier clinique et paiements conservés avec justification ; 409 `upcoming_appointments`
+    s'il reste des rendez-vous). `refused` : réponse obligatoire. Le patient reçoit un courriel.
+    """
+    view, message = privacy.decide(session, actor, request_id, data)
+    if message:
+        tasks.add_task(send, message)
+    return view
+
+
+@router.get("/incidents", summary="Lire le registre des incidents")
+def list_incidents(session: DbSession) -> list[IncidentEntry]:
+    """Du plus récemment découvert au plus ancien. Le registre ne se vide jamais."""
+    return incidents.list_incidents(session)
+
+
+@router.post("/incidents", status_code=status.HTTP_201_CREATED, summary="Consigner un incident")
+def create_incident(data: IncidentInput, session: DbSession, actor: CurrentActor) -> IncidentEntry:
+    """Date, découverte, description, renseignements touchés, risque, mesures et avis."""
+    return incidents.create_incident(session, actor, data)
+
+
+@router.put("/incidents/{incident_id}", summary="Compléter un incident du registre")
+def update_incident(
+    incident_id: uuid.UUID, data: IncidentInput, session: DbSession, actor: CurrentActor
+) -> IncidentEntry:
+    return incidents.update_incident(session, actor, incident_id, data)

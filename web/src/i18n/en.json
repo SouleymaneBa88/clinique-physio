@@ -262,7 +262,14 @@
     "service_not_found": "This service no longer exists. Reload the page.",
     "room_not_found": "This room no longer exists. Reload the page.",
     "staff_not_found": "This account no longer exists or is deactivated.",
-    "invalid_period": "Choose a period of at most one year, starting before it ends."
+    "invalid_period": "Choose a period of at most one year, starting before it ends.",
+    "privacy_request_open": "A request of the same type is already open.",
+    "privacy_request_closed": "This request is already handled.",
+    "privacy_request_not_found": "This request no longer exists.",
+    "response_required": "An answer to the patient is required.",
+    "upcoming_appointments": "This patient still has upcoming appointments: cancel them first.",
+    "export_not_found": "The export is no longer available. Make a new access request.",
+    "incident_not_found": "This incident no longer exists."
   },
   "privacy": {
     "title": "Privacy policy",
@@ -286,7 +293,7 @@
     },
     "rights": {
       "title": "Your rights",
-      "body": "You can ask to view, correct or receive your information, or withdraw your consent to communications, by contacting the clinic's front desk."
+      "body": "You can ask to see, correct or delete your information from your account, under “Privacy and security”. The clinic answers within 30 days. You can also withdraw your consent to communications."
     }
   },
   "services": {
@@ -562,6 +569,41 @@
         "too_far_ahead": "Choose a time within the next 60 days.",
         "initial_evaluation_required": "This follow-up must stay after your initial assessment.",
         "too_soon": "Choose a time at least 48 hours ahead. For sooner, call the clinic."
+      }
+    },
+    "requests": {
+      "title": "Your requests",
+      "intro": "You can get a copy of your information, have it corrected or have it deleted. The clinic answers by email within 30 days.",
+      "types": {
+        "access": "Copy of my information",
+        "rectification": "Correction",
+        "deletion": "Deletion"
+      },
+      "pending": "Sent {{sent}} · answer by {{due}}",
+      "closed": {
+        "completed": "Handled {{day}}",
+        "refused": "Refused {{day}}"
+      },
+      "download": "Download my data",
+      "ask": "Make a request",
+      "ask_access": "Get my information",
+      "ask_rectification": "Request a correction",
+      "ask_deletion": "Delete my information",
+      "alreadyOpen": "A request of this type is already open.",
+      "explain": {
+        "access": "You will get a file with your account, appointments, signed notes, payments and programs, to download here for 30 days.",
+        "rectification": "Say what is inaccurate and what the right information is.",
+        "deletion": "Your account will be closed. If you were treated at the clinic, your record is kept 5 years (OPPQ) and your payments 6 years, as the law requires."
+      },
+      "whatToFix": "What to correct",
+      "why": "Details (optional)",
+      "detailsRequired": "Say what needs to be corrected.",
+      "confirmDeletion": "Request the deletion of your information? Your account will be closed once the request is handled.",
+      "send": "Send the request",
+      "sent": {
+        "access": "Request sent. You will be emailed when your information is ready.",
+        "rectification": "Request sent. You will be emailed about the correction.",
+        "deletion": "Request sent. You will be emailed about the deletion."
       }
     }
   },
@@ -1098,6 +1140,133 @@
       "seeAll_other": "See the {{count}} entries from the last 7 days",
       "count_one": "{{count}} entry",
       "count_other": "{{count}} entries"
+    },
+    "privacy": {
+      "kicker": "Law 25",
+      "title": "Privacy",
+      "cardTitle": "Privacy requests",
+      "intro": "Patient requests for access, deletion or correction, to be handled within 30 days.",
+      "badge_one": "request to handle",
+      "badge_other": "requests to handle",
+      "all": "All requests",
+      "filter": "Show requests",
+      "states": {
+        "open": "To handle",
+        "closed": "Handled",
+        "all": "All"
+      },
+      "count": {
+        "open_one": "{{count}} request to handle",
+        "open_other": "{{count}} requests to handle",
+        "closed_one": "{{count}} handled request",
+        "closed_other": "{{count}} handled requests",
+        "all_one": "{{count}} request",
+        "all_other": "{{count}} requests"
+      },
+      "empty": {
+        "open": "No requests to handle.",
+        "closed": "No handled requests yet.",
+        "all": "No requests received."
+      },
+      "types": {
+        "access": "Access",
+        "deletion": "Deletion",
+        "rectification": "Correction"
+      },
+      "received": "Received {{day}}",
+      "due": "answer by {{day}}",
+      "left_one": "{{count}} day left",
+      "left_other": "{{count}} days left",
+      "late_one": "{{count}} day late",
+      "late_other": "{{count}} days late",
+      "status": {
+        "received": "Received",
+        "in_progress": "In progress",
+        "completed": "Handled",
+        "refused": "Refused"
+      },
+      "patient": "Patient",
+      "details": "Patient's details",
+      "handledBy": "Handled by",
+      "response": "Answer sent",
+      "responseLabel": "Answer to the patient (sent by email)",
+      "responseRequired": "Write the answer to the patient: it is required to refuse or to complete a correction.",
+      "confirmDeletion": "Delete this patient's information? Their account will be closed and this cannot be undone.",
+      "done": {
+        "in_progress": "{{name}}'s request is in progress.",
+        "completed": "{{name}}'s request is handled; the patient has been notified.",
+        "refused": "{{name}}'s request is refused; the patient has been notified."
+      },
+      "blocked_one": "This patient has {{count}} upcoming appointment: cancel it before deleting their information.",
+      "blocked_other": "This patient has {{count}} upcoming appointments: cancel them before deleting their information.",
+      "keepRecord": "The account and contact details will be erased. The clinical record is kept 5 years (OPPQ) and payments 6 years; the patient will be told.",
+      "eraseAll": "No clinical record: the account, contact details and identity will be erased.",
+      "accessHint": "Once handled, the patient can download their information from their account for 30 days.",
+      "start": "Start handling",
+      "complete": {
+        "access": "Make the export available",
+        "deletion": "Delete the information",
+        "rectification": "Mark as corrected"
+      },
+      "refuse": "Refuse"
+    },
+    "incidents": {
+      "kicker": "Law 25",
+      "title": "Incidents",
+      "summary": "This year",
+      "register": "Incident register",
+      "intro": "Every confidentiality incident is recorded, even without consequences. The register is kept and never emptied.",
+      "new": "Record an incident",
+      "complete": "Complete the incident",
+      "recorded": "The incident is recorded in the register.",
+      "updated": "The incident is updated.",
+      "empty": "No incidents recorded.",
+      "thisYear_one": "incident recorded in {{year}}",
+      "thisYear_other": "incidents recorded in {{year}}",
+      "riskSummary": {
+        "low": "low risk at most",
+        "medium": "including a medium risk",
+        "high": "including a high risk"
+      },
+      "pending_one": "{{count}} required notice to send",
+      "pending_other": "{{count}} required notices to send",
+      "measureShort": "Measure:",
+      "risks": {
+        "low": "Low risk",
+        "medium": "Medium risk",
+        "high": "High risk"
+      },
+      "occurredShort": "Occurred {{when}}",
+      "discoveredShort": "discovered {{when}}",
+      "edit": "Complete",
+      "editNamed": "Complete the incident of {{day}}",
+      "categories": "Information affected",
+      "data": {
+        "identity": "Identity",
+        "contact": "Contact details",
+        "health": "Health",
+        "payment": "Payment",
+        "account": "Account"
+      },
+      "people_one": "{{count}} person affected",
+      "people_other": "{{count}} people affected",
+      "measures": "Measures taken",
+      "noticeRequired": "High risk: notify the Commission d'accès à l'information and the people affected, then note the date.",
+      "caiOn": "Commission notified {{when}}",
+      "peopleOn": "people notified {{when}}",
+      "formHint": "Describe what happened and what was done. You can complete the incident later.",
+      "occurred": "Occurred on",
+      "discovered": "Discovered on",
+      "description": "What happened",
+      "descriptionHint": "At least 10 characters. Avoid writing patient information here.",
+      "peopleLabel": "People affected (if known)",
+      "risk": "Risk of serious injury",
+      "highRisk": "A high risk requires notifying the Commission d'accès à l'information and the people affected without delay.",
+      "cai": "Commission notified on",
+      "peopleNotified": "People notified on",
+      "required": "Describe the incident (at least 10 characters) and the measures taken.",
+      "noCategory": "Check at least one type of information affected.",
+      "badDates": "The discovery cannot come before the incident."
     }
   }
 }
