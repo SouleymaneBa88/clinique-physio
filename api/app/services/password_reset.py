@@ -1,3 +1,5 @@
+"""Mot de passe oublié : lien à usage unique, puis nouveau mot de passe."""
+
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select, update

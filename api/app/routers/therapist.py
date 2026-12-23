@@ -1,3 +1,6 @@
+"""Routes du thérapeute (/therapist) : horaire, disponibilités, patients suivis, notes
+cliniques et programmes d'exercices."""
+
 import uuid
 from datetime import timedelta
 from typing import Annotated

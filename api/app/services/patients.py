@@ -1,3 +1,5 @@
+"""Profil du patient, dont le contact en cas d'urgence chiffré."""
+
 from app.core.encryption import decrypt, encrypt
 from app.models import Patient
 from app.schemas.auth import EmergencyContact
@@ -8,6 +10,7 @@ def encrypt_emergency_contact(patient: Patient, contact: EmergencyContact | None
 
 
 def read_emergency_contact(patient: Patient) -> EmergencyContact | None:
+    """Déchiffre le contact en cas d'urgence du patient, s'il en a un."""
     value = patient.emergency_contact_encrypted
     if value is None:
         return None

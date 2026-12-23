@@ -33,6 +33,7 @@ class NoTherapistProfileError(ForbiddenError):
 
 
 def get_therapist(session: Session, user_id: uuid.UUID) -> Therapist:
+    """Le profil de thérapeute d'un compte ; erreur si le compte n'en a pas."""
     therapist = session.scalar(select(Therapist).where(Therapist.user_id == user_id))
     if therapist is None:
         raise NoTherapistProfileError
@@ -141,6 +142,7 @@ def patient_history(
 
 
 def assign(session: Session, actor: Actor, therapist_id: uuid.UUID, patient_id: uuid.UUID) -> None:
+    """Confie un patient à un thérapeute ; sans effet s'il l'est déjà."""
     if session.get(Therapist, therapist_id) is None:
         raise TherapistNotFoundError
     if session.get(Patient, patient_id) is None:

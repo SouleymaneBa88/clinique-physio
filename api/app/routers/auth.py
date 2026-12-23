@@ -1,3 +1,6 @@
+"""Routes d'identité (/auth) : inscription, vérification du courriel, connexion,
+rafraîchissement, déconnexion et mot de passe oublié."""
+
 from datetime import UTC
 from typing import Annotated
 

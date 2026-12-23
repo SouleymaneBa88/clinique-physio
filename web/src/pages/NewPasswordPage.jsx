@@ -9,6 +9,10 @@ import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
 import { checkNewPassword } from '../forms/rules.js';
 
+/**
+ * Nouveau mot de passe, depuis le lien reçu par courriel (« Mot de passe oublié »).
+ * Sans jeton valide dans l'adresse, la page invite à refaire la demande.
+ */
 export default function NewPasswordPage() {
   const { t } = useTranslation();
   const token = useLinkToken();

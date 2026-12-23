@@ -1,3 +1,5 @@
+"""Sessions de connexion, une par appareil, avec leur jeton de rafraîchissement haché."""
+
 import uuid
 
 from sqlalchemy import CheckConstraint, ForeignKey, Text, func, text

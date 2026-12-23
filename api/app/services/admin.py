@@ -96,6 +96,7 @@ class OwnAccountError(ConflictError):
 
 
 def list_services(session: Session) -> list[AdminService]:
+    """Tous les services, actifs d'abord ; `in_use` dit si un rendez-vous s'y rattache."""
     used = exists().where(Appointment.service_id == Service.id)
     rows = session.execute(
         select(Service, used.label("in_use")).order_by(Service.is_active.desc(), Service.name_fr)
@@ -104,6 +105,7 @@ def list_services(session: Session) -> list[AdminService]:
 
 
 def create_service(session: Session, actor: Actor, data: ServiceInput) -> AdminService:
+    """Crée un service et l'inscrit au journal d'audit."""
     service = Service(**data.model_dump())
     session.add(service)
     session.flush()
@@ -163,6 +165,7 @@ def admin_service(service: Service, in_use: bool) -> AdminService:
 
 
 def list_rooms(session: Session) -> list[AdminRoom]:
+    """Toutes les salles, actives d'abord ; `in_use` dit si un rendez-vous s'y rattache."""
     used = exists().where(Appointment.room_id == Room.id)
     rows = session.execute(
         select(Room, used.label("in_use")).order_by(Room.is_active.desc(), Room.name)
@@ -171,6 +174,7 @@ def list_rooms(session: Session) -> list[AdminRoom]:
 
 
 def create_room(session: Session, actor: Actor, data: RoomInput) -> AdminRoom:
+    """Crée une salle ; un nom déjà pris est refusé."""
     room = Room(name=data.name, is_active=data.is_active)
     save_room(session, room)
     record_access(session, actor, "admin.room_created", None, "room", room.id)
@@ -193,6 +197,9 @@ def update_room(session: Session, actor: Actor, room_id: uuid.UUID, data: RoomIn
 
 
 def remove_room(session: Session, actor: Actor, room_id: uuid.UUID) -> str:
+    """Supprime une salle jamais utilisée, sinon la désactive pour garder l'historique.
+
+    Renvoie « deleted » ou « deactivated »."""
     room = locked_room(session, room_id)
     if room_in_use(session, room.id):
         room.is_active = False
@@ -234,6 +241,7 @@ def admin_room(room: Room, in_use: bool) -> AdminRoom:
 
 
 def list_staff(session: Session) -> list[StaffMember]:
+    """Le personnel (administration, accueil, thérapeutes), par rôle puis par courriel."""
     users = session.scalars(
         select(User).where(User.role.in_(STAFF_ROLES)).order_by(User.role, func.lower(User.email))
     ).all()
@@ -270,6 +278,10 @@ def create_staff(session: Session, actor: Actor, data: StaffCreate) -> tuple[Sta
 def update_staff(
     session: Session, actor: Actor, user_id: uuid.UUID, data: StaffUpdate
 ) -> StaffMember:
+    """Change le rôle, l'état ou la langue d'un membre du personnel.
+
+    Un administrateur ne peut ni se rétrograder ni se désactiver, et le rôle de thérapeute ne
+    se donne ni ne se retire ici (il porte un profil). Désactiver un compte ferme ses sessions."""
     user = locked_staff(session, user_id)
     if user.id == actor.user_id and (data.role != user.role or not data.is_active):
         raise OwnAccountError

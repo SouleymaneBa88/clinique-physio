@@ -1,3 +1,5 @@
+"""Heure de la clinique (fuseau de Montréal) : dates et heures affichées aux patients."""
+
 from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 

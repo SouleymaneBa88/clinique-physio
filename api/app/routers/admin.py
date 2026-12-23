@@ -1,3 +1,6 @@
+"""Routes de l'administration (/admin) : services, salles, personnel, rapports, journal
+d'audit, vie privée, incidents et base de connaissances."""
+
 import uuid
 from collections.abc import Callable
 from datetime import timedelta

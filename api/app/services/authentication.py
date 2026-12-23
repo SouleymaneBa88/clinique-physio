@@ -1,3 +1,5 @@
+"""Connexion, sessions, rafraîchissement des jetons et blocage après des échecs répétés."""
+
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -70,6 +72,11 @@ def log_in(
     *,
     ip: str | None = None,
 ) -> Tokens:
+    """Vérifie le courriel et le mot de passe, puis ouvre une session.
+
+    Le mot de passe est toujours vérifié pour que la durée ne trahisse rien ; les échecs
+    répétés bloquent le compte et le titulaire en est avisé. Le personnel doit encore
+    donner son code à deux étapes avant d'accéder à quoi que ce soit."""
     attempt = start_attempt(session, email)
     user = attempt.user
     # Le mot de passe est toujours vérifié : la durée ne révèle ni compte ni blocage.
@@ -188,6 +195,7 @@ def refresh(session: Session, token: str, from_cookie: bool) -> Tokens:
 
 
 def log_out(session: Session, token: str, from_cookie: bool) -> None:
+    """Ferme la session du jeton ; sans effet si elle l'est déjà."""
     auth_session = lock_session(session, token, from_cookie)
     if auth_session and auth_session.revoked_at is None:
         auth_session.revoked_at = datetime.now(UTC)

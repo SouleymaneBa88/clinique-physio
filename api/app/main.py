@@ -1,3 +1,5 @@
+"""Application FastAPI : middlewares, gestion des erreurs et routes sous /api/v1."""
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 

@@ -1,3 +1,6 @@
+"""Consentements, journal d'audit, demandes liées à la vie privée et registre des
+incidents (Loi 25)."""
+
 import uuid
 
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Identity, Index, Text, func, text

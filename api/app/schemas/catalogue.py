@@ -1,3 +1,5 @@
+"""Services et thérapeutes présentés au public."""
+
 import uuid
 
 from pydantic import BaseModel, ConfigDict

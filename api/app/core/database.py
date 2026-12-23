@@ -1,3 +1,5 @@
+"""Connexion à PostgreSQL, sessions SQLAlchemy et conventions de nommage des contraintes."""
+
 from collections.abc import Iterator
 from functools import lru_cache
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Page from '../components/Page.jsx';
 import ServiceCards from '../components/ServiceCards.jsx';
 
+/** Catalogue public des services, avec la règle du dépôt à la réservation. */
 export default function ServicesPage() {
   const { t } = useTranslation();
 

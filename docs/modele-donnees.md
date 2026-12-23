@@ -331,27 +331,38 @@ Index sur `(patient_id, created_at)` et `(actor_id, created_at)`. Aucun contenu 
 |---|---|---|
 | privacy_requests.patient_id | uuid, FK patients | Demandeur |
 | privacy_requests.type | text | `access`, `deletion`, `rectification` |
-| privacy_requests.status | text | `open`, `in_progress`, `completed`, `refused` |
-| privacy_requests.requested_at | timestamptz | Demande |
-| privacy_requests.completed_at | timestamptz, facultatif | Fin |
-| privacy_requests.handled_by | uuid, FK users, facultatif | Administrateur |
-| privacy_requests.decision_reason | text, facultatif | Justification d'un refus ou d'une conservation |
-| incident_register.occurred_at, discovered_at | timestamptz | Incident et découverte |
-| incident_register.description | text | Faits |
-| incident_register.data_categories | text[] | Renseignements touchés |
-| incident_register.risk_level | text | `low`, `medium`, `high` |
+| privacy_requests.status | text | `received`, `in_progress`, `completed`, `refused` |
+| privacy_requests.details | text, facultatif | Précisions du patient ; obligatoire pour une rectification |
+| privacy_requests.requested_at | timestamptz | Demande ; la réponse est due 30 jours plus tard |
+| privacy_requests.completed_at | timestamptz, facultatif | Fin ; l'export d'une demande d'accès reste téléchargeable 30 jours |
+| privacy_requests.handled_by | uuid, FK users, facultatif | Administrateur qui a traité la demande |
+| privacy_requests.response | text, facultatif | Réponse envoyée au patient : obligatoire pour un refus, elle explique aussi ce qui est conservé après une suppression |
+| incident_register.occurred_at, discovered_at | timestamptz | Incident et découverte ; la découverte ne précède jamais l'incident |
+| incident_register.description | text | Faits, sans nom de patient |
+| incident_register.data_categories | text[] | Renseignements touchés : `identity`, `contact`, `health`, `payment`, `account` |
+| incident_register.people_affected | integer, facultatif | Nombre de personnes touchées, s'il est connu |
+| incident_register.risk_level | text | `low`, `medium`, `high` ; `high` oblige à aviser la Commission d'accès à l'information et les personnes |
 | incident_register.measures | text | Mesures prises |
-| incident_register.notified_at | timestamptz, facultatif | Avis transmis |
+| incident_register.cai_notified_at, people_notified_at | timestamptz, facultatif | Avis transmis à la Commission et aux personnes touchées |
+| incident_register.recorded_by | uuid, FK users | Administrateur qui a consigné l'incident |
+
+Un index unique partiel empêche deux demandes ouvertes du même type pour un patient. L'API peut lire, ajouter et modifier ces deux tables, jamais en supprimer une ligne : le registre des incidents ne se vide pas.
+
+Une suppression traitée ferme le compte : courriel remplacé par une adresse anonyme, mot de passe, double authentification, téléphone et contact d'urgence effacés. Sans dossier clinique, le nom et la date de naissance sont aussi anonymisés ; sinon le dossier est gardé 5 ans et les paiements 6 ans, et la réponse au patient l'explique.
 
 ### kb_documents, document_chunks et chat_* (L2)
 
 | Table.champ | Type | Description |
 |---|---|---|
-| kb_documents.source_id | text, unique | Identifiant de l'en-tête du document (`politique-annulation-fr`) |
+| kb_documents.source_id | text, unique | Identifiant de l'en-tête du document (`politique-annulation-fr`), ou `televerse-…` pour un document téléversé |
 | kb_documents.title, language, category, version | text | Métadonnées du document |
 | kb_documents.published_on | date | Date de l'en-tête |
 | kb_documents.content_hash | text | Texte, modèle, dimension et découpage : évite de réindexer un document inchangé |
 | kb_documents.updated_at | timestamptz | Mise à jour |
+| kb_documents.origin | text | `repository` (rag/sources, géré dans Git) ou `admin` (téléversé dans l'administration, L3) |
+| kb_documents.body | text, facultatif | Texte d'un document téléversé, gardé pour le réindexer si le modèle change ; obligatoire si `origin = 'admin'` |
+| kb_documents.filename | text, facultatif | Nom du fichier téléversé (.md ou .txt) |
+| kb_documents.uploaded_by | uuid, FK users, facultatif | Administrateur qui l'a téléversé ; vidé si le compte disparaît |
 | document_chunks.document_id | uuid, FK kb_documents, suppression en cascade | Document d'origine |
 | document_chunks.position | integer, unique avec document_id | Ordre dans le document |
 | document_chunks.heading | text | Titres des sections couvertes |
@@ -387,3 +398,5 @@ Index sur `(patient_id, created_at)` et `(actor_id, created_at)`. Aucun contenu 
 | Conversations avec l'agent | 30 jours |
 | Sessions et liens expirés | Suppression périodique, durée à fixer dans la tâche L1-18 |
 | Journal d'audit | À fixer avec le dossier de vie privée, en L3 |
+| Demandes liées à la vie privée et registre des incidents | Conservés ; le registre ne se vide jamais |
+| Dossier clinique après une demande de suppression | 5 ans (OPPQ) ; paiements 6 ans |

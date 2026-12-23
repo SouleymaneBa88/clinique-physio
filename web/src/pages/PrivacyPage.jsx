@@ -4,6 +4,7 @@ import Page from '../components/Page.jsx';
 
 const SECTIONS = ['collected', 'use', 'access', 'retention', 'rights'];
 
+/** Politique de confidentialité publique : ce qui est recueilli, pourquoi, qui y a accès et les droits du patient. */
 export default function PrivacyPage() {
   const { t } = useTranslation();
 

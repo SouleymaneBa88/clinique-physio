@@ -1,3 +1,5 @@
+"""Comptes : courriel, mot de passe, rôle, langue, blocage et vérification en deux étapes."""
+
 from sqlalchemy import BigInteger, CheckConstraint, Index, LargeBinary, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 

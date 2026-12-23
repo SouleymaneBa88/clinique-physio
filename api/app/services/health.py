@@ -1,3 +1,5 @@
+"""Vérifie que la base de données répond."""
+
 import logging
 
 from sqlalchemy import text

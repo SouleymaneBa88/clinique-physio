@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { api } from '../api/client.js';
 
+/** État de l'API (route /health) : en chargement, disponible ou injoignable. */
 export default function ServiceStatus() {
   const { t } = useTranslation();
   const { status } = useQuery({

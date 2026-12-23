@@ -1,3 +1,6 @@
+"""Journal d'audit : chaque accès à un dossier et chaque action d'administration y laisse
+une ligne, que personne ne peut modifier ni effacer."""
+
 import uuid
 from dataclasses import dataclass
 from datetime import date

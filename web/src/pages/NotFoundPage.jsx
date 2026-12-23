@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import Page from '../components/Page.jsx';
 
+/** Page 404 : l'adresse ne correspond à aucune page du site. */
 export default function NotFoundPage() {
   const { t } = useTranslation();
 

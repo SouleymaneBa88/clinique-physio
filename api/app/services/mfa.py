@@ -1,3 +1,6 @@
+"""Vérification en deux étapes par code TOTP : configuration, vérification et retrait.
+Le secret est chiffré et un même code ne sert qu'une fois."""
+
 import hmac
 import time
 from datetime import UTC, datetime, timedelta

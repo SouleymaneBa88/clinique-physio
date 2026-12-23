@@ -54,6 +54,7 @@ class TooManyAbsencesError(ConflictError):
 def read_availability(
     session: Session, user_id: uuid.UUID
 ) -> tuple[list[AvailabilityRule], list[AvailabilityException]]:
+    """Les plages hebdomadaires du thérapeute connecté et ses absences à venir."""
     therapist = get_therapist(session, user_id)
     rules = session.scalars(
         select(AvailabilityRule)
@@ -120,6 +121,7 @@ def add_absence(
 
 
 def remove_absence(session: Session, actor: Actor, absence_id: uuid.UUID) -> None:
+    """Supprime une absence du thérapeute connecté ; celle d'un collègue reste introuvable."""
     therapist = get_therapist(session, actor.user_id)
     removed = session.scalar(
         delete(AvailabilityException)

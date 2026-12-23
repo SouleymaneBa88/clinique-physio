@@ -1,3 +1,5 @@
+"""Catalogue public : services actifs, thérapeutes et plages libres."""
+
 import uuid
 
 from sqlalchemy import Select, func, select
@@ -13,6 +15,7 @@ class ServiceNotFoundError(NotFoundError):
 
 
 def get_service(session: Session, service_id: uuid.UUID) -> Service:
+    """Un service actif ; un service désactivé est introuvable pour le public."""
     service = session.scalar(select(Service).where(Service.id == service_id, Service.is_active))
     if service is None:
         raise ServiceNotFoundError
@@ -21,6 +24,7 @@ def get_service(session: Session, service_id: uuid.UUID) -> Service:
 
 def list_services(session: Session, limit: int, offset: int) -> tuple[list[Service], int]:
     # L'évaluation initiale d'abord : c'est par elle qu'un nouveau patient commence.
+    """Les services actifs, l'évaluation initiale en tête, par page."""
     query = select(Service).where(Service.is_active)
     order = (Service.is_initial_evaluation.desc(), Service.name_fr, Service.id)
     return fetch_page(session, query.order_by(*order), limit, offset)
@@ -29,6 +33,7 @@ def list_services(session: Session, limit: int, offset: int) -> tuple[list[Servi
 def list_therapists(
     session: Session, service_id: uuid.UUID | None, limit: int, offset: int
 ) -> tuple[list[Therapist], int]:
+    """Les thérapeutes actifs, par nom ; seulement ceux qui offrent `service_id` s'il est donné."""
     query = active_therapists()
     if service_id:
         get_service(session, service_id)

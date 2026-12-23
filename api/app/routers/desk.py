@@ -1,3 +1,6 @@
+"""Routes de l'accueil (/desk) : horaire du jour, recherche de patients, rendez-vous,
+arrivées et absences."""
+
 import uuid
 from typing import Annotated
 

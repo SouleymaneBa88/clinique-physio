@@ -1,3 +1,5 @@
+"""Programmes d'exercices, leurs exercices et les séances faites par le patient."""
+
 import uuid
 from datetime import date, datetime, timedelta
 from typing import Annotated, Self

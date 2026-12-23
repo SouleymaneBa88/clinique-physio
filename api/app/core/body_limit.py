@@ -1,3 +1,5 @@
+"""Limite la taille des requêtes : 64 Ko, et 512 Ko pour les documents de l'assistant."""
+
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 

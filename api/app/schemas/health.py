@@ -1,3 +1,5 @@
+"""Réponse de la route de santé."""
+
 from typing import Literal
 
 from pydantic import BaseModel

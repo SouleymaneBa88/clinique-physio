@@ -1,3 +1,5 @@
+"""Notes cliniques SOAP."""
+
 import uuid
 from datetime import datetime
 from typing import Annotated, Self

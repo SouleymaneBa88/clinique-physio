@@ -53,6 +53,8 @@ class PatientDataError(AppError):
 
 
 def overview(session: Session) -> KnowledgeOverview:
+    """Tous les documents, avec leurs fragments, et les avis des 30 derniers jours,
+    en tout et par document cité."""
     since = datetime.now(UTC) - RETENTION
     chunks = {
         document_id: (count, tokens)
@@ -174,6 +176,10 @@ def fill(document: KbDocument, data: KnowledgeUpload, body: str, actor: Actor) -
 def add_document(
     session: Session, actor: Actor, embedder: Embedder, data: KnowledgeUpload
 ) -> KnowledgeDocument:
+    """Vérifie, découpe et indexe un document téléversé ; l'agent s'en sert aussitôt.
+
+    Les vecteurs sont demandés avant toute écriture : si Gemini ne répond pas, rien
+    n'est enregistré."""
     body = clean_body(data.content)
     check_unique(session, data)
     document = KbDocument(
@@ -195,6 +201,7 @@ def replace_document(
     document_id: uuid.UUID,
     data: KnowledgeUpload,
 ) -> KnowledgeDocument:
+    """Remplace le texte d'un document téléversé, réindexe et augmente sa version."""
     document = editable(session, document_id)
     body = clean_body(data.content)
     check_unique(session, data, document_id)

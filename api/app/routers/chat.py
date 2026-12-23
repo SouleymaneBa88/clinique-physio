@@ -1,3 +1,5 @@
+"""Routes de l'assistant (/chat) : poser une question et noter la réponse."""
+
 from collections.abc import Callable
 from typing import Annotated
 

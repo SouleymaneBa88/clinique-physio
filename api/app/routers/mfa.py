@@ -1,3 +1,5 @@
+"""Routes de la vérification en deux étapes (/auth/mfa) : configurer, vérifier, retirer."""
+
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
 
 from app.core.rate_limit import RateLimit

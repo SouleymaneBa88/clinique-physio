@@ -1,3 +1,6 @@
+"""Routes du patient sur lui-même (/me) : ses rendez-vous, son programme d'exercices et
+les séances faites, ses demandes liées à la vie privée et l'export de ses données."""
+
 import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Literal

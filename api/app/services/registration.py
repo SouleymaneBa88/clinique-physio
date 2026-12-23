@@ -1,3 +1,5 @@
+"""Inscription d'un patient, consentements et vérification de son courriel."""
+
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select, update
@@ -112,6 +114,8 @@ def find_user(session: Session, email: str) -> User | None:
 
 
 def resend_verification(session: Session, email: str) -> Email | None:
+    """Prépare un nouveau lien de vérification ; rien pour un compte inconnu,
+    désactivé ou déjà vérifié, sans que la réponse le révèle."""
     user = find_user(session, email)
     if user is None or user.email_verified_at or not user.is_active:
         session.rollback()
@@ -127,6 +131,7 @@ def new_verification(session: Session, user: User) -> Email:
 
 
 def verify_email(session: Session, token: str) -> None:
+    """Valide le lien reçu par courriel et marque l'adresse comme vérifiée."""
     user = use_link(session, token, "verify_email")
     user.email_verified_at = datetime.now(UTC)
     session.add(AuditLog(actor_id=user.id, action="account.verify_email"))

@@ -1,3 +1,6 @@
+"""Dépendances communes des routes : session de base, utilisateur connecté, rôle exigé,
+origine de la requête et envoi des courriels."""
+
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass

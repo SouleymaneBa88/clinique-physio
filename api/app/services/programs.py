@@ -83,6 +83,9 @@ def list_exercises(session: Session, limit: int, offset: int) -> tuple[list[Exer
 def assign_program(
     session: Session, actor: Actor, patient_id: uuid.UUID, data: ProgramRequest
 ) -> Program:
+    """Crée un programme d'exercices pour un patient suivi par le thérapeute connecté.
+
+    Les exercices doivent tous exister et être actifs ; les consignes sont chiffrées."""
     therapist = get_therapist(session, actor.user_id)
     check_care(session, actor, patient_id, "program.assign", record=False)
     wanted = [item.exercise_id for item in data.items]
@@ -262,6 +265,7 @@ def seal_notes(program: Program, notes: str | None) -> None:
 
 
 def read_notes(program: Program) -> str | None:
+    """Déchiffre les consignes du programme, s'il en a."""
     if program.notes_encrypted is None:
         return None
     return decrypt(program.notes_encrypted, notes_context(program))

@@ -1,3 +1,5 @@
+"""Questions à l'assistant, réponses citées et avis."""
+
 import uuid
 from typing import Annotated, Literal
 
