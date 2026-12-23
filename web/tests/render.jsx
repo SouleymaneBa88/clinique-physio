@@ -21,7 +21,8 @@ export function renderApp(path = '/') {
 
 /**
  * Remplace l'API. `routes` associe « POST /auth/login » à [statut, corps] ou à une fonction
- * qui reçoit le corps et les en-têtes. Renvoie la liste des appels reçus.
+ * qui reçoit le corps et les en-têtes ; le corps peut être une Response. Renvoie la liste des
+ * appels reçus.
  */
 export function stubApi(routes) {
   const calls = [];
@@ -34,6 +35,8 @@ export function stubApi(routes) {
       const route = routes[call.route] ?? routes[call.route.split('?')[0]];
       if (!route) throw new Error(`Appel inattendu : ${call.route}`);
       const [status, answer] = typeof route === 'function' ? route(call) : route;
+      // Une réponse toute faite (un fichier, par exemple) passe telle quelle.
+      if (answer instanceof Response) return answer;
       return new Response(status === 204 ? null : JSON.stringify(answer ?? {}), { status });
     }),
   );

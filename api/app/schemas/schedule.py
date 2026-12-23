@@ -53,6 +53,9 @@ class PatientAppointment(BaseModel):
         description="Report ou annulation sans frais jusqu'à cet instant : 24 h avant le début"
     )
     can_change: bool = Field(description="Confirmé et pas encore commencé : annulable en ligne")
+    receipt_available: bool = Field(
+        default=False, description="Terminé : le reçu se télécharge sur /me/receipts/{id}.pdf"
+    )
 
 
 class CancelResult(BaseModel):

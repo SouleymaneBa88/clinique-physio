@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { saveFile } from '../download.js';
 import { api } from './client.js';
 
 /**
@@ -28,14 +29,7 @@ export function useAskPrivacy() {
 export async function downloadExport(id) {
   const data = await api(`/me/privacy-requests/${id}/export`);
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'mes-renseignements.json';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  saveFile(blob, 'mes-renseignements.json');
 }
 
 // Administrateur

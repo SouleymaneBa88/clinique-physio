@@ -28,6 +28,7 @@ export class ApiError extends Error {
   }
 }
 
+/** La réponse JSON ; avec raw, la réponse elle-même (un fichier, par exemple). */
 export async function api(path, options = {}) {
   let response = await send(path, options);
   if (response.status === 401 && accessToken) {
@@ -36,7 +37,7 @@ export async function api(path, options = {}) {
       response = await send(path, options);
     }
   }
-  return parse(response);
+  return parse(response, options.raw);
 }
 
 /** Renouvelle la session grâce au témoin httpOnly. Renvoie les jetons, ou null si elle est finie. */
@@ -78,8 +79,9 @@ function send(path, { method = 'GET', body, signal } = {}) {
   });
 }
 
-async function parse(response) {
+async function parse(response, raw = false) {
   if (!response.ok) throw new ApiError(response.status, await readDetail(response));
+  if (raw) return response;
   return response.status === 204 ? null : response.json();
 }
 

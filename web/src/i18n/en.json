@@ -482,9 +482,14 @@
       "deposit": "{{amount}} deposit due"
     },
     "receipt": {
-      "title": "Latest receipt",
-      "none": "Your insurance receipts will appear here after your first online payment.",
-      "empty": "No receipt yet"
+      "title": "Receipt for insurance",
+      "intro": "The official PDF receipt: clinic, therapist and licence number, care, date and amounts paid. No clinical information.",
+      "download": "Download the receipt",
+      "busy": "Preparing the receipt…",
+      "failed": "The receipt could not be downloaded. Try again in a moment.",
+      "errors": {
+        "receipt_not_available": "The receipt will be available once the appointment is completed."
+      }
     },
     "program": {
       "title": "My program",
@@ -1146,6 +1151,9 @@
           "request_in_progress": "Request taken on",
           "request_completed": "Request handled",
           "request_refused": "Request refused"
+        },
+        "receipt": {
+          "download": "Receipt downloaded"
         }
       },
       "badge_one": "unusual access to review",

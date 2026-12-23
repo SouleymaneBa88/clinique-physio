@@ -3616,6 +3616,33 @@ main:has(> .portal) {
   border-color: var(--green-950);
 }
 
+.appointment-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  margin: 24px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.appointment-receipt > div {
+  flex: 1 1 260px;
+}
+
+.appointment-receipt p {
+  margin: 4px 0 0;
+}
+
+.appointment-receipt [role='alert'] {
+  flex: 1 1 100%;
+  margin: 0;
+  font-weight: 600;
+  color: #b33a1c;
+}
+
 .cancel-result {
   display: flex;
   align-items: flex-start;

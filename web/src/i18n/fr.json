@@ -482,9 +482,14 @@
       "deposit": "Dépôt de {{amount}} à payer"
     },
     "receipt": {
-      "title": "Dernier reçu",
-      "none": "Vos reçus d’assurance apparaîtront ici après votre premier paiement en ligne.",
-      "empty": "Aucun reçu"
+      "title": "Reçu pour l'assurance",
+      "intro": "Le reçu officiel en PDF : clinique, thérapeute et numéro de permis, soin, date et montants payés. Aucune information clinique.",
+      "download": "Télécharger le reçu",
+      "busy": "Préparation du reçu…",
+      "failed": "Le reçu n'a pas pu être téléchargé. Réessayez dans un instant.",
+      "errors": {
+        "receipt_not_available": "Le reçu sera disponible une fois le rendez-vous terminé."
+      }
     },
     "program": {
       "title": "Mon programme",
@@ -1146,6 +1151,9 @@
           "request_in_progress": "Demande prise en charge",
           "request_completed": "Demande traitée",
           "request_refused": "Demande refusée"
+        },
+        "receipt": {
+          "download": "Téléchargement d’un reçu"
         }
       },
       "badge_one": "accès inhabituel à examiner",

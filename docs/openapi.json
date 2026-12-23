@@ -841,6 +841,51 @@
         }
       }
     },
+    "/api/v1/me/receipts/{appointment_id}.pdf": {
+      "get": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Télécharger le reçu d'un rendez-vous",
+        "description": "Reçu pour l'assurance d'un rendez-vous terminé : clinique, thérapeute et permis,\nservice, date, prix et paiements, sans information clinique. 404 pour le rendez-vous\nd'un autre patient, comme pour un inconnu ; 409 `receipt_not_available` avant la fin\ndu rendez-vous.",
+        "operationId": "download_receipt_api_v1_me_receipts__appointment_id__pdf_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Appointment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reçu en PDF",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/program": {
       "get": {
         "tags": [
@@ -4089,31 +4134,6 @@
         }
       }
     },
-    "/api/v1/me/receipts/{id}.pdf": {
-      "get": {
-        "tags": [
-          "Prévu"
-        ],
-        "summary": "Télécharger un reçu",
-        "description": "Prévu pour L3. Accès : Patient (propriétaire).",
-        "x-status": "planned",
-        "responses": {
-          "501": {
-            "description": "Pas encore disponible"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ]
-      }
-    },
     "/api/v1/desk/sync": {
       "post": {
         "tags": [
@@ -6484,6 +6504,12 @@
             "type": "boolean",
             "title": "Can Change",
             "description": "Confirmé et pas encore commencé : annulable en ligne"
+          },
+          "receipt_available": {
+            "type": "boolean",
+            "title": "Receipt Available",
+            "description": "Terminé : le reçu se télécharge sur /me/receipts/{id}.pdf",
+            "default": false
           }
         },
         "type": "object",

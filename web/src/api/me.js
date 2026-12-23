@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { saveFile } from '../download.js';
 import { api } from './client.js';
 
 // Identifiants de l'API : rien d'autre ne part dans une adresse.
@@ -25,6 +26,13 @@ export function useMyAppointment(id) {
     queryFn: ({ signal }) => api(`/me/appointments/${id}`, { signal }),
     enabled: isId(id),
   });
+}
+
+/** Le reçu officiel d'un rendez-vous terminé, enregistré sous le nom donné par l'API. */
+export async function downloadReceipt(id) {
+  const response = await api(`/me/receipts/${id}.pdf`, { raw: true });
+  const name = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
+  saveFile(await response.blob(), name ?? 'recu.pdf');
 }
 
 /** Le programme en cours, ou null s'il n'y en a pas encore. */
