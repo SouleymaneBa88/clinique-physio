@@ -320,7 +320,9 @@ function IncidentForm({ incident, onCancel, onSaved }) {
           {CATEGORIES.map((category) => (
             <label
               key={category}
-              className={values.data_categories.includes(category) ? 'chip is-set' : 'chip'}
+              className={
+                values.data_categories.includes(category) ? 'incident-chip is-set' : 'incident-chip'
+              }
             >
               <input
                 type="checkbox"

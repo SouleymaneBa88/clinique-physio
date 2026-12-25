@@ -7080,7 +7080,7 @@ main:has(> .portal) {
   width: 100%;
 }
 
-.chip {
+.incident-chip {
   display: inline-flex;
   gap: 8px;
   align-items: center;
@@ -7093,7 +7093,7 @@ main:has(> .portal) {
   border-radius: 999px;
 }
 
-.chip input {
+.incident-chip input {
   width: 16px;
   height: 16px;
   min-height: 0;
@@ -7101,13 +7101,13 @@ main:has(> .portal) {
   accent-color: var(--green-950);
 }
 
-.chip.is-set {
+.incident-chip.is-set {
   font-weight: 600;
   background: var(--lime-100);
   border-color: var(--green-700);
 }
 
-.chip:focus-within {
+.incident-chip:focus-within {
   outline: 3px solid var(--coral);
   outline-offset: 2px;
 }
