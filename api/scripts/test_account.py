@@ -31,6 +31,9 @@ ROOM = "Salle 4"
 
 
 def next_weekday(day: date, step: int = 1) -> date:
+    """Prochain jour ouvrable dans la direction donnée (step = 1 vers l'avant, -1 vers
+    l'arrière).
+    """
     day += timedelta(days=step)
     while day.isoweekday() > 5:
         day += timedelta(days=step)
@@ -38,6 +41,7 @@ def next_weekday(day: date, step: int = 1) -> date:
 
 
 def appointment(key: str, patient_id, service: dict, day: date, hour: time, status: str) -> dict:
+    """Rendez-vous du patient de test avec le thérapeute et la salle fixés."""
     start = clinic_datetime(day, hour).astimezone(UTC)
     return {
         "id": stable_id("test-account", key),
@@ -54,6 +58,9 @@ def appointment(key: str, patient_id, service: dict, day: date, hour: time, stat
 
 
 def create(session: Session, password: str, today: date) -> None:
+    """Crée ou complète le compte de test : patient vérifié, rendez-vous passés et à venir,
+    programme d'exercices.
+    """
     user_id, patient_id = stable_id("user", EMAIL), stable_id("test-account", "patient")
     add_missing(
         session,
@@ -177,6 +184,9 @@ def create(session: Session, password: str, today: date) -> None:
 
 
 def main() -> None:
+    """Point d'entrée : python -m scripts.test_account. Base locale seulement ; lit
+    TEST_ACCOUNT_PASSWORD.
+    """
     host = make_url(get_settings().database_url).host
     if host not in LOCAL_HOSTS:
         sys.exit(f"Base distante ({host}) : ce compte de test est réservé à la base locale.")

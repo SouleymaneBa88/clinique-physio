@@ -29,6 +29,9 @@ export function LogoMark({ tone = 'light', className }) {
   );
 }
 
+/**
+ * Le logo complet : emblème et nom de la clinique ; `tone` « light » (blanc) pour les fonds foncés.
+ */
 export default function Logo({ tone = 'light' }) {
   return (
     <span className={`logo logo-${tone}`}>

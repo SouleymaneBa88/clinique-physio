@@ -1,3 +1,8 @@
+/**
+ * Services (B-ADM-01), adresse /administration/services. Routes : /admin/services
+ * (api/app/routers/admin.py, services/admin.py), via api/admin.js.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -151,6 +156,10 @@ export default function ServicesPage() {
   );
 }
 
+/**
+ * Créer ou modifier un service : noms et descriptions FR / EN, durée, prix et dépôt saisis en
+ * dollars (envoyés en cents), évaluation initiale, actif.
+ */
 function ServiceForm({ service, onCancel, onSaved }) {
   const { t } = useTranslation();
   const changes = useServiceChanges();

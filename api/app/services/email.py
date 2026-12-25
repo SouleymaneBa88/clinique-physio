@@ -1,4 +1,9 @@
-"""Envoi des courriels : Brevo en ligne, serveur SMTP local (Mailpit) en développement."""
+"""Envoi des courriels : Brevo en ligne, serveur SMTP local (Mailpit) en développement.
+
+Appelé par les routes qui envoient un courriel, toujours en tâche de fond (BackgroundTasks) après la
+réponse : inscription, mot de passe, MFA, invitation du personnel, vie privée. Les textes sont dans
+email_texts.py.
+"""
 
 import logging
 import smtplib
@@ -17,6 +22,8 @@ TIMEOUT_SECONDS = 10
 
 @dataclass(frozen=True)
 class Email:
+    """Courriel prêt à partir : destinataire, sujet et texte brut."""
+
     to: str
     subject: str
     body: str
@@ -26,6 +33,9 @@ EmailSender = Callable[[Email], None]
 
 
 def get_email_sender() -> EmailSender:
+    """Dépendance FastAPI : la fonction d'envoi. Les tests la remplacent pour lire les courriels
+    sans les envoyer.
+    """
     return send_email
 
 
@@ -44,6 +54,7 @@ def send_email(email: Email) -> None:
 
 
 def send_with_brevo(email: Email, api_key: str, sender: str) -> None:
+    """Envoie par l'API HTTP de Brevo, utilisée en ligne quand BREVO_API_KEY est configurée."""
     response = httpx.post(
         BREVO_URL,
         headers={"api-key": api_key},
@@ -59,6 +70,7 @@ def send_with_brevo(email: Email, api_key: str, sender: str) -> None:
 
 
 def send_with_smtp(email: Email, host: str, port: int, sender: str) -> None:
+    """Envoie par SMTP, vers Mailpit en développement (http://localhost:8025)."""
     message = EmailMessage()
     message["From"] = sender
     message["To"] = email.to

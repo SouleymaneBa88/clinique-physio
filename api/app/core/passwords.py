@@ -27,6 +27,7 @@ def normalize(password: str) -> str:
 
 
 def hash_password(password: str) -> str:
+    """Empreinte Argon2id du mot de passe normalisé ; un sémaphore borne les calculs simultanés."""
     with _slots:
         return _hasher.hash(normalize(password))
 
@@ -44,6 +45,7 @@ def verify_password(password: str, password_hash: str | None) -> bool:
 
 @lru_cache
 def common_passwords() -> frozenset[str]:
+    """Mots de passe trop courants, refusés à l'inscription et au changement."""
     lines = Path(__file__).with_name("common_passwords.txt").read_text("utf-8").splitlines()
     return frozenset(line for line in lines if not line.startswith("#"))
 

@@ -1,7 +1,10 @@
+/** Envoi d'un formulaire : état « envoi en cours » et code d'erreur à afficher. */
+
 import { useState } from 'react';
 
 import { ApiError } from './api/session';
 
+/** Code d'une erreur de l'API (ApiError), « unknown » pour toute autre erreur. */
 export const errorCode = (error: unknown) => (error instanceof ApiError ? error.code : 'unknown');
 
 /** Attente et erreur d'un formulaire. */

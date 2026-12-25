@@ -1,4 +1,8 @@
-"""Catalogue public : services actifs, thérapeutes et plages libres."""
+"""Catalogue public : services actifs, thérapeutes et plages libres.
+
+Appelé par : app/routers/catalogue.py et app/routers/appointments.py. Côté web :
+web/src/api/catalogue.js.
+"""
 
 import uuid
 
@@ -43,11 +47,13 @@ def list_therapists(
 
 
 def active_therapists() -> Select[tuple[Therapist]]:
+    """Requête des thérapeutes dont le compte est actif."""
     return select(Therapist).join(User, User.id == Therapist.user_id).where(User.is_active)
 
 
 def fetch_page[T](
     session: Session, query: Select[tuple[T]], limit: int, offset: int
 ) -> tuple[list[T], int]:
+    """Exécute une requête paginée : les lignes de la page et le nombre total."""
     total = session.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
     return list(session.scalars(query.limit(limit).offset(offset))), total or 0

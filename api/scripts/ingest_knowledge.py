@@ -17,6 +17,9 @@ from app.services.knowledge import SOURCES, InvalidSourceError, ingest
 
 
 def main() -> int:
+    """Indexe rag/sources (ou le dossier donné) dans pgvector et affiche le bilan ; 1 si un
+    document est invalide.
+    """
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else SOURCES
     try:
         gemini = get_gemini()

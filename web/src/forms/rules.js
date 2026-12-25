@@ -19,6 +19,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 // Caractères de contrôle et invisibles, sauf le saut de ligne et la tabulation.
 const CONTROL = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}]/u;
 
+/** Code d'erreur de l'adresse courriel (required, email), ou null. */
 export function checkEmail(value) {
   const email = value.trim();
   if (!email) return 'required';
@@ -26,6 +27,7 @@ export function checkEmail(value) {
   return null;
 }
 
+/** Code d'erreur d'un nom (required, name), ou null. */
 export function checkName(value) {
   const name = value.normalize('NFC').trim();
   if (!name) return 'required';
@@ -41,6 +43,10 @@ export function checkPhone(value) {
   return null;
 }
 
+/**
+ * Code d'erreur d'une date de naissance : vide, mal formée, inexistante, ou âge hors de 14 à 120
+ * ans.
+ */
 export function checkBirthDate(value, today = clinicToday()) {
   if (!value) return 'required';
   if (!ISO_DATE.test(value)) return 'date';
@@ -70,12 +76,17 @@ export function checkPassword(value) {
   return value.length > 256 ? 'password' : null;
 }
 
+/** Code d'erreur d'un code de vérification : six chiffres, espaces permis. */
 export function checkCode(value) {
   const code = value.replace(/\s/g, '');
   if (!code) return 'required';
   return /^\d{6}$/.test(code) ? null : 'code';
 }
 
+/**
+ * Code d'erreur d'une question à l'assistant : vide, trop longue ou avec des caractères de
+ * contrôle.
+ */
 export function checkQuestion(value) {
   const text = value.trim();
   if (!text) return 'required';

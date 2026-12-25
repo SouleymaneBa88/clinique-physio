@@ -1,3 +1,8 @@
+/**
+ * Point d'entrée du site : cache TanStack Query, routeur, session (AuthProvider), traductions et
+ * feuille de style, autour de App.jsx.
+ */
+
 import './i18n/index.js';
 import './index.css';
 

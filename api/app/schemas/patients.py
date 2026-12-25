@@ -10,6 +10,10 @@ from app.schemas.availability import ClinicDatetime
 
 
 class PatientRecord(BaseModel):
+    """Réponse de GET /therapist/patients/{id} : identité et coordonnées du patient, contact
+    d'urgence déchiffré.
+    """
+
     id: uuid.UUID
     first_name: str
     last_name: str

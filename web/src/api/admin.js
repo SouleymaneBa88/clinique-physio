@@ -1,3 +1,9 @@
+/**
+ * Appels de l'administration pour les services, les salles et le personnel (B-ADM-01). Routes :
+ * /admin/services, /admin/rooms, /admin/staff (api/app/routers/admin.py). Utilisé par
+ * pages/admin/ServicesPage.jsx, RoomsPage.jsx et StaffListPage.jsx.
+ */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from './client.js';
@@ -13,6 +19,10 @@ function useList(key, path) {
   });
 }
 
+/**
+ * Créer, modifier et supprimer (ou désactiver) un élément de cette liste, puis rafraîchir la liste
+ * et les listes liées (alsoRefresh).
+ */
 function useChanges(key, path, alsoRefresh = []) {
   const client = useQueryClient();
   const refresh = () =>
@@ -36,14 +46,23 @@ function useChanges(key, path, alsoRefresh = []) {
   };
 }
 
+/** Tous les services, désactivés compris. */
 export const useAdminServices = () => useList('services', '/admin/services');
+/** Changer un service ; rafraîchit aussi le catalogue public et le personnel (services offerts). */
 export const useServiceChanges = () =>
   useChanges('services', '/admin/services', [['services'], ['admin', 'staff']]);
 
+/** Toutes les salles, désactivées comprises. */
 export const useAdminRooms = () => useList('rooms', '/admin/rooms');
+/** Créer, renommer, désactiver ou supprimer une salle. */
 export const useRoomChanges = () => useChanges('rooms', '/admin/rooms');
 
+/** Comptes du personnel. */
 export const useStaff = () => useList('staff', '/admin/staff');
+/**
+ * Créer ou modifier un compte du personnel, et renvoyer son invitation ; rafraîchit aussi la liste
+ * publique des thérapeutes.
+ */
 export function useStaffChanges() {
   const changes = useChanges('staff', '/admin/staff', [['therapists']]);
   return {

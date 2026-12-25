@@ -1,3 +1,8 @@
+/**
+ * Bibliothèque d'exercices (B-EXE-01), adresse /espace-therapeute/exercices. Route : GET
+ * /therapist/exercises (api/app/routers/therapist.py, services/programs.py), via api/therapist.js.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -67,6 +72,7 @@ export default function ExercisesPage() {
   );
 }
 
+/** Un exercice : nom et consignes dans la langue de l'interface, et son nom dans l'autre langue. */
 function ExerciseCard({ exercise }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;

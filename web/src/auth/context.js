@@ -1,3 +1,5 @@
+/** Contexte de la session (rempli par AuthProvider.jsx) et pages d'arrivée de chaque rôle. */
+
 import { createContext, useContext } from 'react';
 
 export const AuthContext = createContext(null);

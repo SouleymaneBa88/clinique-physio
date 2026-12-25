@@ -1,3 +1,9 @@
+/**
+ * Appels de l'espace thérapeute : horaire, patients suivis, dossier, notes SOAP, disponibilités,
+ * bibliothèque d'exercices et programmes. Routes : /therapist/* (api/app/routers/therapist.py).
+ * Utilisé par les pages de pages/therapist/.
+ */
+
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from './client.js';

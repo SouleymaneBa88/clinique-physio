@@ -1,3 +1,5 @@
+/** Pastille d'état de l'API dans le pied de page (GET /health, api/app/routers/health.py). */
+
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 

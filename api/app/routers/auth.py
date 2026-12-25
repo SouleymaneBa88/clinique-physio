@@ -1,5 +1,14 @@
 """Routes d'identité (/auth) : inscription, vérification du courriel, connexion,
-rafraîchissement, déconnexion et mot de passe oublié."""
+rafraîchissement, déconnexion et mot de passe oublié.
+
+Fonctionnalités : B-AUTH-01 à B-AUTH-03 et B-AUTH-06. Côté web : web/src/auth/AuthProvider.jsx
+(connexion, session, déconnexion), web/src/pages/RegisterPage.jsx, VerifyEmailPage.jsx,
+EmailRequestPage.jsx et NewPasswordPage.jsx ; le client web/src/api/client.js appelle /auth/refresh.
+Côté mobile : mobile/src/api/session.ts. Côté bureau : desktop/Clinique.Core/Services/ApiClient.cs.
+
+Le web reçoit le jeton de rafraîchissement dans un témoin httpOnly ; le mobile et le bureau le
+reçoivent dans le corps de la réponse (ADR 0002).
+"""
 
 from datetime import UTC
 from typing import Annotated
@@ -66,6 +75,7 @@ def register(
     dependencies=[Depends(RateLimit("verify", "20/minute", "100/minute"))],
 )
 def verify_email(data: VerifyEmailRequest, session: DbSession) -> None:
+    """Confirme l'adresse avec le jeton reçu par courriel ; le compte peut ensuite se connecter."""
     registration.verify_email(session, data.token)
 
 
@@ -78,6 +88,9 @@ def verify_email(data: VerifyEmailRequest, session: DbSession) -> None:
 def resend_verification(
     data: EmailRequest, session: DbSession, send: Sender, tasks: BackgroundTasks
 ) -> MessageResponse:
+    """Renvoie le lien de vérification. Même réponse que le compte existe ou non, pour ne rien
+    révéler.
+    """
     limit_emails(data.email)
     message = registration.resend_verification(session, data.email)
     if message:
@@ -177,6 +190,7 @@ def logout(
     data: RefreshRequest | None = None,
     cookie: RefreshCookie = None,
 ) -> None:
+    """Révoque la session du jeton de rafraîchissement et efface le témoin du web."""
     token, from_cookie = read_refresh_token(request, data, cookie)
     if token:
         authentication.log_out(session, token, from_cookie)
@@ -186,6 +200,9 @@ def logout(
 
 @router.get("/me", summary="Lire son compte")
 def me(connection: CurrentConnection, session: DbSession) -> AccountResponse:
+    """Compte connecté : courriel, prénom, rôle, langue et état de la MFA. Accepte une session
+    dont la MFA reste à valider.
+    """
     user = connection.user
     return AccountResponse(
         email=user.email,
@@ -209,6 +226,9 @@ def read_refresh_token(
 
 
 def send_tokens(response: Response, tokens: Tokens) -> TokenResponse:
+    """Réponse de connexion ou de rafraîchissement : jeton de rafraîchissement en témoin pour le
+    web, dans le corps pour le mobile et le bureau.
+    """
     body = TokenResponse(
         access_token=tokens.access,
         expires_in=int(ACCESS_LIFETIME.total_seconds()),

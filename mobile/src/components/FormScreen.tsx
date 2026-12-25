@@ -1,3 +1,5 @@
+/** Cadre des écrans à formulaire (connexion, code, erreur). */
+
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 

@@ -1,6 +1,10 @@
 """Horaire hebdomadaire et absences d'un thérapeute.
 
 Le thérapeute vient toujours du jeton de connexion, jamais de la requête.
+
+Appelé par : app/routers/therapist.py (/therapist/availability) et app/routers/catalogue.py
+(/availability). Côté web : web/src/pages/therapist/AvailabilityPage.jsx ; les plages publiques dans
+BookingPage.jsx.
 """
 
 import uuid
@@ -71,6 +75,7 @@ def read_availability(
 
 
 def upcoming_absences(therapist_id: uuid.UUID) -> tuple:
+    """Conditions SQL des absences de ce thérapeute qui ne sont pas encore finies."""
     return (
         AvailabilityException.therapist_id == therapist_id,
         func.upper(AvailabilityException.during) > datetime.now(UTC),
@@ -212,6 +217,7 @@ def find_slots(
 def offering_therapists(
     session: Session, service_id: uuid.UUID, therapist_id: uuid.UUID | None
 ) -> list[uuid.UUID]:
+    """Thérapeutes actifs qui offrent ce service, ou seulement celui demandé."""
     query = (
         select(Therapist.id)
         .join(User, User.id == Therapist.user_id)
@@ -224,6 +230,7 @@ def offering_therapists(
 
 
 def group(rows: Iterable[tuple[uuid.UUID, Any]]) -> dict[uuid.UUID, list[Any]]:
+    """Regroupe des paires (clé, valeur) en dictionnaire de listes."""
     grouped = defaultdict(list)
     for key, value in rows:
         grouped[key].append(value)

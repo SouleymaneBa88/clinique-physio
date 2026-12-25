@@ -1,3 +1,9 @@
+/**
+ * Portail du patient, affiché par AccountPage à l'adresse /compte. Routes : GET /me/appointments et
+ * /me/program (api/me.js). Les rendez-vous retenus ou à payer sont signalés ; le paiement lui-même
+ * se fait dans la réservation.
+ */
+
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -93,6 +99,10 @@ function PaymentNotice() {
   );
 }
 
+/**
+ * Carte du prochain rendez-vous : quand, avec qui, et « Reporter ou annuler » (AppointmentChange) ;
+ * sans rendez-vous, un lien vers /reserver.
+ */
 function NextAppointment({ query, appointment }) {
   const { t, i18n } = useTranslation();
   // L'heure du clic : à moins de 24 h, le dépôt est conservé.
@@ -205,6 +215,10 @@ function NextAppointment({ query, appointment }) {
   );
 }
 
+/**
+ * Carte des exercices du jour : anneau de progression et prochain exercice à faire ; ouvre
+ * /compte/programme.
+ */
 function TodayExercises({ query }) {
   const { t, i18n } = useTranslation();
   const today = clinicToday();
@@ -256,6 +270,9 @@ function TodayExercises({ query }) {
   );
 }
 
+/**
+ * Anneau SVG : exercices faits aujourd'hui sur le total, avec un texte pour les lecteurs d'écran.
+ */
 function ProgressRing({ done, total }) {
   const { t } = useTranslation();
   const radius = 40;
@@ -285,6 +302,7 @@ function ProgressRing({ done, total }) {
   );
 }
 
+/** Les rendez-vous suivants, après le prochain. */
 function Later({ query, appointments }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -366,6 +384,7 @@ function relativeDay(day, language, t) {
   return capitalize(formatShortDay(day, language));
 }
 
+/** Mois abrégé d'un jour AAAA-MM-JJ, pour la tuile de date. */
 function monthOf(day, language) {
   return new Intl.DateTimeFormat(`${language}-CA`, { month: 'short', timeZone: 'UTC' }).format(
     new Date(`${day}T00:00:00Z`),

@@ -1,3 +1,10 @@
+/**
+ * Dossier d'un patient (B-CLN-01, B-EXE-04), adresse /espace-therapeute/patients/:patientId.
+ * Routes : GET /therapist/patients/{id}, /appointments et /programs (api/app/routers/therapist.py,
+ * services/patients.py et programs.py). Sans relation de soins, l'API répond 404 (B-AUTH-05,
+ * services/care.py) ; chaque accès est journalisé.
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 
@@ -60,6 +67,7 @@ export default function PatientRecordPage() {
   );
 }
 
+/** Coordonnées du patient et son contact d'urgence. */
 function Contact({ patient }) {
   const { t, i18n } = useTranslation();
   const contact = patient.emergency_contact;
@@ -89,6 +97,7 @@ function Contact({ patient }) {
   );
 }
 
+/** Ses rendez-vous avec ce thérapeute ; chacun ouvre la séance et sa note. */
 function History({ patientId }) {
   const { t, i18n } = useTranslation();
   const history = usePatientHistory(patientId);

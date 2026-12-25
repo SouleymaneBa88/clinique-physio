@@ -1,3 +1,8 @@
+/**
+ * Rapports d'activité (B-ADM-02), adresse /administration/rapports. Route : GET
+ * /admin/reports/activity (api/app/routers/admin.py, services/reports.py), via api/reports.js.
+ */
+
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
@@ -70,6 +75,10 @@ export default function ReportsPage() {
   );
 }
 
+/**
+ * Le rapport d'une période : chiffres clés (dont annulations et revenus), graphique par semaine et
+ * occupation par thérapeute.
+ */
 function Report({ report, current }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;

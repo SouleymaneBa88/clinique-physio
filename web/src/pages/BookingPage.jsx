@@ -1,3 +1,10 @@
+/**
+ * Réservation en ligne (B-BKG-01 à B-BKG-04, B-AVL-03). Adresse /reserver. Routes : GET /services,
+ * /therapists et /availability (catalogue.py), puis POST /appointments/hold (appointments.py,
+ * services/booking.py). L'étape du paiement est dans HeldStep.jsx. La connexion est demandée
+ * seulement au moment de retenir la plage.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -62,6 +69,7 @@ export default function BookingPage() {
   );
 }
 
+/** Les trois étapes en haut de la page : plage, dépôt, confirmé. */
 function Stepper({ step }) {
   const { t } = useTranslation();
   const steps = ['slot', 'deposit', 'confirmed'];
@@ -84,6 +92,10 @@ function Stepper({ step }) {
   );
 }
 
+/**
+ * Étape 1 : service, thérapeute (ou « peu importe »), semaine, jour et heure. Les choix vivent dans
+ * l'adresse (?service, ?therapeute, ?semaine).
+ */
 function Wizard({ services, onHeld }) {
   const { t, i18n } = useTranslation();
   const [search, setSearch] = useSearchParams();
@@ -301,6 +313,10 @@ function Wizard({ services, onHeld }) {
   );
 }
 
+/**
+ * Les jours de la semaine affichée ; un jour sans plage libre est désactivé. Aussi utilisé par
+ * ReschedulePage.
+ */
 export function DayPicker({ days, byDay, firstDay, lastDay, loading, selected, onSelect }) {
   const { t, i18n } = useTranslation();
 
@@ -338,6 +354,10 @@ export function DayPicker({ days, byDay, firstDay, lastDay, loading, selected, o
   );
 }
 
+/**
+ * Les heures libres d'un jour, en deux groupes : matin et après-midi. Aussi utilisé par
+ * ReschedulePage.
+ */
 export function TimePicker({ slots, chosen, onChoose, day }) {
   const { t, i18n } = useTranslation();
   const groups = [
@@ -372,6 +392,11 @@ export function TimePicker({ slots, chosen, onChoose, day }) {
   );
 }
 
+/**
+ * Résumé du choix et bouton « Retenir » : envoie à la connexion si besoin, refuse un compte du
+ * personnel, puis POST /appointments/hold. Si la plage vient d'être prise (slot_unavailable), la
+ * liste est rafraîchie.
+ */
 function Summary({ service, slot, therapistLabel, therapistId, onHeld, onTaken }) {
   const { t, i18n } = useTranslation();
   const { status, account } = useAuth();

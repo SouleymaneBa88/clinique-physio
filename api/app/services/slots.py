@@ -3,6 +3,8 @@
 Plages = horaire du thérapeute - rendez-vous - absences (B-AVL-03). Les calculs se font
 en temps universel ; seul l'horaire hebdomadaire est lu à l'heure de Montréal. Le jour
 d'un changement d'heure, une période garde ainsi sa durée réelle.
+
+Appelé par availability.find_slots, qui lit la base puis passe les périodes ici.
 """
 
 from collections.abc import Iterable, Iterator
@@ -19,14 +21,21 @@ MARGIN = timedelta(minutes=5)
 
 @dataclass(frozen=True, order=True)
 class Period:
+    """Intervalle de temps [start, end[ en UTC."""
+
     start: datetime
     end: datetime
 
     def overlaps(self, other: "Period") -> bool:
+        """Vrai si les deux périodes se chevauchent."""
         return self.start < other.end and other.start < self.end
 
 
 class Rule(Protocol):
+    """Plage de l'horaire hebdomadaire : jour de la semaine et heures de début et de fin à
+    Montréal.
+    """
+
     weekday: int
     start_time: time
     end_time: time
@@ -42,6 +51,9 @@ def free_slots(
     last_day: date,
     now: datetime,
 ) -> list[Period]:
+    """Plages libres : périodes de travail découpées sur la grille de 15 min, sans les rendez-
+    vous (marge de 5 min autour) ni les absences, et seulement dans le futur.
+    """
     busy = [Period(a.start - MARGIN, a.end + MARGIN) for a in appointments]
     busy.extend(absences)
     return [
@@ -82,5 +94,6 @@ def grid(period: Period, duration: timedelta) -> Iterator[Period]:
 
 
 def each_day(first: date, last: date) -> Iterator[date]:
+    """Chaque date de first à last, bornes comprises."""
     for offset in range((last - first).days + 1):
         yield first + timedelta(days=offset)

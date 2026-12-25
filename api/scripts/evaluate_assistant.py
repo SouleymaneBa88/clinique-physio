@@ -35,6 +35,10 @@ SECOND_GRADER_SHARE = 0.25
 
 @dataclass
 class Result:
+    """Résultat d'une question : genre attendu et obtenu, sources attendues, retrouvées et
+    citées, latence.
+    """
+
     id: str
     question: str
     language: str
@@ -49,14 +53,17 @@ class Result:
 
     @property
     def should_answer(self) -> bool:
+        """Vrai si la question doit recevoir une réponse (et non un refus ou le 911)."""
         return self.expected_kind == "answer"
 
     @property
     def hit(self) -> bool:
+        """Vrai si une source attendue figure parmi les k fragments retrouvés."""
         return bool(set(self.retrieved) & set(self.expected_sources))
 
 
 def load_questions(path: Path = QUESTIONS) -> list[dict]:
+    """Lit le jeu de questions et refuse une question mal formée."""
     questions = json.loads(path.read_text(encoding="utf-8"))["questions"]
     for item in questions:
         missing = {"id", "question", "language", "expected_kind", "expected_sources"} - set(item)
@@ -68,6 +75,9 @@ def load_questions(path: Path = QUESTIONS) -> list[dict]:
 
 
 def run(session: Session, assistant: Assistant, questions: list[dict], k: int) -> list[Result]:
+    """Pose chaque question à l'assistant réel et note la récupération, la réponse, les citations
+    et la latence.
+    """
     results = []
     for item in questions:
         retrieved = []
@@ -104,6 +114,7 @@ def run(session: Session, assistant: Assistant, questions: list[dict], k: int) -
 
 
 def ratio(values: list[bool]) -> float | None:
+    """Part des valeurs vraies, ou None pour une liste vide."""
     return sum(values) / len(values) if values else None
 
 
@@ -114,6 +125,9 @@ def percentile(values: list[int], share: float) -> int:
 
 
 def metrics(results: list[Result]) -> dict:
+    """Mesures de la section 7.2 : succès @k, réponses, citations exactes, refus corrects,
+    latence médiane et 95e centile.
+    """
     answerable = [r for r in results if r.should_answer]
     to_refuse = [r for r in results if not r.should_answer]
     cited = [r for r in answerable if r.kind == "answer" and r.cited]
@@ -131,10 +145,14 @@ def metrics(results: list[Result]) -> dict:
 
 
 def percent(value: float | None) -> str:
+    """Pourcentage arrondi, ou « n/d » s'il n'y a rien à mesurer."""
     return "n/d" if value is None else f"{value:.0%}"
 
 
 def report(results: list[Result], scores: dict, k: int, model: str, day: date) -> str:
+    """Rapport Markdown : mesures, puis chaque question ; une sur quatre est marquée pour le
+    second évaluateur.
+    """
     second = {r.id for r in results[:: round(1 / SECOND_GRADER_SHARE)]}
     lines = [
         f"# Évaluation de l'assistant — {day.isoformat()}",
@@ -172,6 +190,9 @@ def report(results: list[Result], scores: dict, k: int, model: str, day: date) -
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Point d'entrée : python -m scripts.evaluate_assistant [--questions] [--k] [--output].
+    Exige GEMINI_API_KEY.
+    """
     parser = argparse.ArgumentParser(description="Évalue l'assistant (section 7.2).")
     parser.add_argument("--questions", type=Path, default=QUESTIONS)
     parser.add_argument("--k", type=int, default=get_settings().rag_top_k)

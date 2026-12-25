@@ -1,3 +1,10 @@
+/**
+ * Cadres des espaces du personnel : thérapeute (B-AVL-02, B-CLN-*, B-EXE-*) et administration
+ * (B-ADM-01 à B-ADM-06). Chacun vérifie la session et le rôle, affiche la barre latérale et
+ * l'avertissement d'inactivité (déconnexion automatique, AuthProvider). Les pages s'affichent
+ * dans l'Outlet ; routes déclarées dans App.jsx.
+ */
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -54,6 +61,10 @@ export function AdminArea() {
   return <StaffArea role="admin" links={links} glass />;
 }
 
+/**
+ * Garde et mise en page communes : sans session, renvoie à /connexion ; si le rôle ne correspond
+ * pas, à /compte.
+ */
 function StaffArea({ role, links, glass = false }) {
   const { t } = useTranslation();
   const { status, account } = useAuth();
@@ -90,6 +101,7 @@ function IdleWarning() {
   return idleDeadline === null ? null : <IdleCountdown deadline={idleDeadline} />;
 }
 
+/** Décompte en secondes jusqu'à la déconnexion ; « Rester » relance la session (stayActive). */
 function IdleCountdown({ deadline }) {
   const { t } = useTranslation();
   const { stayActive } = useAuth();
@@ -116,6 +128,7 @@ function IdleCountdown({ deadline }) {
   );
 }
 
+/** Barre latérale : logo, liens de l'espace, nom et rôle du compte, langue et déconnexion. */
 function Sidebar({ account, links }) {
   const { t, i18n } = useTranslation();
   const { logOut } = useAuth();

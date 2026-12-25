@@ -56,16 +56,28 @@ OVERLOADED = {429, 500, 503}
 
 
 class Embedder(Protocol):
+    """Ce dont l'ingestion et la recherche ont besoin : embed(textes, tâche) renvoie un vecteur
+    par texte (RETRIEVAL_DOCUMENT pour un fragment, RETRIEVAL_QUERY pour une question).
+    """
+
     model: str
 
     def embed(self, texts: Sequence[str], task: EmbeddingTask) -> list[list[float]]: ...
 
 
 class Generator(Protocol):
+    """Ce dont l'assistant a besoin : generate(invite, messages) renvoie la réponse du modèle
+    décodée en dictionnaire.
+    """
+
     def generate(self, system: str, contents: list[dict]) -> dict: ...
 
 
 class GeminiClient:
+    """Client REST de Gemini : embeddings, génération, puis modèles de secours si le premier est
+    surchargé.
+    """
+
     def __init__(
         self,
         api_key: str,
@@ -74,6 +86,9 @@ class GeminiClient:
         chat_model: str,
         fallback_models: Sequence[str] = (),
     ):
+        """fallback_models : modèles essayés dans l'ordre quand le modèle principal répond «
+        surchargé ».
+        """
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = embedding_model
@@ -160,9 +175,13 @@ class GeminiClient:
         return self.generate_with(model, body, timeout)
 
     def generate_with(self, model: str, body: dict, timeout: float) -> dict:
+        """Appelle generateContent pour un modèle donné."""
         return self.post(f"models/{model}:generateContent", body, timeout)
 
     def post(self, path: str, body: dict, timeout: float) -> dict:
+        """POST vers l'API Gemini. Surcharge (429, 500, 503) ou délai dépassé : OverloadedError,
+        pour essayer le modèle suivant ; autre erreur : AssistantUnavailableError (503).
+        """
         try:
             response = httpx.post(
                 f"{self.base_url}/{path}",
@@ -193,6 +212,7 @@ def normalize(values: list[float]) -> list[float]:
 
 
 def get_gemini() -> GeminiClient:
+    """Client configuré à partir de l'environnement ; 503 si GEMINI_API_KEY manque."""
     settings = get_settings()
     if settings.gemini_api_key is None:
         raise AssistantUnavailableError

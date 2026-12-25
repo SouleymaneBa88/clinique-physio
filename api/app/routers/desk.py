@@ -1,5 +1,10 @@
 """Routes de l'accueil (/desk) : horaire du jour, recherche de patients, rendez-vous,
-arrivées et absences."""
+arrivées et absences.
+
+Fonctionnalités : B-FRD-01 à B-FRD-03. Client : l'application de bureau
+(desktop/Clinique.Core/Services/ApiClient.cs, ScheduleViewModel). Toutes les routes exigent le rôle
+receptionist et la MFA ; l'accueil ne voit jamais les notes cliniques.
+"""
 
 import uuid
 from typing import Annotated
@@ -52,6 +57,9 @@ def search_patients(
         ),
     ],
 ) -> Page[DeskPatient]:
+    """Cherche un patient par nom, téléphone ou date de naissance, pour une réservation au
+    téléphone.
+    """
     rows, total = desk.search_patients(session, actor, q, page.limit, page.offset)
     return Page[DeskPatient](
         items=[
@@ -129,6 +137,7 @@ def mark_no_show(
 
 
 def desk_body(appointment, patient, therapist, service, room) -> DeskAppointment:
+    """Ligne de l'horaire de l'accueil : rendez-vous, patient, thérapeute, service et salle."""
     return DeskAppointment(
         id=appointment.id,
         start=appointment.during.lower,

@@ -16,7 +16,12 @@ REQUEST_FIELDS = ("method", "path", "status", "duration_ms")
 
 
 class JsonFormatter(logging.Formatter):
+    """Formate chaque ligne de journal en JSON, avec l'identifiant de la requête."""
+
     def format(self, record: logging.LogRecord) -> str:
+        """Sérialise l'entrée : heure UTC, niveau, message, identifiant de requête et champs
+        HTTP.
+        """
         entry = {
             "time": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "level": record.levelname,
@@ -35,6 +40,7 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging(level: str) -> None:
+    """Installe le format JSON et coupe le journal d'accès d'uvicorn, qui contient des IP."""
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=level.upper(), handlers=[handler], force=True)
@@ -50,9 +56,13 @@ class RequestLogMiddleware:
     """Attribue un identifiant à chaque requête HTTP et journalise son résultat."""
 
     def __init__(self, app: ASGIApp) -> None:
+        """Enveloppe l'application ASGI suivante."""
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Donne un identifiant à la requête, le renvoie dans X-Request-Id et journalise méthode,
+        chemin, statut et durée.
+        """
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
@@ -63,6 +73,7 @@ class RequestLogMiddleware:
         status = 500
 
         async def send_with_id(message: Message) -> None:
+            """Note le statut de la réponse et y ajoute l'en-tête X-Request-Id."""
             nonlocal status
             if message["type"] == "http.response.start":
                 status = message["status"]

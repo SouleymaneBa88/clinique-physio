@@ -1,3 +1,8 @@
+/**
+ * Politique de confidentialité publique (Loi 25), adresse /confidentialite. Le texte vient des
+ * fichiers de traduction (privacy.*).
+ */
+
 import { useTranslation } from 'react-i18next';
 
 import Page from '../components/Page.jsx';

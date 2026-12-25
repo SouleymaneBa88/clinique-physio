@@ -1,4 +1,8 @@
-"""Routes de la vérification en deux étapes (/auth/mfa) : configurer, vérifier, retirer."""
+"""Routes de la vérification en deux étapes (/auth/mfa) : configurer, vérifier, retirer.
+
+Fonctionnalité : B-AUTH-04. Côté web : web/src/auth/MfaStep.jsx (première connexion, code QR) et
+web/src/auth/MfaSettings.jsx. Côté bureau : MfaViewModel. Logique : app/services/mfa.py.
+"""
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
 
@@ -60,6 +64,9 @@ def disable(
     send: Sender,
     tasks: BackgroundTasks,
 ) -> None:
+    """Retire la MFA après un code valide ; refusé au personnel, pour qui elle est obligatoire.
+    Un courriel avertit le titulaire.
+    """
     with notify_on_failure(send):
         notice = mfa.disable(
             session, connection.user, connection.session, data.code, visitor_ip(request)

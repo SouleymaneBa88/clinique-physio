@@ -1,3 +1,8 @@
+/**
+ * Cartes des services de la clinique (GET /services, via api/catalogue.js). Utilisé par HomePage et
+ * ServicesPage.
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 

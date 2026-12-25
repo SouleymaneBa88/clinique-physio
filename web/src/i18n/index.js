@@ -1,3 +1,8 @@
+/**
+ * Traductions (ENF-10) : français par défaut, anglais au choix, mémorisé dans localStorage. Toutes
+ * les chaînes affichées sont dans fr.json et en.json.
+ */
+
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 

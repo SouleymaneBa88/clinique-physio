@@ -1,3 +1,9 @@
+/**
+ * Base de connaissances de l'assistant (B-ADM-06, RAG-01), adresse /administration/connaissances.
+ * Routes : /admin/knowledge (api/app/routers/admin.py, services/knowledge_admin.py), via
+ * api/knowledge.js.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -114,6 +120,7 @@ export default function KnowledgePage() {
   );
 }
 
+/** Chiffres clés : documents par langue et avis reçus sur les réponses de l'assistant. */
 function FeedbackKpis({ documents, feedback }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -162,6 +169,10 @@ function FeedbackKpis({ documents, feedback }) {
   );
 }
 
+/**
+ * Tableau des documents d'une origine (dépôt Git ou téléversés) ; seuls les téléversés se
+ * remplacent ou se retirent.
+ */
 function DocumentTable({ documents, origin, onReplace, onRemoved }) {
   const { t, i18n } = useTranslation();
   const { remove } = useKnowledgeChanges();
@@ -294,6 +305,9 @@ function Votes({ helpful, unhelpful }) {
   );
 }
 
+/**
+ * Téléverser un document ou en remplacer un : fichier Markdown ou texte, titre, langue et rubrique.
+ */
 function UploadForm({ document, onCancel, onSaved }) {
   const { t } = useTranslation();
   const changes = useKnowledgeChanges();

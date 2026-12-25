@@ -1,3 +1,10 @@
+/**
+ * Disponibilités du thérapeute (B-AVL-02), adresse /espace-therapeute/disponibilites. Routes : GET
+ * et PUT /therapist/availability, POST et DELETE /therapist/availability/absences
+ * (api/app/routers/therapist.py, services/availability.py), via api/therapist.js. Ces périodes
+ * déterminent les plages libres de la réservation.
+ */
+
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -28,7 +35,9 @@ const TIMES = Array.from({ length: 96 }, (_, index) => {
 });
 const LAST_TIME = TIMES.at(-1);
 
+/** « HH:MM » vers des minutes depuis minuit. */
 const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+/** Minutes vers l'heure la plus proche de la grille de 15 minutes. */
 const fromMinutes = (minutes) => TIMES[Math.min(Math.round(minutes / 15), TIMES.length - 1)];
 
 /** Horaire de travail de la semaine et absences : ce que les patients peuvent réserver. */
@@ -56,6 +65,7 @@ export default function AvailabilityPage() {
 }
 
 let nextKey = 0;
+/** Donne une clé stable à une période, pour la liste React. */
 const withKey = (period) => ({ ...period, key: (nextKey += 1) });
 
 /** Problème d'une période : fin avant début, ou chevauchement avec la précédente du même jour. */
@@ -76,6 +86,10 @@ function periodProblems(periods) {
   return problems;
 }
 
+/**
+ * Horaire de la semaine : ajouter, changer ou retirer des périodes, puis tout enregistrer d'un coup
+ * (PUT remplace l'horaire entier). Les erreurs sont montrées avant l'envoi.
+ */
 function WeeklyEditor({ saved }) {
   const { t } = useTranslation();
   const { replace } = useAvailabilityActions();
@@ -190,6 +204,7 @@ function WeeklyEditor({ saved }) {
   );
 }
 
+/** Une période : jour, début et fin, avec son erreur éventuelle. */
 function PeriodRow({ period, number, dayName, problem, onChange, onRemove }) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -266,6 +281,10 @@ function absenceText(absence, t, language) {
   });
 }
 
+/**
+ * Les absences à venir et le formulaire pour en ajouter. Après un ajout, dit combien de rendez-vous
+ * sont à déplacer.
+ */
 function Absences({ absences }) {
   const { t, i18n } = useTranslation();
   const [added, setAdded] = useState(null);
@@ -303,6 +322,7 @@ function Absences({ absences }) {
   );
 }
 
+/** Une absence, avec une confirmation avant de la retirer. */
 function AbsenceRow({ absence, text }) {
   const { t } = useTranslation();
   const { removeAbsence } = useAvailabilityActions();
@@ -354,6 +374,7 @@ function AbsenceRow({ absence, text }) {
   );
 }
 
+/** Nouvelle absence : journées entières ou heures précises, motif facultatif. */
 function AbsenceForm({ onAdded }) {
   const { t, i18n } = useTranslation();
   const { addAbsence } = useAvailabilityActions();
@@ -481,6 +502,7 @@ function AbsenceForm({ onAdded }) {
   );
 }
 
+/** Refus de l'API traduit ; un 422 sans code devient « saisie invalide ». */
 function ActionError({ error }) {
   const { t } = useTranslation();
   if (!error) return null;

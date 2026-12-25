@@ -1,3 +1,9 @@
+/**
+ * Vie privée (Loi 25, B-ADM-04) et registre des incidents (B-ADM-05). Côté patient : /me/privacy-
+ * requests (SettingsPage.jsx). Côté administration : /admin/privacy-requests et /admin/incidents
+ * (pages/admin/PrivacyPage.jsx, IncidentsPage.jsx et le tableau de bord).
+ */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { saveFile } from '../download.js';
@@ -10,6 +16,7 @@ import { api } from './client.js';
 
 // Patient
 
+/** Demandes du patient connecté et leurs réponses. */
 export function useMyPrivacyRequests() {
   return useQuery({
     queryKey: ['me', 'privacy'],
@@ -17,6 +24,7 @@ export function useMyPrivacyRequests() {
   });
 }
 
+/** Envoie une demande d'accès, de rectification ou de suppression. */
 export function useAskPrivacy() {
   const client = useQueryClient();
   return useMutation({
@@ -34,6 +42,7 @@ export async function downloadExport(id) {
 
 // Administrateur
 
+/** Demandes reçues par l'administration, ouvertes (open) ou fermées. */
 export function usePrivacyRequests(state = 'open', options = {}) {
   return useQuery({
     queryKey: ['admin', 'privacy', state],
@@ -42,6 +51,7 @@ export function usePrivacyRequests(state = 'open', options = {}) {
   });
 }
 
+/** Répond à une demande : statut et message au patient. */
 export function usePrivacyDecision() {
   const client = useQueryClient();
   return useMutation({
@@ -51,6 +61,7 @@ export function usePrivacyDecision() {
   });
 }
 
+/** Registre des incidents de confidentialité. */
 export function useIncidents() {
   return useQuery({
     queryKey: ['admin', 'incidents'],
@@ -58,6 +69,7 @@ export function useIncidents() {
   });
 }
 
+/** Consigner un incident ou compléter une entrée ; le registre ne se vide jamais. */
 export function useIncidentChanges() {
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: ['admin', 'incidents'] });

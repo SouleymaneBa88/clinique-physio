@@ -53,6 +53,10 @@ class InvalidSessionTimeError(AppError):
 
 @dataclass(frozen=True)
 class CurrentProgram:
+    """Programme en cours du patient, son thérapeute, la semaine du programme et ses exercices
+    avec les séances faites.
+    """
+
     program: Program
     therapist: Therapist
     week: int
@@ -272,4 +276,5 @@ def read_notes(program: Program) -> str | None:
 
 
 def notes_context(program: Program) -> str:
+    """Contexte de chiffrement des consignes du programme : les lie à ce programme précis."""
     return f"programs.notes:{program.id}"

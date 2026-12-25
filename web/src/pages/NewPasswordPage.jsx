@@ -1,3 +1,8 @@
+/**
+ * Nouveau mot de passe (B-AUTH-03). Adresse /nouveau-mot-de-passe?token=… ; route POST /auth/reset-
+ * password (api/app/routers/auth.py).
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';

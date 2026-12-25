@@ -1,3 +1,8 @@
+/**
+ * Prochains rendez-vous du patient (B-BKG-05). Route : GET /me/appointments?period=upcoming
+ * (api/app/routers/me.py). Tirer vers le bas recharge la liste.
+ */
+
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
@@ -11,6 +16,7 @@ import { errorCode } from '../useSubmit';
 
 type Props = { onLogOut: () => void; onSessionEnded: () => void };
 
+/** Charge la liste ; une session finie renvoie à la connexion (onSessionEnded). */
 export function AppointmentsScreen({ onLogOut, onSessionEnded }: Props) {
   const { t } = useTranslation();
   const [page, setPage] = useState<AppointmentPage | null>(null);
@@ -79,6 +85,7 @@ export function AppointmentsScreen({ onLogOut, onSessionEnded }: Props) {
   );
 }
 
+/** Un rendez-vous : jour, heures, service, thérapeute, prix et état. */
 function AppointmentCard({ appointment }: { appointment: Appointment }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;

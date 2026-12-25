@@ -1,3 +1,8 @@
+/**
+ * Réglage de la vérification en deux étapes dans les paramètres du compte (B-AUTH-04). Route : POST
+ * /auth/mfa/disable pour la retirer.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

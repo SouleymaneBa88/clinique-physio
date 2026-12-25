@@ -11,6 +11,7 @@
           "Santé"
         ],
         "summary": "État de l'API et de la base de données",
+        "description": "200 si l'API et la base répondent, 503 si la base est injoignable. Utilisée par Render et\npar web/src/components/ServiceStatus.jsx.",
         "operationId": "read_health_api_v1_health_get",
         "responses": {
           "200": {
@@ -84,6 +85,7 @@
           "Identité"
         ],
         "summary": "Confirmer l'adresse courriel",
+        "description": "Confirme l'adresse avec le jeton reçu par courriel ; le compte peut ensuite se connecter.",
         "operationId": "verify_email_api_v1_auth_verify_email_post",
         "requestBody": {
           "content": {
@@ -118,6 +120,7 @@
           "Identité"
         ],
         "summary": "Renvoyer le lien de confirmation",
+        "description": "Renvoie le lien de vérification. Même réponse que le compte existe ou non, pour ne rien\nrévéler.",
         "operationId": "resend_verification_api_v1_auth_resend_verification_post",
         "requestBody": {
           "content": {
@@ -327,6 +330,7 @@
           "Identité"
         ],
         "summary": "Se déconnecter",
+        "description": "Révoque la session du jeton de rafraîchissement et efface le témoin du web.",
         "operationId": "logout_api_v1_auth_logout_post",
         "requestBody": {
           "content": {
@@ -368,6 +372,7 @@
           "Identité"
         ],
         "summary": "Lire son compte",
+        "description": "Compte connecté : courriel, prénom, rôle, langue et état de la MFA. Accepte une session\ndont la MFA reste à valider.",
         "operationId": "me_api_v1_auth_me_get",
         "responses": {
           "200": {
@@ -461,6 +466,7 @@
           "Vérification en deux étapes"
         ],
         "summary": "Désactiver (patients seulement)",
+        "description": "Retire la MFA après un code valide ; refusé au personnel, pour qui elle est obligatoire.\nUn courriel avertit le titulaire.",
         "operationId": "disable_api_v1_auth_mfa_disable_post",
         "requestBody": {
           "content": {
@@ -500,6 +506,7 @@
           "Information publique"
         ],
         "summary": "Lister les services",
+        "description": "Services actifs, avec prix, durée et dépôt, en français et en anglais.",
         "operationId": "list_services_api_v1_services_get",
         "parameters": [
           {
@@ -557,6 +564,7 @@
           "Information publique"
         ],
         "summary": "Lister les thérapeutes",
+        "description": "Thérapeutes actifs, éventuellement limités à ceux qui offrent un service.",
         "operationId": "list_therapists_api_v1_therapists_get",
         "parameters": [
           {
@@ -720,6 +728,7 @@
           "Patient"
         ],
         "summary": "Lister ses rendez-vous",
+        "description": "Rendez-vous du patient connecté, à venir ou passés, paginés.",
         "operationId": "list_appointments_api_v1_me_appointments_get",
         "security": [
           {
@@ -969,6 +978,7 @@
           "Patient"
         ],
         "summary": "Décocher une séance d'exercices",
+        "description": "Décoche une séance d'exercices que le patient avait marquée faite.",
         "operationId": "remove_log_api_v1_me_program_logs__log_id__delete",
         "security": [
           {
@@ -1010,6 +1020,7 @@
           "Patient"
         ],
         "summary": "Lister ses demandes liées à la vie privée",
+        "description": "Demandes du patient liées à la vie privée (accès, rectification, suppression) et leur\nréponse.",
         "operationId": "list_privacy_requests_api_v1_me_privacy_requests_get",
         "responses": {
           "200": {
@@ -1618,6 +1629,7 @@
           "Thérapeute"
         ],
         "summary": "Lire son horaire et ses absences à venir",
+        "description": "Horaire hebdomadaire du thérapeute connecté et ses absences à venir.",
         "operationId": "read_availability_api_v1_therapist_availability_get",
         "responses": {
           "200": {
@@ -1729,6 +1741,7 @@
           "Thérapeute"
         ],
         "summary": "Supprimer une de ses absences",
+        "description": "Supprime une de ses absences à venir.",
         "operationId": "remove_absence_api_v1_therapist_availability_absences__absence_id__delete",
         "security": [
           {
@@ -1969,6 +1982,7 @@
           "Thérapeute"
         ],
         "summary": "Modifier son brouillon",
+        "description": "Remplace le contenu de son brouillon de note ; une note signée est figée.",
         "operationId": "update_note_api_v1_therapist_notes__note_id__put",
         "security": [
           {
@@ -2300,6 +2314,7 @@
           "Accueil"
         ],
         "summary": "Chercher un patient",
+        "description": "Cherche un patient par nom, téléphone ou date de naissance, pour une réservation au\ntéléphone.",
         "operationId": "search_patients_api_v1_desk_patients_get",
         "security": [
           {
@@ -2638,6 +2653,7 @@
           "Administration"
         ],
         "summary": "Confier un patient à un thérapeute",
+        "description": "Confie un patient à un thérapeute (relation de soins) : le thérapeute peut ensuite ouvrir\nson dossier.",
         "operationId": "assign_api_v1_admin_therapists__therapist_id__patients__patient_id__put",
         "security": [
           {
@@ -2739,6 +2755,7 @@
           "Administration"
         ],
         "summary": "Lister tous les services, désactivés compris",
+        "description": "Tous les services, désactivés compris, pour la page Services de l'administration.",
         "operationId": "list_services_api_v1_admin_services_get",
         "responses": {
           "200": {
@@ -2767,6 +2784,7 @@
           "Administration"
         ],
         "summary": "Créer un service",
+        "description": "Crée un service ; le dépôt ne peut pas dépasser le prix.",
         "operationId": "create_service_api_v1_admin_services_post",
         "requestBody": {
           "content": {
@@ -2919,6 +2937,7 @@
           "Administration"
         ],
         "summary": "Lister toutes les salles, désactivées comprises",
+        "description": "Toutes les salles, désactivées comprises.",
         "operationId": "list_rooms_api_v1_admin_rooms_get",
         "responses": {
           "200": {
@@ -2994,6 +3013,7 @@
           "Administration"
         ],
         "summary": "Renommer, désactiver ou réactiver une salle",
+        "description": "Renomme, désactive ou réactive une salle.",
         "operationId": "update_room_api_v1_admin_rooms__room_id__put",
         "security": [
           {
@@ -3099,6 +3119,7 @@
           "Administration"
         ],
         "summary": "Lister les comptes du personnel",
+        "description": "Comptes du personnel (thérapeutes, accueil, administrateurs) avec leur état.",
         "operationId": "list_staff_api_v1_admin_staff_get",
         "responses": {
           "200": {
@@ -3233,6 +3254,7 @@
           "Administration"
         ],
         "summary": "Renvoyer le lien pour choisir son mot de passe",
+        "description": "Renvoie le courriel d'invitation d'un membre du personnel qui n'a pas encore choisi son\nmot de passe.",
         "operationId": "resend_invitation_api_v1_admin_staff__user_id__invitation_post",
         "security": [
           {
@@ -3598,6 +3620,7 @@
           "Administration"
         ],
         "summary": "Lister les actions présentes dans le journal",
+        "description": "Noms des actions présentes dans le journal d'audit, pour le filtre de la page Journal.",
         "operationId": "read_actions_api_v1_admin_audit_actions_get",
         "responses": {
           "200": {
@@ -3819,6 +3842,7 @@
           "Administration"
         ],
         "summary": "Compléter un incident du registre",
+        "description": "Complète une entrée du registre des incidents ; une entrée n'est jamais supprimée.",
         "operationId": "update_incident_api_v1_admin_incidents__incident_id__put",
         "security": [
           {
@@ -4188,7 +4212,8 @@
           "end",
           "reason"
         ],
-        "title": "Absence"
+        "title": "Absence",
+        "description": "Absence enregistrée."
       },
       "AbsenceRequest": {
         "properties": {
@@ -4222,7 +4247,8 @@
           "start",
           "end"
         ],
-        "title": "AbsenceRequest"
+        "title": "AbsenceRequest",
+        "description": "Corps de POST /therapist/availability/absences."
       },
       "AccountResponse": {
         "properties": {
@@ -4267,7 +4293,8 @@
           "mfa_required",
           "mfa_configured"
         ],
-        "title": "AccountResponse"
+        "title": "AccountResponse",
+        "description": "Réponse de GET /auth/me."
       },
       "ActivityReport": {
         "properties": {
@@ -4509,7 +4536,8 @@
           "upcoming_appointments",
           "has_clinical_record"
         ],
-        "title": "AdminPrivacyRequest"
+        "title": "AdminPrivacyRequest",
+        "description": "Demande vue par l'administrateur : patient, retard, rendez-vous à venir et ce qui doit\nêtre conservé."
       },
       "AdminRoom": {
         "properties": {
@@ -4538,7 +4566,8 @@
           "is_active",
           "in_use"
         ],
-        "title": "AdminRoom"
+        "title": "AdminRoom",
+        "description": "Salle vue par l'administration ; in_use dit si elle a déjà servi."
       },
       "AdminService": {
         "properties": {
@@ -4603,7 +4632,8 @@
           "is_active",
           "in_use"
         ],
-        "title": "AdminService"
+        "title": "AdminService",
+        "description": "Service vu par l'administration ; in_use dit s'il a déjà été réservé (il ne peut alors\nqu'être désactivé)."
       },
       "AuditActions": {
         "properties": {
@@ -4619,7 +4649,8 @@
         "required": [
           "actions"
         ],
-        "title": "AuditActions"
+        "title": "AuditActions",
+        "description": "Réponse de GET /admin/audit/actions."
       },
       "AuditEntry": {
         "properties": {
@@ -4761,7 +4792,8 @@
           "periods",
           "absences"
         ],
-        "title": "AvailabilityResponse"
+        "title": "AvailabilityResponse",
+        "description": "Réponse de GET /therapist/availability : horaire hebdomadaire et absences à venir."
       },
       "CancelRequest": {
         "properties": {
@@ -4780,7 +4812,8 @@
         "required": [
           "requested_by"
         ],
-        "title": "CancelRequest"
+        "title": "CancelRequest",
+        "description": "Corps de l'annulation par l'accueil : qui l'a demandée (patient ou clinique)."
       },
       "CancelResult": {
         "properties": {
@@ -4928,7 +4961,8 @@
           "sources",
           "notice"
         ],
-        "title": "ChatReply"
+        "title": "ChatReply",
+        "description": "Réponse de l'assistant, ses sources et l'avis qu'il s'agit d'un assistant automatisé."
       },
       "ChatRequest": {
         "properties": {
@@ -4973,7 +5007,8 @@
         "required": [
           "message"
         ],
-        "title": "ChatRequest"
+        "title": "ChatRequest",
+        "description": "Corps de POST /chat/messages : la question, et la conversation à poursuivre s'il y en a\nune."
       },
       "ChatSource": {
         "properties": {
@@ -4992,7 +5027,8 @@
           "title",
           "document_id"
         ],
-        "title": "ChatSource"
+        "title": "ChatSource",
+        "description": "Document cité par l'assistant."
       },
       "CreatedAbsence": {
         "properties": {
@@ -5035,7 +5071,8 @@
           "reason",
           "appointments_to_move"
         ],
-        "title": "CreatedAbsence"
+        "title": "CreatedAbsence",
+        "description": "Absence créée, avec le nombre de rendez-vous déjà pris pendant cette absence, que la\nclinique doit déplacer."
       },
       "DeskAppointment": {
         "properties": {
@@ -5168,7 +5205,8 @@
           "start",
           "patient_id"
         ],
-        "title": "DeskBookingRequest"
+        "title": "DeskBookingRequest",
+        "description": "Corps de POST /desk/appointments : réservation au téléphone pour un patient."
       },
       "DeskPatient": {
         "properties": {
@@ -5231,7 +5269,8 @@
           "date",
           "appointments"
         ],
-        "title": "DeskSchedule"
+        "title": "DeskSchedule",
+        "description": "Réponse de GET /desk/schedule : rendez-vous d'une journée pour l'accueil."
       },
       "EmailRequest": {
         "properties": {
@@ -5246,7 +5285,8 @@
         "required": [
           "email"
         ],
-        "title": "EmailRequest"
+        "title": "EmailRequest",
+        "description": "Corps des demandes de lien par courriel (mot de passe oublié, nouveau lien de\nvérification)."
       },
       "EmergencyContact": {
         "properties": {
@@ -5268,7 +5308,8 @@
           "name",
           "phone"
         ],
-        "title": "EmergencyContact"
+        "title": "EmergencyContact",
+        "description": "Personne à joindre en cas d'urgence ; enregistrée chiffrée."
       },
       "Exercise": {
         "properties": {
@@ -5334,7 +5375,8 @@
           "default_sets",
           "default_reps"
         ],
-        "title": "Exercise"
+        "title": "Exercise",
+        "description": "Exercice de la bibliothèque, en deux langues."
       },
       "FeedbackRequest": {
         "properties": {
@@ -5354,7 +5396,8 @@
           "message_id",
           "helpful"
         ],
-        "title": "FeedbackRequest"
+        "title": "FeedbackRequest",
+        "description": "Corps de POST /chat/feedback : la réponse notée utile ou non."
       },
       "FeedbackSummary": {
         "properties": {
@@ -5389,7 +5432,8 @@
           "helpful",
           "unhelpful"
         ],
-        "title": "FeedbackSummary"
+        "title": "FeedbackSummary",
+        "description": "Avis des utilisateurs sur les réponses de l'assistant, sur une période."
       },
       "HTTPValidationError": {
         "properties": {
@@ -5428,7 +5472,8 @@
           "status",
           "database"
         ],
-        "title": "HealthResponse"
+        "title": "HealthResponse",
+        "description": "Réponse de GET /health."
       },
       "HeldAppointment": {
         "properties": {
@@ -5487,7 +5532,8 @@
           "price_cents",
           "deposit_cents"
         ],
-        "title": "HeldAppointment"
+        "title": "HeldAppointment",
+        "description": "Rendez-vous retenu, avec l'heure où la retenue expire."
       },
       "HoldRequest": {
         "properties": {
@@ -5522,7 +5568,8 @@
           "service_id",
           "start"
         ],
-        "title": "HoldRequest"
+        "title": "HoldRequest",
+        "description": "Corps de POST /appointments/hold : service, plage et thérapeute (facultatif : le premier\nlibre)."
       },
       "IncidentEntry": {
         "properties": {
@@ -5644,7 +5691,8 @@
           "created_at",
           "updated_at"
         ],
-        "title": "IncidentEntry"
+        "title": "IncidentEntry",
+        "description": "Entrée du registre telle que l'administration la voit."
       },
       "IncidentInput": {
         "properties": {
@@ -5743,7 +5791,8 @@
           "risk_level",
           "measures"
         ],
-        "title": "IncidentInput"
+        "title": "IncidentInput",
+        "description": "Corps de POST et PUT /admin/incidents : une entrée du registre des incidents."
       },
       "KnowledgeDocument": {
         "properties": {
@@ -5858,7 +5907,8 @@
           "helpful",
           "unhelpful"
         ],
-        "title": "KnowledgeDocument"
+        "title": "KnowledgeDocument",
+        "description": "Document de l'assistant vu par l'administration : du dépôt (lecture seule) ou téléversé."
       },
       "KnowledgeOverview": {
         "properties": {
@@ -5878,7 +5928,8 @@
           "documents",
           "feedback"
         ],
-        "title": "KnowledgeOverview"
+        "title": "KnowledgeOverview",
+        "description": "Réponse de GET /admin/knowledge : documents et avis."
       },
       "KnowledgeUpload": {
         "properties": {
@@ -5969,7 +6020,8 @@
           "password",
           "client_app"
         ],
-        "title": "LoginRequest"
+        "title": "LoginRequest",
+        "description": "Corps de POST /auth/login. client_app (web, mobile, desktop) décide où va le jeton de\nrafraîchissement."
       },
       "MessageResponse": {
         "properties": {
@@ -5982,7 +6034,8 @@
         "required": [
           "message"
         ],
-        "title": "MessageResponse"
+        "title": "MessageResponse",
+        "description": "Réponse qui ne contient qu'un message à afficher."
       },
       "MfaCodeRequest": {
         "properties": {
@@ -5997,7 +6050,8 @@
         "required": [
           "code"
         ],
-        "title": "MfaCodeRequest"
+        "title": "MfaCodeRequest",
+        "description": "Code à 6 chiffres de l'application d'authentification."
       },
       "MfaSetupResponse": {
         "properties": {
@@ -6015,7 +6069,8 @@
           "secret",
           "otpauth_uri"
         ],
-        "title": "MfaSetupResponse"
+        "title": "MfaSetupResponse",
+        "description": "Secret TOTP et adresse otpauth://, affichée en code QR par le site et le bureau."
       },
       "Note": {
         "properties": {
@@ -6087,7 +6142,8 @@
           "created_at",
           "content"
         ],
-        "title": "Note"
+        "title": "Note",
+        "description": "Note complète, contenu SOAP déchiffré compris."
       },
       "NoteRequest": {
         "properties": {
@@ -6106,7 +6162,8 @@
         "required": [
           "content"
         ],
-        "title": "NoteRequest"
+        "title": "NoteRequest",
+        "description": "Corps de POST /therapist/appointments/{id}/notes ; sign signe la note dès l'écriture."
       },
       "NoteSummary": {
         "properties": {
@@ -6188,7 +6245,8 @@
         "required": [
           "content"
         ],
-        "title": "NoteUpdate"
+        "title": "NoteUpdate",
+        "description": "Corps de PUT /therapist/notes/{id} : nouveau contenu d'un brouillon."
       },
       "Page_AuditEntry_": {
         "properties": {
@@ -6529,7 +6587,8 @@
           "free_change_until",
           "can_change"
         ],
-        "title": "PatientAppointment"
+        "title": "PatientAppointment",
+        "description": "Rendez-vous tel que le patient le voit."
       },
       "PatientPrivacyRequest": {
         "properties": {
@@ -6620,7 +6679,8 @@
           "response",
           "export_available"
         ],
-        "title": "PatientPrivacyRequest"
+        "title": "PatientPrivacyRequest",
+        "description": "Demande vue par le patient, avec l'échéance de réponse et l'export disponible."
       },
       "PatientProgram": {
         "properties": {
@@ -6683,7 +6743,8 @@
           "notes",
           "items"
         ],
-        "title": "PatientProgram"
+        "title": "PatientProgram",
+        "description": "Programme en cours vu par le patient, avec la semaine actuelle."
       },
       "PatientProgramItem": {
         "properties": {
@@ -6832,7 +6893,8 @@
           "phone",
           "emergency_contact"
         ],
-        "title": "PatientRecord"
+        "title": "PatientRecord",
+        "description": "Réponse de GET /therapist/patients/{id} : identité et coordonnées du patient, contact\nd'urgence déchiffré."
       },
       "PatientVisit": {
         "properties": {
@@ -6983,7 +7045,8 @@
         "required": [
           "status"
         ],
-        "title": "PrivacyDecision"
+        "title": "PrivacyDecision",
+        "description": "Corps de POST /admin/privacy-requests/{id}/decision : statut et réponse au patient."
       },
       "PrivacyRequestCreate": {
         "properties": {
@@ -7016,7 +7079,8 @@
         "required": [
           "type"
         ],
-        "title": "PrivacyRequestCreate"
+        "title": "PrivacyRequestCreate",
+        "description": "Corps de POST /me/privacy-requests : accès, rectification ou suppression."
       },
       "Program": {
         "properties": {
@@ -7091,7 +7155,8 @@
           "created_at",
           "items"
         ],
-        "title": "Program"
+        "title": "Program",
+        "description": "Programme vu par le thérapeute, avec l'adhésion semaine par semaine."
       },
       "ProgramItem": {
         "properties": {
@@ -7141,7 +7206,8 @@
           "frequency",
           "position"
         ],
-        "title": "ProgramItem"
+        "title": "ProgramItem",
+        "description": "Exercice d'un programme tel qu'il est lu."
       },
       "ProgramItemRequest": {
         "properties": {
@@ -7192,7 +7258,8 @@
           "exercise_id",
           "frequency"
         ],
-        "title": "ProgramItemRequest"
+        "title": "ProgramItemRequest",
+        "description": "Exercice d'un programme et sa dose : séries, répétitions, séances par semaine."
       },
       "ProgramRequest": {
         "properties": {
@@ -7237,7 +7304,8 @@
           "weeks",
           "items"
         ],
-        "title": "ProgramRequest"
+        "title": "ProgramRequest",
+        "description": "Corps de POST /therapist/patients/{id}/programs."
       },
       "RefreshRequest": {
         "properties": {
@@ -7330,7 +7398,8 @@
           "phone",
           "accept_privacy_policy"
         ],
-        "title": "RegisterRequest"
+        "title": "RegisterRequest",
+        "description": "Corps de POST /auth/register : compte patient, profil et consentements."
       },
       "Removal": {
         "properties": {
@@ -7377,7 +7446,8 @@
         "required": [
           "start"
         ],
-        "title": "RescheduleRequest"
+        "title": "RescheduleRequest",
+        "description": "Corps des reports : nouvelle plage, et thérapeute facultatif."
       },
       "ResetPasswordRequest": {
         "properties": {
@@ -7399,7 +7469,8 @@
           "token",
           "password"
         ],
-        "title": "ResetPasswordRequest"
+        "title": "ResetPasswordRequest",
+        "description": "Corps de POST /auth/reset-password : le jeton reçu par courriel et le nouveau mot de\npasse."
       },
       "Revenue": {
         "properties": {
@@ -7450,7 +7521,8 @@
         "required": [
           "name"
         ],
-        "title": "RoomInput"
+        "title": "RoomInput",
+        "description": "Corps de POST et PUT /admin/rooms."
       },
       "ServiceInput": {
         "properties": {
@@ -7520,7 +7592,8 @@
           "price_cents",
           "deposit_cents"
         ],
-        "title": "ServiceInput"
+        "title": "ServiceInput",
+        "description": "Corps de POST et PUT /admin/services : un service de la clinique, en français et en\nanglais."
       },
       "ServiceItem": {
         "properties": {
@@ -7574,7 +7647,8 @@
           "deposit_cents",
           "is_initial_evaluation"
         ],
-        "title": "ServiceItem"
+        "title": "ServiceItem",
+        "description": "Service public, tel que le site l'affiche."
       },
       "SessionLog": {
         "properties": {
@@ -7612,7 +7686,8 @@
           "done_at",
           "pain_level"
         ],
-        "title": "SessionLog"
+        "title": "SessionLog",
+        "description": "Séance enregistrée."
       },
       "SessionLogRequest": {
         "properties": {
@@ -7660,7 +7735,8 @@
           "id",
           "program_item_id"
         ],
-        "title": "SessionLogRequest"
+        "title": "SessionLogRequest",
+        "description": "Corps de POST /me/program/logs : séance faite et douleur de 0 à 10. L'identifiant vient de\nl'application, pour qu'un second envoi ne crée pas de doublon."
       },
       "Slot": {
         "properties": {
@@ -7714,7 +7790,8 @@
           "timezone",
           "slots"
         ],
-        "title": "SlotsResponse"
+        "title": "SlotsResponse",
+        "description": "Réponse de GET /availability : plages libres d'un service, en UTC."
       },
       "SoapContent": {
         "properties": {
@@ -7792,7 +7869,8 @@
           "email",
           "role"
         ],
-        "title": "StaffCreate"
+        "title": "StaffCreate",
+        "description": "Corps de POST /admin/staff : nouveau compte du personnel, invité par courriel."
       },
       "StaffMember": {
         "properties": {
@@ -7871,7 +7949,8 @@
           "upcoming_appointments",
           "therapist"
         ],
-        "title": "StaffMember"
+        "title": "StaffMember",
+        "description": "Compte du personnel vu par l'administration : état de l'invitation et de la MFA, dernière\nconnexion, rendez-vous à venir."
       },
       "StaffUpdate": {
         "properties": {
@@ -7914,7 +7993,8 @@
           "language",
           "is_active"
         ],
-        "title": "StaffUpdate"
+        "title": "StaffUpdate",
+        "description": "Corps de PUT /admin/staff/{id} : rôle, langue, activation et profil de thérapeute."
       },
       "TherapistAppointment": {
         "properties": {
@@ -8109,7 +8189,8 @@
           "offered_minutes",
           "rate"
         ],
-        "title": "TherapistOccupation"
+        "title": "TherapistOccupation",
+        "description": "Occupation d'un thérapeute : minutes réservées sur minutes offertes."
       },
       "TherapistProfile": {
         "properties": {
@@ -8192,7 +8273,8 @@
           "bio_en",
           "service_ids"
         ],
-        "title": "TherapistProfile"
+        "title": "TherapistProfile",
+        "description": "Profil d'un thérapeute tel que l'administration le voit."
       },
       "TherapistProfileInput": {
         "properties": {
@@ -8287,7 +8369,8 @@
           "licence_number",
           "languages"
         ],
-        "title": "TherapistProfileInput"
+        "title": "TherapistProfileInput",
+        "description": "Profil d'un thérapeute saisi par l'administration, avec les services qu'il offre."
       },
       "TherapistSchedule": {
         "properties": {
@@ -8309,7 +8392,8 @@
           "date",
           "appointments"
         ],
-        "title": "TherapistSchedule"
+        "title": "TherapistSchedule",
+        "description": "Réponse de GET /therapist/schedule : rendez-vous d'une journée du thérapeute."
       },
       "TokenResponse": {
         "properties": {
@@ -8354,7 +8438,8 @@
           "mfa_required",
           "mfa_configured"
         ],
-        "title": "TokenResponse"
+        "title": "TokenResponse",
+        "description": "Réponse de connexion et de rafraîchissement. refresh_token n'est rempli que pour le mobile\net le bureau."
       },
       "UnusualAccess": {
         "properties": {
@@ -8452,7 +8537,8 @@
         "required": [
           "token"
         ],
-        "title": "VerifyEmailRequest"
+        "title": "VerifyEmailRequest",
+        "description": "Corps de POST /auth/verify-email : le jeton reçu par courriel."
       },
       "WeekCount": {
         "properties": {
@@ -8472,7 +8558,8 @@
           "week_start",
           "appointments"
         ],
-        "title": "WeekCount"
+        "title": "WeekCount",
+        "description": "Nombre de rendez-vous réservés dans une semaine."
       },
       "WeeklyPeriod-Input": {
         "properties": {
@@ -8548,7 +8635,8 @@
         "required": [
           "periods"
         ],
-        "title": "WeeklySchedule"
+        "title": "WeeklySchedule",
+        "description": "Corps de PUT /therapist/availability : tout l'horaire hebdomadaire, qui remplace l'ancien."
       }
     },
     "securitySchemes": {

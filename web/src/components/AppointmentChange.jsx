@@ -1,3 +1,10 @@
+/**
+ * Report et annulation d'un rendez-vous par le patient (B-BKG-05, B-BKG-06). Route : POST
+ * /appointments/{id}/cancel via api/me.js (api/app/routers/appointments.py,
+ * services/patient_changes.py) ; le report passe par pages/ReschedulePage.jsx. Utilisé par PortalPage
+ * et AppointmentsPage.
+ */
+
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -91,6 +98,7 @@ export default function AppointmentChange({ appointment, onKeep, id = 'reporter'
   );
 }
 
+/** Refus de l'annulation : le code de l'API traduit, sinon « réseau » ou « inconnu ». */
 function CancelError({ error }) {
   const { t } = useTranslation();
   const code = error.code ?? (error.status ? 'unknown' : 'network');

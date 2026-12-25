@@ -1,4 +1,9 @@
-"""Relation de soins : qui peut ouvrir le dossier d'un patient (B-AUTH-05, RA-B-06)."""
+"""Relation de soins : qui peut ouvrir le dossier d'un patient (B-AUTH-05, RA-B-06).
+
+Appelé par : app/routers/therapist.py (patients, dossier), clinical_notes.py, programs.py et
+app/routers/admin.py (assigner un patient). Côté web : web/src/pages/therapist/PatientsPage.jsx et
+PatientRecordPage.jsx.
+"""
 
 import uuid
 from datetime import UTC, datetime

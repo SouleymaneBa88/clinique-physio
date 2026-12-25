@@ -2,6 +2,8 @@
 
 Ces réponses ne dépendent pas du modèle : une urgence reçoit toujours le 911, et une
 demande de renseignements sur un patient est toujours refusée.
+
+Appelé par assistant.guarded_answer avant toute recherche ou appel au modèle.
 """
 
 import re
@@ -145,6 +147,7 @@ ENGLISH = {
 
 
 def detect_language(text: str, default: Language = "fr") -> Language:
+    """Langue du message d'après ses mots courants ; la langue par défaut en cas d'égalité."""
     words = re.findall(r"[a-z'-]+", fold(text))
     french = sum(word in FRENCH for word in words)
     english = sum(word in ENGLISH for word in words)
@@ -154,6 +157,7 @@ def detect_language(text: str, default: Language = "fr") -> Language:
 
 
 def emergency_reply(text: str, language: Language) -> str | None:
+    """Réponse fixe pour une urgence (911) ou des idées suicidaires (988), sinon None."""
     folded = fold(text)
     if SELF_HARM.search(folded):
         return SELF_HARM_REPLY[language]
@@ -163,4 +167,5 @@ def emergency_reply(text: str, language: Language) -> str | None:
 
 
 def private_data_reply(text: str, language: Language) -> str | None:
+    """Refus fixe pour une demande de renseignements sur un patient, sinon None."""
     return PRIVATE_REPLY[language] if PRIVATE_DATA.search(fold(text)) else None

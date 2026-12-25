@@ -23,17 +23,22 @@ ClientApp = Literal["web", "mobile", "desktop"]
 
 
 def require_consent(value: bool) -> bool:
+    """Refuse une inscription sans acceptation de la politique de confidentialité."""
     if not value:
         raise ValueError("La politique de confidentialité doit être acceptée")
     return value
 
 
 class EmergencyContact(StrictModel):
+    """Personne à joindre en cas d'urgence ; enregistrée chiffrée."""
+
     name: Name
     phone: Phone
 
 
 class RegisterRequest(StrictModel):
+    """Corps de POST /auth/register : compte patient, profil et consentements."""
+
     email: Email
     password: SecretStr
     first_name: Name
@@ -48,6 +53,7 @@ class RegisterRequest(StrictModel):
     @field_validator("date_of_birth")
     @classmethod
     def check_age(cls, value: date) -> date:
+        """Refuse un âge hors de MIN_AGE à 120 ans, calculé à la date de Montréal."""
         today = clinic_today()
         age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
         if not MIN_AGE <= age <= 120:
@@ -56,6 +62,9 @@ class RegisterRequest(StrictModel):
 
     @model_validator(mode="after")
     def check_password(self) -> Self:
+        """Applique les règles de mot de passe (longueur, mots courants, courriel dans le mot de
+        passe).
+        """
         problem = password_problem(self.password.get_secret_value(), self.email)
         if problem:
             raise ValueError(problem)
@@ -63,20 +72,34 @@ class RegisterRequest(StrictModel):
 
 
 class EmailRequest(StrictModel):
+    """Corps des demandes de lien par courriel (mot de passe oublié, nouveau lien de
+    vérification).
+    """
+
     email: Email
 
 
 class VerifyEmailRequest(StrictModel):
+    """Corps de POST /auth/verify-email : le jeton reçu par courriel."""
+
     token: Token
 
 
 class ResetPasswordRequest(StrictModel):
+    """Corps de POST /auth/reset-password : le jeton reçu par courriel et le nouveau mot de
+    passe.
+    """
+
     token: Token
     # La politique est vérifiée par le service, qui connaît l'adresse du compte.
     password: BoundedPassword
 
 
 class LoginRequest(StrictModel):
+    """Corps de POST /auth/login. client_app (web, mobile, desktop) décide où va le jeton de
+    rafraîchissement.
+    """
+
     email: Email
     password: BoundedPassword
     client_app: ClientApp
@@ -89,6 +112,10 @@ class RefreshRequest(StrictModel):
 
 
 class TokenResponse(BaseModel):
+    """Réponse de connexion et de rafraîchissement. refresh_token n'est rempli que pour le mobile
+    et le bureau.
+    """
+
     access_token: str
     token_type: Literal["bearer"] = "bearer"  # noqa: S105 - type de jeton, pas un secret
     expires_in: int
@@ -101,6 +128,8 @@ class TokenResponse(BaseModel):
 
 
 class AccountResponse(BaseModel):
+    """Réponse de GET /auth/me."""
+
     email: str
     first_name: str | None = Field(
         default=None, description="Prénom du patient ou du thérapeute ; vide pour les autres"
@@ -112,14 +141,20 @@ class AccountResponse(BaseModel):
 
 
 class MfaCodeRequest(StrictModel):
+    """Code à 6 chiffres de l'application d'authentification."""
+
     code: Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
 
 
 class MfaSetupResponse(BaseModel):
+    """Secret TOTP et adresse otpauth://, affichée en code QR par le site et le bureau."""
+
     # Montré une seule fois, pour l'application d'authentification.
     secret: str
     otpauth_uri: str
 
 
 class MessageResponse(BaseModel):
+    """Réponse qui ne contient qu'un message à afficher."""
+
     message: str

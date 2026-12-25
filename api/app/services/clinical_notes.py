@@ -3,6 +3,9 @@
 Écrire : seulement le thérapeute du rendez-vous, une fois celui-ci terminé.
 Lire : tout thérapeute qui suit le patient ; un brouillon reste visible de son seul auteur.
 Chaque accès, même refusé, est inscrit au journal d'audit avant de répondre.
+
+Appelé par : app/routers/therapist.py (/therapist/appointments/{id}/notes, /therapist/notes/{id}).
+Côté web : web/src/pages/therapist/SessionPage.jsx.
 """
 
 import uuid
@@ -180,6 +183,9 @@ def own_appointment(session: Session, therapist: Therapist, appointment_id: uuid
 
 
 def own_draft(session: Session, actor: Actor, note_id: uuid.UUID) -> tuple[ClinicalNote, uuid.UUID]:
+    """Brouillon du thérapeute connecté, verrouillé ; 404 pour une note inconnue ou d'un autre,
+    409 si elle est signée.
+    """
     therapist = get_therapist(session, actor.user_id)
     row = session.execute(
         select(ClinicalNote, Appointment.patient_id)
@@ -229,5 +235,6 @@ def read_content(note: ClinicalNote) -> SoapContent:
 
 
 def note_context(note: ClinicalNote) -> str:
+    """Contexte de chiffrement de la note : lie le contenu chiffré à cette note précise."""
     # Un contenu copié vers une autre note devient illisible.
     return f"clinical_notes.content:{note.id}"

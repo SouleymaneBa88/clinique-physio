@@ -24,6 +24,13 @@ from app.routers import (
 
 
 def create_app() -> FastAPI:
+    """Construit l'application FastAPI : journaux, gestion des erreurs, middlewares, puis les
+    routeurs sous /api/v1.
+
+    Ordre des middlewares (le dernier ajouté s'exécute en premier) : journal de la requête,
+    en-têtes de sécurité, CORS, limite de taille du corps. Uvicorn appelle cette fabrique avec
+    « app.main:app ».
+    """
     settings = get_settings()
     configure_logging(settings.log_level)
 

@@ -1,5 +1,10 @@
 """Dépendances communes des routes : session de base, utilisateur connecté, rôle exigé,
-origine de la requête et envoi des courriels."""
+origine de la requête et envoi des courriels.
+
+Ces dépendances sont la première barrière d'autorisation : qui est connecté (get_connection), avec
+quelle MFA (get_current_user) et quel rôle (require_role). La seconde barrière, la propriété d'une
+ressource, est vérifiée dans les services.
+"""
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -27,26 +32,36 @@ Sender = Annotated[EmailSender, Depends(get_email_sender)]
 
 
 class MfaRequiredError(ForbiddenError):
+    """403 : le personnel doit d'abord valider son code de vérification en deux étapes."""
+
     code = "mfa_required"
     message = "Second facteur requis"
 
 
 class UntrustedOriginError(ForbiddenError):
+    """403 : requête par témoin venue d'un site qui n'est pas celui de la clinique."""
+
     code = "untrusted_origin"
     message = "Origine non autorisée"
 
 
 @dataclass(frozen=True)
 class Connection:
+    """Session de connexion en cours et son compte, relus dans la base à chaque requête."""
+
     user: User
     session: AuthSession
 
     @property
     def mfa_required(self) -> bool:
+        """Vrai si ce compte doit encore valider sa MFA dans cette session."""
         return mfa_required(self.user, self.session)
 
 
 def get_connection(session: DbSession, credentials: Bearer) -> Connection:
+    """Lit le jeton d'accès Bearer, puis retrouve la session et le compte ; 401 si l'un manque ou
+    est révoqué.
+    """
     ids = read_access_token(credentials.credentials) if credentials else None
     if ids is None:
         raise UnauthorizedError
@@ -58,6 +73,7 @@ CurrentConnection = Annotated[Connection, Depends(get_connection)]
 
 
 def get_current_user(connection: CurrentConnection) -> User:
+    """Compte connecté, MFA validée si elle est exigée ; sinon 403 mfa_required."""
     if connection.mfa_required:
         raise MfaRequiredError
     return connection.user
@@ -71,6 +87,7 @@ def require_role(*roles: str) -> Callable[[User], None]:
     """Dépendance à placer sur un groupe de routes réservé à certains rôles."""
 
     def check(user: CurrentUser) -> None:
+        """Refuse avec 403 un compte dont le rôle n'est pas dans la liste."""
         if user.role not in roles:
             raise ForbiddenError
 
@@ -78,6 +95,9 @@ def require_role(*roles: str) -> Callable[[User], None]:
 
 
 def get_actor(user: CurrentUser, connection: CurrentConnection, request: Request) -> Actor:
+    """Auteur d'une action pour le journal d'audit : compte, application (web, mobile, bureau) et
+    adresse IP.
+    """
     return Actor(user.id, connection.session.client_app, visitor_ip(request))
 
 
@@ -91,6 +111,7 @@ def check_origin(request: Request) -> None:
 
 
 def visitor_ip(request: Request) -> str | None:
+    """Adresse IP du visiteur pour le journal d'audit, ou None si elle est illisible."""
     return valid_address(client_address(request))
 
 

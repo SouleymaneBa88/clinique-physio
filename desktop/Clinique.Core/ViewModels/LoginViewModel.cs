@@ -5,6 +5,10 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Clinique.Core.ViewModels;
 
+/// <summary>
+/// Écran de connexion : courriel et mot de passe. Le mot de passe est effacé de la mémoire après une
+/// connexion réussie.
+/// </summary>
 public partial class LoginViewModel(IApiClient api, Func<Tokens, Task> onLoggedIn) : FormViewModel
 {
     [ObservableProperty]

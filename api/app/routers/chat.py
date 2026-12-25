@@ -1,4 +1,8 @@
-"""Routes de l'assistant (/chat) : poser une question et noter la réponse."""
+"""Routes de l'assistant (/chat) : poser une question et noter la réponse.
+
+Fonctionnalités : RAG-02, RAG-03 et RAG-05. Côté web : web/src/components/ChatWidget.jsx. Logique :
+app/services/assistant.py (voir l'ADR 0010).
+"""
 
 from collections.abc import Callable
 from typing import Annotated

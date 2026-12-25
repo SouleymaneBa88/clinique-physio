@@ -1,3 +1,8 @@
+/**
+ * Page d'accueil, adresse /. Lit le catalogue public : GET /services, /therapists et /availability
+ * (api/catalogue.js). Aucune connexion requise.
+ */
+
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -16,6 +21,7 @@ const SEARCH_DAYS = 14;
 const SLOTS_SHOWN = 3;
 const TEAM_SHOWN = 4;
 
+/** Les sections de l'accueil, dans l'ordre de la maquette. */
 export default function HomePage() {
   return (
     <>
@@ -29,6 +35,7 @@ export default function HomePage() {
   );
 }
 
+/** Bandeau du haut : vidéo, titre de la page et réservation rapide. */
 function Hero() {
   const { t } = useTranslation();
   const heading = usePageHeading(t('home.title'));
@@ -134,6 +141,10 @@ function QuickBooking() {
   );
 }
 
+/**
+ * Les trois prochaines plages libres du service choisi, sur 14 jours ; chacune ouvre /reserver déjà
+ * remplie.
+ */
 function NextSlots({ service }) {
   const { t, i18n } = useTranslation();
   const today = clinicToday();
@@ -186,6 +197,7 @@ function NextSlots({ service }) {
   );
 }
 
+/** Section « Nos soins » : les cartes des services (ServiceCards). */
 function Care() {
   const { t } = useTranslation();
 
@@ -210,6 +222,7 @@ function Care() {
 
 const STEPS = ['choose', 'pay', 'confirmed'];
 
+/** Les trois étapes d'une réservation : choisir, payer le dépôt, c'est confirmé. */
 function Steps() {
   const { t } = useTranslation();
 
@@ -235,6 +248,7 @@ function Steps() {
   );
 }
 
+/** Aperçu de l'équipe : les quatre premiers thérapeutes et un lien vers /therapeutes. */
 function Team() {
   const { t } = useTranslation();
   const therapists = useTherapists();
@@ -274,6 +288,7 @@ const EXERCISES = [
   ['kneeExtension', false],
 ];
 
+/** Présentation de l'application mobile, avec une maquette de téléphone. */
 function AppPromo() {
   const { t } = useTranslation();
 
@@ -327,6 +342,7 @@ function AppPromo() {
   );
 }
 
+/** Adresse, heures, accès et téléphone de la clinique, avec un plan dessiné. */
 function FindUs() {
   const { t } = useTranslation();
   const rows = [

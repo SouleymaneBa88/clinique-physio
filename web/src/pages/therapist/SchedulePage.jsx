@@ -1,3 +1,8 @@
+/**
+ * Horaire du jour du thérapeute, adresse /espace-therapeute (page d'accueil de l'espace).
+ * Route : GET /therapist/schedule?date= (api/app/routers/therapist.py, services/schedule.py).
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 

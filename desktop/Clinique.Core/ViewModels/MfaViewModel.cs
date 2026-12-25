@@ -6,6 +6,10 @@ using QRCoder;
 
 namespace Clinique.Core.ViewModels;
 
+/// <summary>
+/// Second facteur, obligatoire pour le personnel (B-AUTH-04). À la première connexion, affiche le code QR à
+/// scanner ; ensuite, demande le code à 6 chiffres.
+/// </summary>
 public partial class MfaViewModel(
     IApiClient api, bool isConfigured, Func<Task> onVerified, Action onSessionEnded) : FormViewModel
 {

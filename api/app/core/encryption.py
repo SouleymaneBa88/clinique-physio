@@ -14,6 +14,8 @@ KEY_VERSION = b"\x01"
 
 
 class EncryptionUnavailableError(AppError):
+    """Aucune clé de chiffrement configurée : la fonction qui en dépend répond 503."""
+
     status_code = 503
     code = "encryption_unavailable"
     message = "Fonction indisponible pour le moment"
@@ -58,6 +60,9 @@ def reencrypt(value: bytes, context: str) -> bytes | None:
 
 
 def _open(cipher: AESGCM, value: bytes, context: str) -> str:
+    """Déchiffre une valeur (version, nonce, contenu) avec une clé ; lève InvalidTag si la clé,
+    le contexte ou la valeur ne correspondent pas.
+    """
     if value[:1] != KEY_VERSION:
         raise InvalidTag
     nonce, content = value[1 : 1 + NONCE_BYTES], value[1 + NONCE_BYTES :]

@@ -27,6 +27,7 @@ MAX_ABSENCE_DAYS = 366
 
 
 def check_time_format(value: Any) -> Any:
+    """Exige une heure au format HH:MM."""
     if isinstance(value, time):
         return value
     if not isinstance(value, str) or not re.fullmatch(r"\d{2}:\d{2}", value, re.ASCII):
@@ -35,18 +36,21 @@ def check_time_format(value: Any) -> Any:
 
 
 def check_grid(value: time) -> time:
+    """Exige une heure sur la grille de 15 minutes."""
     if value.minute % GRID_MINUTES:
         raise ValueError(f"L'heure doit tomber sur un multiple de {GRID_MINUTES} minutes")
     return value
 
 
 def check_plain_text(value: str) -> str:
+    """Refuse les caractères non imprimables."""
     if not value.isprintable():
         raise ValueError("Ce texte contient des caractères non autorisés")
     return value
 
 
 def check_datetime_format(value: Any) -> Any:
+    """Exige une date et heure ISO 8601 ; refuse un nombre de secondes."""
     # Pydantic accepterait aussi un nombre de secondes.
     if not isinstance(value, str | datetime) or (isinstance(value, str) and value.isdigit()):
         raise ValueError("Date et heure attendues au format ISO 8601, avec le fuseau")
@@ -82,17 +86,21 @@ class WeeklyPeriod(StrictModel):
 
     @model_validator(mode="after")
     def check_order(self) -> Self:
+        """Refuse une période qui finit avant de commencer."""
         if self.end_time <= self.start_time:
             raise ValueError("La fin doit suivre le début")
         return self
 
 
 class WeeklySchedule(StrictModel):
+    """Corps de PUT /therapist/availability : tout l'horaire hebdomadaire, qui remplace l'ancien."""
+
     periods: Annotated[list[WeeklyPeriod], Field(max_length=28)]
 
     @field_validator("periods")
     @classmethod
     def check_overlaps(cls, value: list[WeeklyPeriod]) -> list[WeeklyPeriod]:
+        """Refuse deux périodes du même jour qui se chevauchent, puis les trie."""
         ordered = sorted(value, key=lambda p: (p.weekday, p.start_time))
         for before, after in pairwise(ordered):
             if before.weekday == after.weekday and after.start_time < before.end_time:
@@ -101,12 +109,15 @@ class WeeklySchedule(StrictModel):
 
 
 class AbsenceRequest(StrictModel):
+    """Corps de POST /therapist/availability/absences."""
+
     start: Instant
     end: Instant
     reason: ShortText | None = None
 
     @model_validator(mode="after")
     def check_period(self) -> Self:
+        """Refuse une absence inversée, de plus d'un an ou déjà terminée."""
         if self.end <= self.start:
             raise ValueError("La fin doit suivre le début")
         if (self.end - self.start).days > MAX_ABSENCE_DAYS:
@@ -117,6 +128,8 @@ class AbsenceRequest(StrictModel):
 
 
 class Absence(BaseModel):
+    """Absence enregistrée."""
+
     id: uuid.UUID
     start: ClinicDatetime
     end: ClinicDatetime
@@ -124,11 +137,17 @@ class Absence(BaseModel):
 
 
 class CreatedAbsence(Absence):
+    """Absence créée, avec le nombre de rendez-vous déjà pris pendant cette absence, que la
+    clinique doit déplacer.
+    """
+
     # Rendez-vous déjà pris pendant l'absence : la clinique doit les déplacer.
     appointments_to_move: int
 
 
 class AvailabilityResponse(BaseModel):
+    """Réponse de GET /therapist/availability : horaire hebdomadaire et absences à venir."""
+
     periods: list[WeeklyPeriod]
     absences: list[Absence]
 
@@ -142,6 +161,8 @@ class Slot(BaseModel):
 
 
 class SlotsResponse(BaseModel):
+    """Réponse de GET /availability : plages libres d'un service, en UTC."""
+
     service_id: uuid.UUID
     timezone: str
     slots: list[Slot]

@@ -7,11 +7,15 @@ from pydantic import BaseModel, Field
 
 
 class WeekCount(BaseModel):
+    """Nombre de rendez-vous réservés dans une semaine."""
+
     week_start: date = Field(description="Lundi de la semaine, heure de Montréal")
     appointments: int
 
 
 class TherapistOccupation(BaseModel):
+    """Occupation d'un thérapeute : minutes réservées sur minutes offertes."""
+
     therapist_id: uuid.UUID
     first_name: str
     last_name: str
@@ -77,4 +81,6 @@ class UnusualAccess(BaseModel):
 
 
 class AuditActions(BaseModel):
+    """Réponse de GET /admin/audit/actions."""
+
     actions: list[str]

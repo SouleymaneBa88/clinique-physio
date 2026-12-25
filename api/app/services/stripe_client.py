@@ -3,6 +3,9 @@
 Une petite classe, remplaçable dans les tests : la CI n'a jamais besoin de la clé.
 Aucune donnée de carte ne passe par l'API : le patient la saisit dans un champ servi par
 Stripe (Payment Element), qui l'envoie directement à Stripe.
+
+Utilisé par payments.py. Les tests remplacent get_payment_gateway par un faux client ;
+sans STRIPE_SECRET_KEY, le paiement répond 503.
 """
 
 import logging
@@ -29,6 +32,8 @@ class PaymentUnavailableError(AppError):
 
 @dataclass(frozen=True)
 class IntentRequest:
+    """Demande de paiement envoyée à Stripe."""
+
     amount_cents: int
     description: str
     # Identifiants internes, relus par le webhook. Aucune donnée personnelle.
@@ -39,6 +44,8 @@ class IntentRequest:
 
 @dataclass(frozen=True)
 class PaymentIntent:
+    """Paiement Stripe tel que l'API le relit."""
+
     id: str
     status: str
     # Remis au navigateur seulement : il permet de payer ce paiement-là, rien d'autre.
@@ -49,11 +56,17 @@ class PaymentIntent:
 
 @dataclass(frozen=True)
 class Refund:
+    """Remboursement créé chez Stripe."""
+
     id: str
     status: str
 
 
 class PaymentGateway(Protocol):
+    """Ce dont payments.py a besoin : créer et relire un paiement, et rembourser. StripeClient et
+    le faux client des tests le respectent.
+    """
+
     def create_intent(self, request: IntentRequest) -> PaymentIntent: ...
 
     def read_intent(self, intent_id: str) -> PaymentIntent: ...
@@ -62,6 +75,7 @@ class PaymentGateway(Protocol):
 
 
 def intent_of(body: dict) -> PaymentIntent:
+    """Convertit la réponse JSON de Stripe en PaymentIntent."""
     secret, received = body.get("client_secret"), body.get("amount_received")
     return PaymentIntent(
         id=body["id"],
@@ -73,11 +87,15 @@ def intent_of(body: dict) -> PaymentIntent:
 
 
 class StripeClient:
+    """Client REST minimal de Stripe, authentifié avec la clé secrète de test."""
+
     def __init__(self, secret_key: str, api_url: str):
+        """secret_key : clé sk_test_ ; api_url : adresse de l'API Stripe (remplaçable en test)."""
         self.secret_key = secret_key
         self.api_url = api_url.rstrip("/")
 
     def create_intent(self, request: IntentRequest) -> PaymentIntent:
+        """Crée le paiement du dépôt en dollars canadiens, par carte, sans redirection."""
         form = {
             "amount": str(request.amount_cents),
             "currency": "cad",
@@ -98,9 +116,13 @@ class StripeClient:
         return intent_of(body)
 
     def read_intent(self, intent_id: str) -> PaymentIntent:
+        """Relit un paiement chez Stripe pour connaître son état réel."""
         return intent_of(self.send("GET", f"/v1/payment_intents/{intent_id}"))
 
     def refund(self, payment_intent: str, amount_cents: int, idempotency_key: str) -> Refund:
+        """Rembourse tout ou partie d'un paiement ; la clé d'idempotence évite un double
+        remboursement.
+        """
         body = self.send(
             "POST",
             "/v1/refunds",
@@ -110,6 +132,9 @@ class StripeClient:
         return Refund(id=body["id"], status=body["status"])
 
     def send(self, method: str, path: str, **options) -> dict:
+        """Requête vers Stripe ; une erreur réseau, un refus ou une réponse inattendue devient
+        PaymentUnavailableError (503), journalisée sans le contenu de la réponse.
+        """
         try:
             response = httpx.request(
                 method,

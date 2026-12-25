@@ -1,3 +1,8 @@
+/**
+ * Gabarit des écrans du compte (connexion, inscription, liens par courriel). Utilisé par LoginPage,
+ * RegisterPage, EmailRequestPage, NewPasswordPage, VerifyEmailPage et InboxNotice.
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 

@@ -47,12 +47,14 @@ def stable_id(*parts: object) -> uuid.UUID:
 
 
 def add_missing(session: Session, model: type, rows: list[dict]) -> None:
+    """Insère les lignes absentes et ignore celles qui existent déjà (ON CONFLICT DO NOTHING)."""
     if rows:
         table: Table = model.__table__
         session.execute(insert(table).values(rows).on_conflict_do_nothing())
 
 
 def seed(session: Session, password: str, today: date) -> None:
+    """Toutes les données de démonstration, dans l'ordre des dépendances."""
     seed_staff(session, password)
     seed_catalogue(session)
     seed_exercises(session)
@@ -61,6 +63,7 @@ def seed(session: Session, password: str, today: date) -> None:
 
 
 def user_row(email: str, role: str, password: str) -> dict:
+    """Compte de démonstration, courriel déjà vérifié, avec un identifiant stable."""
     return {
         "id": stable_id("user", email),
         "email": email,
@@ -97,6 +100,7 @@ def seed_staff(session: Session, password: str) -> None:
 
 
 def seed_catalogue(session: Session) -> None:
+    """Services, salles et services offerts par chaque thérapeute."""
     therapist_ids = [stable_id("therapist", n) for n in range(1, len(data.THERAPISTS) + 1)]
     services = [{"id": stable_id("service", s["name_fr"]), **s} for s in data.SERVICES]
     add_missing(session, Service, services)
@@ -125,6 +129,7 @@ def seed_catalogue(session: Session) -> None:
 
 
 def seed_exercises(session: Session) -> None:
+    """Bibliothèque d'exercices fictive, en français et en anglais."""
     columns = (
         "name_fr",
         "name_en",
@@ -146,6 +151,7 @@ def seed_exercises(session: Session) -> None:
 
 
 def seed_patients(session: Session, password: str) -> None:
+    """50 patients fictifs, leurs comptes et leurs consentements."""
     users, patients, consents = [], [], []
     for n in range(1, data.PATIENT_COUNT + 1):
         user = user_row(f"patient{n:02}@example.com", "patient", password)
@@ -176,6 +182,7 @@ def seed_patients(session: Session, password: str) -> None:
 
 
 def weekdays(start: date, step: int) -> Iterator[date]:
+    """Jours ouvrables à partir de start, de step en step jours."""
     day = start
     while True:
         if day.isoweekday() <= 5:
@@ -230,6 +237,9 @@ def seed_appointments(session: Session, today: date) -> None:
 def appointment_row(
     id_: uuid.UUID, patient_id: uuid.UUID, therapist: int, service: dict, day: date
 ) -> dict:
+    """Rendez-vous de démonstration à 9 h ou 10 h 30, dans une salle fixe par paire de
+    thérapeutes.
+    """
     # Trois thérapeutes à 9 h et trois à 10 h 30 : jamais plus de trois salles occupées.
     start = clinic_datetime(day, time(10, 30) if therapist % 2 else time(9))
     end = start.astimezone(UTC) + timedelta(minutes=service["duration_min"])
@@ -248,6 +258,9 @@ def appointment_row(
 
 
 def main() -> None:
+    """Point d'entrée : python -m scripts.seed [--remote]. Refuse une base distante sans
+    --remote ; lit SEED_PASSWORD.
+    """
     parser = argparse.ArgumentParser(description="Ajoute les données de démonstration.")
     parser.add_argument(
         "--remote", action="store_true", help="autorise une base qui n'est pas sur cette machine"

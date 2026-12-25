@@ -1,5 +1,9 @@
 """Vérification en deux étapes par code TOTP : configuration, vérification et retrait.
-Le secret est chiffré et un même code ne sert qu'une fois."""
+Le secret est chiffré et un même code ne sert qu'une fois.
+
+Appelé par : app/routers/mfa.py. Côté web : web/src/auth/MfaStep.jsx et MfaSettings.jsx. Le secret
+est chiffré avec encryption.py (contexte secret_context).
+"""
 
 import hmac
 import time
@@ -101,6 +105,7 @@ def disable(
 
 
 def remove_mfa(user: User) -> None:
+    """Efface le secret et l'état de la MFA du compte."""
     user.mfa_enabled_at = None
     user.mfa_secret_encrypted = None
     user.mfa_last_step = None
@@ -147,4 +152,5 @@ def lock_user(session: Session, user: User) -> None:
 
 
 def secret_context(user: User) -> str:
+    """Contexte de chiffrement du secret TOTP : le lie à ce compte précis."""
     return f"users.mfa_secret:{user.id}"

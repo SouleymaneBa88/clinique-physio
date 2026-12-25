@@ -1,5 +1,12 @@
 """Routes des rendez-vous du patient (/appointments) : réserver, payer le dépôt,
-déplacer et annuler."""
+déplacer et annuler.
+
+Fonctionnalités : B-BKG-01 (réserver), B-BKG-03 (retenue de 10 min), B-BKG-04 (dépôt), B-BKG-06
+(report et annulation). Côté web : web/src/pages/BookingPage.jsx (retenue),
+web/src/pages/HeldStep.jsx (paiement), web/src/pages/ReschedulePage.jsx et
+web/src/components/AppointmentChange.jsx (report, annulation). Le patient vient toujours du jeton,
+jamais du corps de la requête.
+"""
 
 import uuid
 from typing import Annotated

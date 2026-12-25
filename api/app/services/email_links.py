@@ -1,4 +1,9 @@
-"""Liens à usage unique envoyés par courriel."""
+"""Liens à usage unique envoyés par courriel.
+
+Utilisé par registration.py (vérifier le courriel), password_reset.py (mot de passe oublié) et
+admin.py (invitation du personnel). Seule l'empreinte du jeton est gardée en base (table
+email_tokens).
+"""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -43,6 +48,9 @@ def create_link_token(
 
 
 def cancel_links(session: Session, user_id: uuid.UUID, purpose: str) -> None:
+    """Annule les liens encore valides de ce compte pour cet usage : seul le dernier envoyé
+    fonctionne.
+    """
     session.execute(
         update(EmailToken)
         .where(
@@ -90,6 +98,7 @@ def use_link(session: Session, token: str, purpose: str) -> User:
 
 
 def valid_link(token: str, purpose: str) -> tuple:
+    """Conditions SQL d'un lien utilisable : bon jeton, bon usage, jamais utilisé et non expiré."""
     return (
         EmailToken.token_hash == hash_token(token),
         EmailToken.purpose == purpose,

@@ -18,6 +18,7 @@ public sealed class ApiClient(HttpClient http) : IApiClient
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
     private Tokens? _tokens;
 
+    /// <summary>GET /health : vrai si l'API répond.</summary>
     public async Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -31,6 +32,7 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         }
     }
 
+    /// <summary>POST /auth/login avec client_app « desktop » ; les jetons reçus restent en mémoire.</summary>
     public async Task<Tokens> LogInAsync(
         string email, string password, CancellationToken cancellationToken = default)
     {
@@ -40,23 +42,34 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         return _tokens;
     }
 
+    /// <summary>GET /auth/me : courriel et rôle du compte connecté.</summary>
     public Task<Account> GetAccountAsync(CancellationToken cancellationToken = default) =>
         SendAsync<Account>(HttpMethod.Get, "auth/me", null, cancellationToken);
 
+    /// <summary>
+    /// POST /auth/mfa/setup : secret et adresse otpauth pour le code QR (première connexion).
+    /// </summary>
     public Task<MfaSetup> SetUpMfaAsync(CancellationToken cancellationToken = default) =>
         SendAsync<MfaSetup>(HttpMethod.Post, "auth/mfa/setup", null, cancellationToken);
 
+    /// <summary>POST /auth/mfa/verify : le code à 6 chiffres de l'application d'authentification.</summary>
     public async Task VerifyMfaAsync(string code, CancellationToken cancellationToken = default)
     {
         using var response =
             await SendWithRefreshAsync(HttpMethod.Post, "auth/mfa/verify", new { code }, cancellationToken);
     }
 
+    /// <summary>
+    /// GET /desk/schedule?date= : les rendez-vous du jour pour l'accueil (api/app/routers/desk.py).
+    /// </summary>
     public Task<DeskSchedule> GetScheduleAsync(
         DateOnly day, CancellationToken cancellationToken = default) =>
         SendAsync<DeskSchedule>(
             HttpMethod.Get, $"desk/schedule?date={day:yyyy-MM-dd}", null, cancellationToken);
 
+    /// <summary>
+    /// POST /auth/logout : oublie d'abord les jetons, puis révoque la session côté serveur.
+    /// </summary>
     public async Task LogOutAsync(CancellationToken cancellationToken = default)
     {
         if (_tokens is not { } tokens)
@@ -70,6 +83,7 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         using var response = await SendOnceAsync(HttpMethod.Post, "auth/logout", body, cancellationToken);
     }
 
+    /// <summary>Requête authentifiée dont la réponse JSON est lue en T.</summary>
     private async Task<T> SendAsync<T>(
         HttpMethod method, string path, object? body, CancellationToken cancellationToken)
     {
@@ -77,6 +91,10 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         return await ReadAsync<T>(response, cancellationToken);
     }
 
+    /// <summary>
+    /// Envoie la requête ; sur un 401, renouvelle les jetons une fois et la rejoue. Un refus devient
+    /// ApiException.
+    /// </summary>
     private async Task<HttpResponseMessage> SendWithRefreshAsync(
         HttpMethod method, string path, object? body, CancellationToken cancellationToken)
     {
@@ -100,6 +118,10 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         }
     }
 
+    /// <summary>
+    /// POST /auth/refresh, un seul à la fois. Si un autre appel a déjà renouvelé, ne refait rien ; un refus
+    /// termine la session.
+    /// </summary>
     private async Task RefreshAsync(Tokens used, CancellationToken cancellationToken)
     {
         await _refreshLock.WaitAsync(cancellationToken);
@@ -143,6 +165,9 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         }
     }
 
+    /// <summary>
+    /// Un seul envoi, avec le jeton d'accès ; un délai dépassé ou un réseau absent devient ApiException.
+    /// </summary>
     private async Task<HttpResponseMessage> SendOnceAsync(
         HttpMethod method, string path, object? body, CancellationToken cancellationToken)
     {
@@ -172,6 +197,7 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         }
     }
 
+    /// <summary>Lit le corps JSON (noms en snake_case) en T.</summary>
     private static async Task<T> ReadAsync<T>(
         HttpResponseMessage response, CancellationToken cancellationToken)
     {
@@ -186,6 +212,7 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         }
     }
 
+    /// <summary>Code d'erreur stable de l'API (detail.code), ou « unknown ».</summary>
     private static async Task<string> ReadErrorCodeAsync(
         HttpResponseMessage response, CancellationToken cancellationToken)
     {

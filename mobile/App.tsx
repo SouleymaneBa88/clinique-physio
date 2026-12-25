@@ -1,3 +1,9 @@
+/**
+ * Application mobile du patient (Expo / React Native) : connexion, vérification en deux étapes si
+ * le compte l'a activée, puis la liste de ses prochains rendez-vous. Réservé au rôle patient ; la
+ * réservation et le paiement se font sur le site web.
+ */
+
 import './src/i18n';
 
 import { StatusBar } from 'expo-status-bar';
@@ -22,6 +28,10 @@ type Screen =
   | { name: 'mfa' }
   | { name: 'appointments' };
 
+/**
+ * Petite machine à états des écrans (chargement, erreur, connexion, code, rendez-vous), sans
+ * bibliothèque de navigation. Au lancement, reprend la session gardée dans le coffre du téléphone.
+ */
 export default function App() {
   const { t } = useTranslation();
   const [screen, setScreen] = useState<Screen>({ name: 'loading' });

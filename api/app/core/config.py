@@ -11,6 +11,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 def parse_key(value: str) -> bytes:
+    """Décode une clé de chiffrement en base64 et vérifie qu'elle fait 32 octets (AES-256)."""
     try:
         key = base64.b64decode(value, validate=True)
     except binascii.Error:
@@ -73,11 +74,13 @@ class Settings(BaseSettings):
     @field_validator("gemini_api_key", "stripe_secret_key", "stripe_webhook_secret")
     @classmethod
     def empty_is_none(cls, value: SecretStr | None) -> SecretStr | None:
+        """Une variable vide (« STRIPE_SECRET_KEY= ») compte comme absente."""
         return value if value and value.get_secret_value() else None
 
     @field_validator("stripe_secret_key")
     @classmethod
     def test_mode_only(cls, value: SecretStr | None) -> SecretStr | None:
+        """Refuse une clé Stripe de production : seul le mode test est permis."""
         # Projet de cours aux données fictives : une vraie carte ne doit jamais être débitée.
         if value and not value.get_secret_value().startswith(("sk_test_", "rk_test_")):
             raise ValueError("STRIPE_SECRET_KEY doit être une clé de test (sk_test_ ou rk_test_)")
@@ -86,6 +89,7 @@ class Settings(BaseSettings):
     @field_validator("stripe_publishable_key")
     @classmethod
     def public_test_key_only(cls, value: str | None) -> str | None:
+        """Refuse une clé publique Stripe de production (pk_live_)."""
         if not value:
             return None
         if not value.startswith("pk_test_"):
@@ -95,6 +99,7 @@ class Settings(BaseSettings):
     @field_validator("encryption_key", "encryption_key_previous")
     @classmethod
     def check_key(cls, value: SecretStr | None) -> SecretStr | None:
+        """Vérifie le format de la clé de chiffrement dès le démarrage."""
         if value is None or not value.get_secret_value():
             return None
         parse_key(value.get_secret_value())
@@ -103,6 +108,7 @@ class Settings(BaseSettings):
     @field_validator("cors_origins")
     @classmethod
     def check_origins(cls, value: list[str]) -> list[str]:
+        """Refuse « * » et retire la barre oblique finale de chaque origine CORS."""
         # « * » laisserait n'importe quel site appeler l'API avec le témoin de connexion.
         if "*" in value:
             raise ValueError("CORS_ORIGINS doit nommer chaque origine")
@@ -110,6 +116,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def require_production_key(self) -> "Settings":
+        """En production, refuse de démarrer sans ENCRYPTION_KEY."""
         # Sans clé, l'API démarrerait puis échouerait à chaque donnée chiffrée (code QR du
         # personnel, contact d'urgence, notes cliniques). Mieux vaut refuser le démarrage :
         # l'hébergeur garde alors l'ancienne version en ligne.
@@ -119,11 +126,13 @@ class Settings(BaseSettings):
 
     @property
     def trusted_origins(self) -> set[str]:
+        """Origines acceptées pour l'en-tête Origin : CORS_ORIGINS plus l'adresse du site."""
         return {*self.cors_origins, self.public_web_url.rstrip("/")}
 
     @field_validator("database_url", "migration_database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str | None) -> str | None:
+        """Ajoute le nom du pilote psycopg à une URL PostgreSQL qui n'en a pas."""
         # Neon fournit une URL « postgresql:// » ; SQLAlchemy a besoin du nom du pilote.
         if value and value.startswith("postgresql://"):
             return value.replace("postgresql://", "postgresql+psycopg://", 1)
@@ -131,6 +140,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def check_previous_key(self) -> "Settings":
+        """Pendant une rotation, l'ancienne clé doit accompagner une nouvelle clé, différente."""
         previous = self.encryption_key_previous
         if previous is None:
             return self
@@ -143,4 +153,7 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    """Configuration lue une seule fois, puis gardée en cache (lru_cache). Les tests vident le
+    cache avec get_settings.cache_clear().
+    """
     return Settings()

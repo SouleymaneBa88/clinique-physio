@@ -1,3 +1,10 @@
+/**
+ * Séance et note SOAP (B-CLN-02 à B-CLN-04), adresse /espace-therapeute/patients/:patientId/rendez-
+ * vous/:appointmentId. Routes : /therapist/appointments/{id}/complete et /notes,
+ * /therapist/notes/{id} et /sign (api/app/routers/therapist.py, services/clinical_notes.py). Une
+ * note signée ne change plus : on ajoute un addenda, nouvelle version de la note.
+ */
+
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -116,6 +123,10 @@ function SessionStatus({ patientId, visit }) {
   );
 }
 
+/**
+ * Les versions signées de la note, puis l'éditeur : ouvert s'il y a un brouillon, s'il n'y a encore
+ * rien, ou pour un addenda.
+ */
 function Notes({ patientId, visit }) {
   const { t } = useTranslation();
   const notes = useAppointmentNotes(visit.id);
@@ -163,6 +174,7 @@ function Notes({ patientId, visit }) {
   );
 }
 
+/** Une version signée, lue à l'ouverture (chaque lecture est tracée par l'API). */
 function SignedNote({ summary }) {
   const { t, i18n } = useTranslation();
   const note = useNote(summary.id);
@@ -384,6 +396,7 @@ function NoteEditor({ patientId, appointmentId, draftId, addendum, onSigned }) {
   );
 }
 
+/** Refus de l'API traduit, sous la note. */
 function ErrorLine({ error }) {
   const { t } = useTranslation();
   if (!error) return null;

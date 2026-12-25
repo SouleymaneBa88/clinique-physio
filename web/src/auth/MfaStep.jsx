@@ -1,3 +1,8 @@
+/**
+ * Étape de vérification en deux étapes après le mot de passe (B-AUTH-04). Routes : POST
+ * /auth/mfa/setup (première fois : code QR) et /auth/mfa/verify (api/app/routers/mfa.py).
+ */
+
 import { QRCodeSVG } from 'qrcode.react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +19,10 @@ export default function MfaStep() {
   return account.mfa_configured ? <CodeForm /> : <Setup />;
 }
 
+/**
+ * Première configuration : demande un secret à l'API et affiche le code QR à lire avec
+ * l'application d'authentification.
+ */
 function Setup() {
   const { t } = useTranslation();
   const [setup, setSetup] = useState(null);
@@ -73,6 +82,10 @@ function Setup() {
   );
 }
 
+/**
+ * Formulaire du code à 6 chiffres ; action vaut verify (connexion) ou disable (retrait). Recharge
+ * le compte après un code accepté.
+ */
 export function CodeForm({ action = 'verify', submitLabel }) {
   const { t } = useTranslation();
   const { reload } = useAuth();

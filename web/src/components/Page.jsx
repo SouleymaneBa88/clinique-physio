@@ -1,3 +1,5 @@
+/** Gabarit d'une page de contenu et hook du titre (onglet et focus pour les lecteurs d'écran). */
+
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 

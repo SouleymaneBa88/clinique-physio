@@ -2,6 +2,8 @@
 
 Appliqué avant l'envoi au modèle et avant l'enregistrement : courriels, téléphones,
 numéros d'assurance maladie, codes postaux et noms annoncés (« je m'appelle… »).
+
+Appelé par assistant.py avant l'appel au modèle et avant l'enregistrement du message.
 """
 
 import re
@@ -45,6 +47,9 @@ NOT_NAMES = {
 
 
 def redact(text: str) -> str:
+    """Remplace courriel, numéro d'assurance maladie, téléphone, code postal et nom annoncé par
+    une étiquette entre crochets.
+    """
     text = EMAIL.sub("[courriel]", text)
     text = HEALTH_CARD.sub("[assurance maladie]", text)
     text = PHONE.sub("[téléphone]", text)
@@ -53,6 +58,9 @@ def redact(text: str) -> str:
 
 
 def replace_name(match: re.Match) -> str:
+    """Masque le nom après « je m'appelle… », sauf si le mot qui suit n'est pas un nom (« je suis
+    inquiet »).
+    """
     words = match.group(2).split()
     if words[0] in NOT_NAMES:
         return match.group(0)

@@ -1,3 +1,8 @@
+/**
+ * Programme d'exercices du patient (B-EXE-03). Adresse /compte/programme. Routes : GET /me/program,
+ * POST /me/program/logs et sa suppression (api/app/routers/me.py, services/programs.py).
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -17,6 +22,7 @@ export default function ProgramPage() {
   return <PatientArea title={t('portal.program.title')}>{() => <ProgramContent />}</PatientArea>;
 }
 
+/** Semaine en cours et thérapeute, puis un exercice par ligne. Sans programme, un message. */
 function ProgramContent() {
   const { t, i18n } = useTranslation();
   const program = useProgram();
@@ -72,6 +78,10 @@ function ProgramContent() {
   );
 }
 
+/**
+ * Un exercice : séries, répétitions, fois cette semaine ; « Fait » avec une douleur facultative de
+ * 0 à 10. Une séance cochée sur cette page peut être annulée.
+ */
 function ProgramItem({ item, started, logId, onLogged }) {
   const { t, i18n } = useTranslation();
   const log = useLogSession();

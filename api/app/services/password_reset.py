@@ -1,4 +1,9 @@
-"""Mot de passe oublié : lien à usage unique, puis nouveau mot de passe."""
+"""Mot de passe oublié : lien à usage unique, puis nouveau mot de passe.
+
+Appelé par : POST /auth/forgot-password et /auth/reset-password. Côté web :
+web/src/pages/EmailRequestPage.jsx et NewPasswordPage.jsx. Un nouveau mot de passe révoque toutes
+les sessions du compte.
+"""
 
 from datetime import UTC, datetime
 
@@ -19,6 +24,7 @@ class WeakPasswordError(AppError):
     code = "weak_password"
 
     def __init__(self, message: str) -> None:
+        """message : la règle de mot de passe qui n'est pas respectée."""
         self.message = message
 
 

@@ -15,6 +15,8 @@ TOLERANCE_SECONDS = 300
 
 
 class InvalidSignatureError(AppError):
+    """L'en-tête Stripe-Signature manque, est mal formé, trop vieux ou faux."""
+
     status_code = 400
     code = "invalid_signature"
     message = "Signature du webhook invalide"

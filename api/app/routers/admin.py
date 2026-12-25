@@ -1,5 +1,11 @@
 """Routes de l'administration (/admin) : services, salles, personnel, rapports, journal
-d'audit, vie privée, incidents et base de connaissances."""
+d'audit, vie privée, incidents et base de connaissances.
+
+Fonctionnalités : B-ADM-01 à B-ADM-06. Côté web : web/src/pages/admin/* et les fonctions de
+web/src/api/admin.js, reports.js, privacy.js et knowledge.js. Chaque route exige le rôle admin et
+une session validée par la MFA ; la logique vit dans app/services (admin, reports, privacy,
+incidents, knowledge_admin, care).
+"""
 
 import uuid
 from collections.abc import Callable
@@ -46,6 +52,9 @@ router = APIRouter(
 def assign(
     therapist_id: uuid.UUID, patient_id: uuid.UUID, session: DbSession, actor: CurrentActor
 ) -> None:
+    """Confie un patient à un thérapeute (relation de soins) : le thérapeute peut ensuite ouvrir
+    son dossier.
+    """
     care.assign(session, actor, therapist_id, patient_id)
 
 
@@ -66,11 +75,13 @@ def unassign(
 
 @router.get("/services", summary="Lister tous les services, désactivés compris")
 def list_services(session: DbSession) -> list[AdminService]:
+    """Tous les services, désactivés compris, pour la page Services de l'administration."""
     return admin.list_services(session)
 
 
 @router.post("/services", status_code=status.HTTP_201_CREATED, summary="Créer un service")
 def create_service(data: ServiceInput, session: DbSession, actor: CurrentActor) -> AdminService:
+    """Crée un service ; le dépôt ne peut pas dépasser le prix."""
     return admin.create_service(session, actor, data)
 
 
@@ -93,6 +104,7 @@ def remove_service(service_id: uuid.UUID, session: DbSession, actor: CurrentActo
 
 @router.get("/rooms", summary="Lister toutes les salles, désactivées comprises")
 def list_rooms(session: DbSession) -> list[AdminRoom]:
+    """Toutes les salles, désactivées comprises."""
     return admin.list_rooms(session)
 
 
@@ -106,6 +118,7 @@ def create_room(data: RoomInput, session: DbSession, actor: CurrentActor) -> Adm
 def update_room(
     room_id: uuid.UUID, data: RoomInput, session: DbSession, actor: CurrentActor
 ) -> AdminRoom:
+    """Renomme, désactive ou réactive une salle."""
     return admin.update_room(session, actor, room_id, data)
 
 
@@ -120,6 +133,7 @@ def remove_room(room_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> 
 
 @router.get("/staff", summary="Lister les comptes du personnel")
 def list_staff(session: DbSession) -> list[StaffMember]:
+    """Comptes du personnel (thérapeutes, accueil, administrateurs) avec leur état."""
     return admin.list_staff(session)
 
 
@@ -165,6 +179,9 @@ def resend_invitation(
     send: Sender,
     tasks: BackgroundTasks,
 ) -> None:
+    """Renvoie le courriel d'invitation d'un membre du personnel qui n'a pas encore choisi son
+    mot de passe.
+    """
     tasks.add_task(send, admin.resend_invitation(session, actor, user_id))
 
 
@@ -230,6 +247,7 @@ def read_alerts(
 
 @router.get("/audit/actions", summary="Lister les actions présentes dans le journal")
 def read_actions(session: DbSession) -> AuditActions:
+    """Noms des actions présentes dans le journal d'audit, pour le filtre de la page Journal."""
     return AuditActions(actions=reports.audit_actions(session))
 
 
@@ -286,6 +304,7 @@ def create_incident(data: IncidentInput, session: DbSession, actor: CurrentActor
 def update_incident(
     incident_id: uuid.UUID, data: IncidentInput, session: DbSession, actor: CurrentActor
 ) -> IncidentEntry:
+    """Complète une entrée du registre des incidents ; une entrée n'est jamais supprimée."""
     return incidents.update_incident(session, actor, incident_id, data)
 
 

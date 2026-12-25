@@ -1,3 +1,8 @@
+/**
+ * Gabarit des pages publiques et de l'espace patient : en-tête, contenu, pied de page et assistant.
+ * Les espaces du personnel utilisent TherapistArea.jsx à la place. Routes déclarées dans App.jsx.
+ */
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -32,6 +37,10 @@ export default function Layout({ bare = false }) {
   );
 }
 
+/**
+ * En-tête : logo, menu (repliable sur mobile, Échap ferme), langue FR / EN, et connexion ou accès
+ * au compte selon la session.
+ */
 function Header() {
   const { t, i18n } = useTranslation();
   const { status, account, logOut } = useAuth();
@@ -131,6 +140,9 @@ function Header() {
   );
 }
 
+/**
+ * Pied de page : adresse, téléphone, heures d'ouverture, liens et état de l'API (ServiceStatus).
+ */
 function Footer() {
   const { t } = useTranslation();
   const { pathname } = useLocation();

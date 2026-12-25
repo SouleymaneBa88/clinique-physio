@@ -21,15 +21,19 @@ EMAIL_LIMIT = parse("3/hour")
 
 
 class TooManyRequestsError(AppError):
+    """429 avec l'en-tête Retry-After."""
+
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     code = "too_many_requests"
     message = "Trop de tentatives, réessayez plus tard"
 
     def __init__(self, retry_after: int) -> None:
+        """retry_after : secondes avant le prochain essai permis."""
         self.headers = {"Retry-After": str(retry_after)}
 
 
 def hit(limit: RateLimitItem, *key: str) -> None:
+    """Compte un essai pour cette clé ; lève TooManyRequestsError si la limite est atteinte."""
     if not limiter.hit(limit, *key):
         reset = limiter.get_window_stats(limit, *key).reset_time
         raise TooManyRequestsError(max(1, math.ceil(reset - time.time())))
@@ -49,11 +53,15 @@ class RateLimit:
     """
 
     def __init__(self, name: str, per_client: str, per_peer: str) -> None:
+        """name : nom de la limite ; per_client : limite par visiteur (X-Forwarded-For) ;
+        per_peer : limite par machine connectée. Format « 10/minute ».
+        """
         self.name = name
         self.per_client = parse(per_client)
         self.per_peer = parse(per_peer)
 
     def __call__(self, request: Request) -> None:
+        """Dépendance de route : compte l'essai par machine connectée, puis par visiteur."""
         hit(self.per_peer, self.name, "peer", network(peer_address(request)))
         hit(self.per_client, self.name, "client", network(client_address(request)))
 
@@ -79,6 +87,7 @@ def client_address(request: Request) -> str:
 
 
 def valid_address(value: str | None) -> str | None:
+    """Adresse IP normalisée, ou None si la valeur n'en est pas une."""
     try:
         return str(ipaddress.ip_address((value or "").strip()))
     except ValueError:

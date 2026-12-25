@@ -1,3 +1,8 @@
+/**
+ * Registre des incidents (B-ADM-05), adresse /administration/incidents. Routes : GET, POST et PUT
+ * /admin/incidents (api/app/routers/admin.py, services/incidents.py), via api/privacy.js.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -20,6 +25,7 @@ function toInput(iso) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+/** Valeur d'un champ « date et heure » vers un instant ISO ; null si le champ est vide. */
 function fromInput(value) {
   return value ? new Date(value).toISOString() : null;
 }
@@ -145,6 +151,10 @@ export default function IncidentsPage() {
   );
 }
 
+/**
+ * Un incident : risque, dates, catégories touchées, mesures et avis envoyés ; « Compléter » ouvre
+ * le formulaire.
+ */
 function IncidentItem({ incident, onEdit }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -214,6 +224,9 @@ function IncidentItem({ incident, onEdit }) {
   );
 }
 
+/**
+ * Consigner un incident ou le compléter (avis à la Commission et aux personnes, mesures prises).
+ */
 function IncidentForm({ incident, onCancel, onSaved }) {
   const { t } = useTranslation();
   const changes = useIncidentChanges();
@@ -320,7 +333,9 @@ function IncidentForm({ incident, onCancel, onSaved }) {
           {CATEGORIES.map((category) => (
             <label
               key={category}
-              className={values.data_categories.includes(category) ? 'chip is-set' : 'chip'}
+              className={
+                values.data_categories.includes(category) ? 'incident-chip is-set' : 'incident-chip'
+              }
             >
               <input
                 type="checkbox"

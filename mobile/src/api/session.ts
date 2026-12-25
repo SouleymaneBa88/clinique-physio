@@ -46,6 +46,10 @@ export class ApiError extends Error {
 const TIMEOUT_MS = 90_000;
 const PAGE_SIZE = 50;
 
+/**
+ * Code d'erreur stable de l'API (detail.code) ; « invalid_input » pour une saisie refusée,
+ * « unknown » sinon.
+ */
 async function readErrorCode(response: Response): Promise<string> {
   try {
     const { detail } = await response.json();
@@ -56,6 +60,16 @@ async function readErrorCode(response: Response): Promise<string> {
   }
 }
 
+/**
+ * Client de l'API pour le mobile (mêmes routes que le web, sous /api/v1).
+ *
+ * Jetons (ADR 0002) : le jeton d'accès reste en mémoire ; le jeton de renouvellement est gardé dans
+ * le coffre (TokenStore). Sur un 401, la session renouvelle une seule fois (POST /auth/refresh)
+ * puis rejoue la requête ; un renouvellement refusé efface le coffre et lève « not_authenticated ».
+ *
+ * Routes : /auth/login (client_app « mobile »), /auth/me, /auth/mfa/verify, /me/appointments et
+ * /auth/logout (api/app/routers/auth.py, mfa.py et me.py).
+ */
 export function createSession(baseUrl: string | undefined, store: TokenStore) {
   let accessToken: string | null = null;
   let renewal: Promise<void> | null = null;
@@ -83,16 +97,22 @@ export function createSession(baseUrl: string | undefined, store: TokenStore) {
     }
   }
 
+  /** Garde les nouveaux jetons : l'accès en mémoire, le renouvellement dans le coffre. */
   async function keep(tokens: Tokens) {
     accessToken = tokens.access_token;
     await store.write(tokens.refresh_token);
   }
 
+  /** Oublie les deux jetons. */
   async function forget() {
     accessToken = null;
     await store.clear();
   }
 
+  /**
+   * Échange le jeton de renouvellement contre de nouveaux jetons (rotation : l'ancien ne sert
+   * plus).
+   */
   async function renew() {
     const refreshToken = await store.read();
     if (!refreshToken) {
@@ -117,6 +137,10 @@ export function createSession(baseUrl: string | undefined, store: TokenStore) {
     return renewal;
   }
 
+  /**
+   * Requête authentifiée : renouvelle d'abord s'il n'y a pas de jeton d'accès, puis une fois sur un
+   * 401.
+   */
   async function request(method: string, path: string, body?: object): Promise<Response> {
     if (!accessToken) {
       await renewOnce();

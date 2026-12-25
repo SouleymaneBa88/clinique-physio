@@ -12,6 +12,9 @@ MAX_DOCUMENT_BYTES = 512 * 1024
 
 
 def body_limit(path: str) -> int:
+    """Taille maximale du corps en octets pour ce chemin : plus grande pour le téléversement d'un
+    document de l'assistant.
+    """
     return MAX_DOCUMENT_BYTES if path.startswith(DOCUMENT_PATH) else MAX_BODY_BYTES
 
 
@@ -19,9 +22,11 @@ class BodyLimitMiddleware:
     """Refuse un corps trop gros avant de le garder entier en mémoire."""
 
     def __init__(self, app: ASGIApp) -> None:
+        """Enveloppe l'application ASGI suivante."""
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Lit le corps en entier avant la route et répond 413 dès que la limite est dépassée."""
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
@@ -42,6 +47,7 @@ class BodyLimitMiddleware:
                 return
 
         async def replay() -> Message:
+            """Rend à la route les morceaux du corps déjà lus, puis la suite de la requête."""
             return messages.pop(0) if messages else await receive()
 
         await self.app(scope, replay, send)

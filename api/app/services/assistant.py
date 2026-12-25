@@ -2,6 +2,10 @@
 
 Ce module ne lit que la base de connaissances et les conversations : jamais un compte,
 un patient, un rendez-vous ou une note.
+
+Appelé par : POST /chat/messages et /chat/feedback (app/routers/chat.py). Côté web :
+web/src/components/ChatWidget.jsx. Voir aussi safety.py (urgences), redaction.py (masquage) et
+knowledge.py (ingestion).
 """
 
 import logging
@@ -76,6 +80,8 @@ class ChatMessageNotFoundError(NotFoundError):
 
 @dataclass(frozen=True)
 class Passage:
+    """Fragment de document retrouvé pour une question, avec sa similarité cosinus."""
+
     document_id: str
     title: str
     content: str
@@ -84,6 +90,10 @@ class Passage:
 
 @dataclass(frozen=True)
 class Reply:
+    """Réponse renvoyée au widget : conversation, message, genre (answer, refusal, emergency,
+    unknown), langue, texte et sources citées.
+    """
+
     session_id: uuid.UUID
     message_id: uuid.UUID
     kind: str
@@ -160,6 +170,9 @@ def model_answer(
     language: Language,
     history: list[ChatMessage],
 ) -> tuple[str, str, list]:
+    """Cherche les passages, appelle le modèle, puis ne garde que les citations qui viennent des
+    passages fournis.
+    """
     started = time.perf_counter()
     passages = retrieve(session, assistant, question, language)
     logger.info(
@@ -224,6 +237,9 @@ def retrieve(
 
 
 def conversation(history: list[ChatMessage], passages: list[Passage], question: str) -> list:
+    """Messages envoyés à Gemini : l'historique, puis la question précédée des documents entre
+    balises <document>.
+    """
     turns = [
         {"role": "user" if m.role == "user" else "model", "parts": [{"text": m.content}]}
         for m in history
@@ -260,6 +276,7 @@ def open_session(session: Session, session_id: uuid.UUID | None, now: datetime) 
 
 
 def previous_messages(session: Session, session_id: uuid.UUID) -> list[ChatMessage]:
+    """Derniers messages de la conversation (HISTORY_MESSAGES), du plus ancien au plus récent."""
     recent = session.scalars(
         select(ChatMessage)
         .where(ChatMessage.session_id == session_id)

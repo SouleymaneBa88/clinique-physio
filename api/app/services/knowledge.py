@@ -4,6 +4,9 @@ Chaque document de rag/sources est découpé en fragments d'environ 300 à 800 j
 qui se chevauchent un peu, puis vectorisé. La réingestion compare une empreinte :
 un document inchangé ne coûte aucun appel, et deux ingestions de suite ne créent
 aucun doublon.
+
+Appelé par : scripts/ingest_knowledge.py (documents de rag/sources), knowledge_admin.py (documents
+téléversés) et assistant.py (recherche). Tables : kb_documents et document_chunks.
 """
 
 import hashlib
@@ -38,6 +41,8 @@ class InvalidSourceError(ValueError):
 
 @dataclass(frozen=True)
 class Source:
+    """Document de rag/sources : métadonnées de l'en-tête YAML, corps et texte brut."""
+
     path: Path
     meta: dict[str, str]
     body: str
@@ -45,17 +50,24 @@ class Source:
 
     @property
     def title(self) -> str:
+        """Titre du document, cité par l'assistant."""
         return self.meta["title"]
 
 
 @dataclass(frozen=True)
 class Block:
+    """Paragraphe, liste ou tableau, avec le titre de sa section."""
+
     heading: str
     text: str
 
 
 @dataclass(frozen=True)
 class Chunk:
+    """Fragment prêt à vectoriser : position, titres de section, texte et nombre de jetons
+    estimé.
+    """
+
     position: int
     headings: tuple[str, ...]
     content: str
@@ -63,11 +75,16 @@ class Chunk:
 
     @property
     def heading(self) -> str:
+        """Titres de section du fragment, séparés par « / »."""
         return " / ".join(self.headings)
 
 
 @dataclass
 class IngestReport:
+    """Bilan d'une ingestion : documents ajoutés, modifiés, inchangés et retirés, et nombre de
+    fragments.
+    """
+
     added: list[str] = field(default_factory=list)
     updated: list[str] = field(default_factory=list)
     unchanged: list[str] = field(default_factory=list)
@@ -76,10 +93,12 @@ class IngestReport:
 
 
 def estimate_tokens(text: str) -> int:
+    """Estimation du nombre de jetons, à 1,3 par mot, sans appeler le fournisseur."""
     return math.ceil(len(text.split()) * TOKENS_PER_WORD)
 
 
 def read_source(path: Path) -> Source:
+    """Lit un fichier .md de rag/sources et son en-tête de métadonnées entre « --- »."""
     raw = path.read_text(encoding="utf-8")
     match = re.match(r"---\n(.*?)\n---\n(.*)", raw, re.DOTALL)
     if not match:
@@ -101,6 +120,7 @@ def read_source(path: Path) -> Source:
 
 
 def load_sources(root: Path = SOURCES) -> list[Source]:
+    """Tous les documents de rag/sources ; refuse deux documents de même identifiant."""
     sources = [read_source(path) for path in sorted(root.glob("*/*.md"))]
     seen = set()
     for source in sources:
@@ -180,6 +200,7 @@ def chunk_source(source: Source) -> list[Chunk]:
 
 
 def render(position: int, group: list[Block]) -> Chunk:
+    """Assemble des blocs en un fragment, en répétant le titre de section quand il change."""
     lines, headings = [], []
     for block in group:
         if not headings or headings[-1] != block.heading:
@@ -196,6 +217,9 @@ def embedding_text(source: Source, chunk: Chunk) -> str:
 
 
 def content_hash(source: Source, model: str) -> str:
+    """Empreinte du document, du modèle d'embeddings, de la dimension et de la version du
+    découpage : si l'un change, le document est réindexé.
+    """
     signature = f"{model}\n{EMBEDDING_DIMENSIONS}\n{CHUNKER_VERSION}\n{source.raw}"
     return hashlib.sha256(signature.encode()).hexdigest()
 

@@ -20,11 +20,15 @@ def new_token() -> str:
 
 
 def hash_token(token: str) -> str:
+    """Empreinte SHA-256 d'un jeton aléatoire, seule forme gardée en base."""
     # SHA-256 suffit : contrairement à un mot de passe, le jeton est déjà aléatoire.
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def new_access_token(user_id: uuid.UUID, session_id: uuid.UUID) -> str:
+    """JWT d'accès de 10 minutes : compte (sub) et session (sid), sans rôle ni donnée
+    personnelle.
+    """
     now = datetime.now(UTC)
     claims = {
         "sub": str(user_id),

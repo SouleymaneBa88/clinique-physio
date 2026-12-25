@@ -7,6 +7,10 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Clinique.Core.ViewModels;
 
+/// <summary>
+/// Horaire de la clinique pour l'accueil (B-FRD-01) : rendez-vous d'un jour, jour précédent ou suivant,
+/// retour à aujourd'hui.
+/// </summary>
 public partial class ScheduleViewModel(IApiClient api, ClinicClock clock, Action onSessionEnded)
     : FormViewModel
 {

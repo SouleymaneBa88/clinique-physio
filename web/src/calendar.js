@@ -1,3 +1,5 @@
+/** Ajout d'un rendez-vous à l'agenda du patient : fichier .ics produit dans la page. */
+
 import { saveFile } from './download.js';
 import { CLINIC } from './clinic.js';
 

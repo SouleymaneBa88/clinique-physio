@@ -1,3 +1,8 @@
+/**
+ * Personnel (B-ADM-01), adresse /administration/personnel. Routes : /admin/staff et
+ * /admin/staff/{id}/invitation (api/app/routers/admin.py, services/admin.py), via api/admin.js.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -87,6 +92,10 @@ export default function StaffListPage() {
   );
 }
 
+/**
+ * Tableau des comptes : nom, rôle, état, MFA, dernière connexion ; « Modifier » et « Renvoyer
+ * l'invitation ».
+ */
 function StaffTable({ list, onEdit, onInvite }) {
   const { t, i18n } = useTranslation();
   const day = (instant) => (instant ? formatDate(clinicDay(instant), i18n.language) : '—');
@@ -156,6 +165,10 @@ function StaffTable({ list, onEdit, onInvite }) {
   );
 }
 
+/**
+ * Créer ou modifier un compte : identité, rôle, langue et état. Le rôle d'un thérapeute, et son
+ * propre rôle, sont verrouillés ; on ne peut pas désactiver son propre compte.
+ */
 function MemberForm({ member, onCancel, onSaved }) {
   const { t } = useTranslation();
   const { account } = useAuth();
@@ -330,6 +343,10 @@ function MemberForm({ member, onCancel, onSaved }) {
   );
 }
 
+/**
+ * Profil d'un thérapeute : profession, numéro de permis, langues, présentation FR / EN, spécialités
+ * et services offerts.
+ */
 function TherapistFields({ profile, setText, toggle, specialties, setSpecialties }) {
   const { t, i18n } = useTranslation();
   const services = useAdminServices();

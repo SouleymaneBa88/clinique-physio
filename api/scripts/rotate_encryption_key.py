@@ -29,6 +29,8 @@ BATCH = 200
 
 @dataclass(frozen=True)
 class EncryptedField:
+    """Colonne chiffrée à rechiffrer, avec la fonction qui donne son contexte de chiffrement."""
+
     model: type
     column: str
     context: Callable[[object], str]
@@ -45,12 +47,17 @@ FIELDS = [
 
 @dataclass
 class Report:
+    """Bilan : valeurs rechiffrées, déjà à la nouvelle clé, et illisibles."""
+
     rewritten: int = 0
     current: int = 0
     unreadable: list[str] = field(default_factory=list)
 
 
 def rotate(session: Session, write: bool = True) -> Report:
+    """Relit chaque valeur chiffrée par lots et la réécrit avec la clé actuelle ; write=False
+    compte seulement.
+    """
     report = Report()
     for item in FIELDS:
         column = getattr(item.model, item.column)
@@ -89,6 +96,9 @@ def rotate(session: Session, write: bool = True) -> Report:
 
 
 def main() -> None:
+    """Point d'entrée : python -m scripts.rotate_encryption_key [--check]. Demande confirmation
+    avant d'écrire.
+    """
     parser = argparse.ArgumentParser(description="Rechiffre les données avec la clé actuelle.")
     parser.add_argument("--check", action="store_true", help="compter sans rien écrire")
     args = parser.parse_args()

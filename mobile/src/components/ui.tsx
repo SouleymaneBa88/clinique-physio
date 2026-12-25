@@ -1,3 +1,5 @@
+/** Petits composants communs de l'application mobile : titre, bouton, champ, erreur et attente. */
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,6 +14,7 @@ import {
 
 import { colors } from '../theme';
 
+/** Titre d'écran, annoncé comme titre aux lecteurs d'écran. */
 export function Title({ children }: { children: string }) {
   return (
     <Text accessibilityRole="header" style={styles.title}>
@@ -28,6 +31,7 @@ type ButtonProps = {
   secondary?: boolean;
 };
 
+/** Bouton principal ou secondaire ; `busy` affiche une roue et bloque le bouton. */
 export function Button({ label, onPress, busy, disabled, secondary }: ButtonProps) {
   const off = Boolean(busy || disabled);
   return (
@@ -48,6 +52,7 @@ export function Button({ label, onPress, busy, disabled, secondary }: ButtonProp
   );
 }
 
+/** Champ de saisie avec son étiquette. */
 export function Field({ label, ...input }: { label: string } & TextInputProps) {
   return (
     <View style={styles.field}>
@@ -57,6 +62,7 @@ export function Field({ label, ...input }: { label: string } & TextInputProps) {
   );
 }
 
+/** Message d'erreur traduit depuis un code de l'API ; annoncé aussitôt aux lecteurs d'écran. */
 export function ErrorMessage({ code }: { code: string | null }) {
   const { t } = useTranslation();
   if (!code) {
@@ -71,6 +77,7 @@ export function ErrorMessage({ code }: { code: string | null }) {
 
 const WAKING_AFTER_MS = 5000;
 
+/** Indicateur d'attente ; après 5 s, explique que le serveur se réveille. */
 export function Loading() {
   const { t } = useTranslation();
   const [slow, setSlow] = useState(false);

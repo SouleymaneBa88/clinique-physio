@@ -1,3 +1,9 @@
+/**
+ * Toutes les routes du site, regroupées par espace : public, identité (gabarit sans menu), patient
+ * (/compte), thérapeute (/espace-therapeute) et administration (/administration). L'accès réel est
+ * vérifié par l'API ; les espaces du personnel redirigent seulement un rôle qui ne convient pas.
+ */
+
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
@@ -35,6 +41,7 @@ import SchedulePage from './pages/therapist/SchedulePage.jsx';
 import SessionPage from './pages/therapist/SessionPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 
+/** Table des routes. Les adresses sont en français. */
 export default function App() {
   return (
     <Routes>

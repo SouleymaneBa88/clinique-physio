@@ -1,3 +1,5 @@
+/** Liste publique des thérapeutes (B-AVL-05), adresse /therapeutes ; GET /therapists. */
+
 import { useTranslation } from 'react-i18next';
 
 import { useTherapists } from '../api/catalogue.js';

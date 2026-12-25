@@ -12,4 +12,5 @@ def clinic_datetime(day: date, at: time) -> datetime:
 
 
 def clinic_today() -> date:
+    """Date du jour à Montréal, quel que soit le fuseau du serveur (Render est en UTC)."""
     return datetime.now(CLINIC_TIMEZONE).date()

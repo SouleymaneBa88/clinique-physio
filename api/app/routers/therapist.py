@@ -1,5 +1,11 @@
 """Routes du thérapeute (/therapist) : horaire, disponibilités, patients suivis, notes
-cliniques et programmes d'exercices."""
+cliniques et programmes d'exercices.
+
+Fonctionnalités : B-AVL-02 (disponibilités), B-CLN-01 à B-CLN-04 (patients, dossier, notes),
+B-EXE-01 à B-EXE-04 (exercices, programmes, adhésion). Côté web : web/src/api/therapist.js, utilisé
+par les pages de web/src/pages/therapist/. Toutes les routes exigent le rôle therapist et la MFA ;
+l'accès à un patient passe par la relation de soins (app/services/care.py).
+"""
 
 import uuid
 from datetime import timedelta
@@ -126,6 +132,7 @@ def read_patient(patient_id: uuid.UUID, session: DbSession, actor: CurrentActor)
 
 @router.get("/availability", summary="Lire son horaire et ses absences à venir")
 def read_availability(session: DbSession, actor: CurrentActor) -> AvailabilityResponse:
+    """Horaire hebdomadaire du thérapeute connecté et ses absences à venir."""
     rules, absences = availability.read_availability(session, actor.user_id)
     return AvailabilityResponse(
         periods=[WeeklyPeriod.model_validate(rule) for rule in rules],
@@ -158,6 +165,7 @@ def add_absence(data: AbsenceRequest, session: DbSession, actor: CurrentActor) -
     summary="Supprimer une de ses absences",
 )
 def remove_absence(absence_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> None:
+    """Supprime une de ses absences à venir."""
     availability.remove_absence(session, actor, absence_id)
 
 
@@ -208,6 +216,7 @@ def read_note(note_id: uuid.UUID, session: DbSession, actor: CurrentActor) -> No
 def update_note(
     note_id: uuid.UUID, data: NoteUpdate, session: DbSession, actor: CurrentActor
 ) -> Note:
+    """Remplace le contenu de son brouillon de note ; une note signée est figée."""
     note = clinical_notes.update_draft(session, actor, note_id, data.content)
     return note_body(note, care.get_therapist(session, actor.user_id), data.content)
 
@@ -252,6 +261,9 @@ def list_programs(patient_id: uuid.UUID, session: DbSession, actor: CurrentActor
 
 
 def program_bodies(session, rows) -> list[Program]:
+    """Programmes d'un patient avec leurs exercices, leurs consignes et l'adhésion semaine par
+    semaine.
+    """
     items = programs.program_items(session, [program.id for program, _ in rows])
     return [program_body(program, author, items[program.id]) for program, author in rows]
 
@@ -284,6 +296,9 @@ def program_body(program: ProgramRecord, author: Therapist, items: list) -> Prog
 
 
 def summary_fields(note: ClinicalNote, author: Therapist) -> dict:
+    """Champs communs d'une note, sans son contenu : auteur, version, note corrigée (addenda),
+    dates de création et de signature.
+    """
     return {
         "id": note.id,
         "appointment_id": note.appointment_id,
@@ -297,10 +312,12 @@ def summary_fields(note: ClinicalNote, author: Therapist) -> dict:
 
 
 def note_body(note: ClinicalNote, author: Therapist, content) -> Note:
+    """Note complète, contenu SOAP déchiffré compris."""
     return Note(**summary_fields(note, author), content=content)
 
 
 def absence_fields(absence: AvailabilityException) -> dict:
+    """Champs d'une absence : début, fin et motif."""
     return {
         "id": absence.id,
         "start": absence.during.lower,
