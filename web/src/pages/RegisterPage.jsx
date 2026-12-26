@@ -125,7 +125,7 @@ function RegisterFields({ error, draft }) {
 
       <fieldset className="segmented-field">
         <legend>{t('register.language')}</legend>
-        <div className="segmented">
+        <div className="language-choice">
           {['fr', 'en'].map((code) => (
             <label key={code} lang={code}>
               <input
