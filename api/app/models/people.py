@@ -12,6 +12,10 @@ from app.models.types import CreatedAt, UserFk, UuidPk
 
 
 class Patient(Base):
+    """Profil du patient lié à un compte : identité, téléphone et contact d'urgence chiffré
+    (AES-256-GCM).
+    """
+
     __tablename__ = "patients"
 
     id: Mapped[UuidPk]
@@ -25,6 +29,10 @@ class Patient(Base):
 
 
 class Therapist(Base):
+    """Profil public du thérapeute : profession, numéro de permis (imprimé sur les reçus),
+    spécialités, langues et biographie.
+    """
+
     __tablename__ = "therapists"
     __table_args__ = (
         CheckConstraint(

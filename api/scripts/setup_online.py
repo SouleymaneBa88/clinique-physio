@@ -26,16 +26,20 @@ OUTPUT = Path(__file__).resolve().parent.parent / ".env.render"
 
 
 class SetupError(Exception):
+    """Arrêt prévu du script, avec un message pour la personne qui l'exécute."""
+
     pass
 
 
 def connect(url: URL) -> psycopg.Connection:
+    """Connexion psycopg directe avec l'URL du propriétaire de la base."""
     return psycopg.connect(
         url.set(drivername="postgresql").render_as_string(hide_password=False), connect_timeout=15
     )
 
 
 def account_exists(owner: URL, account: str = API_ACCOUNT) -> bool:
+    """Vrai si le compte PostgreSQL de l'API existe déjà."""
     with connect(owner) as db:
         query = "SELECT 1 FROM pg_roles WHERE rolname = %s"
         return db.execute(query, [account]).fetchone() is not None
@@ -78,6 +82,9 @@ def check_account(api: URL) -> None:
 
 
 def write_urls(api: URL, owner: URL, path: Path = OUTPUT) -> None:
+    """Écrit DATABASE_URL et MIGRATION_DATABASE_URL dans api/.env.render, lisible par le seul
+    utilisateur.
+    """
     path.unlink(missing_ok=True)
     # Lisible par le seul utilisateur de la machine, dès la création.
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
@@ -86,6 +93,7 @@ def write_urls(api: URL, owner: URL, path: Path = OUTPUT) -> None:
 
 
 def read_owner_url() -> URL:
+    """Demande l'URL du propriétaire sans l'afficher et vérifie qu'elle est complète."""
     text = getpass("URL du propriétaire, copiée de Neon (rien ne s'affiche) : ").strip()
     try:
         url = make_url(text)
@@ -100,6 +108,9 @@ def read_owner_url() -> URL:
 
 
 def read_demo_password() -> str | None:
+    """Demande deux fois le mot de passe des comptes de démonstration ; None pour sauter cette
+    étape.
+    """
     while True:
         password = getpass("Mot de passe des comptes de démonstration (vide pour sauter) : ")
         if not password:
@@ -113,6 +124,9 @@ def read_demo_password() -> str | None:
 
 
 def main() -> None:
+    """Crée le compte restreint de l'API, écrit les URL pour Render, puis ajoute les données de
+    démonstration si demandé.
+    """
     owner = read_owner_url()
     print(f"Serveur : {owner.host}, base : {owner.database}")
     if account_exists(owner):

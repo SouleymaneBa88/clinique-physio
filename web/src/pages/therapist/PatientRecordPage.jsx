@@ -1,3 +1,10 @@
+/**
+ * Dossier d'un patient (B-CLN-01, B-EXE-04), adresse /espace-therapeute/patients/:patientId.
+ * Routes : GET /therapist/patients/{id}, /appointments et /programs (api/app/routers/therapist.py,
+ * services/patients.py et programs.py). Sans relation de soins, l'API répond 404 (B-AUTH-05,
+ * services/care.py) ; chaque accès est journalisé.
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 
@@ -9,6 +16,7 @@ import Loading from '../../components/Loading.jsx';
 import QueryState from '../../components/QueryState.jsx';
 import { StaffPage } from '../../components/TherapistArea.jsx';
 import { ageOn, capitalize, clinicDay, formatDate, formatTime } from '../../dates.js';
+import AdherenceChart from './AdherenceChart.jsx';
 
 /** Dossier d'un patient suivi : coordonnées, rendez-vous et programmes. */
 export default function PatientRecordPage() {
@@ -60,6 +68,7 @@ export default function PatientRecordPage() {
   );
 }
 
+/** Coordonnées du patient et son contact d'urgence. */
 function Contact({ patient }) {
   const { t, i18n } = useTranslation();
   const contact = patient.emergency_contact;
@@ -89,6 +98,7 @@ function Contact({ patient }) {
   );
 }
 
+/** Ses rendez-vous avec ce thérapeute ; chacun ouvre la séance et sa note. */
 function History({ patientId }) {
   const { t, i18n } = useTranslation();
   const history = usePatientHistory(patientId);
@@ -136,6 +146,10 @@ function History({ patientId }) {
   );
 }
 
+/**
+ * Ses programmes d'exercices, l'adhésion du programme en cours (AdherenceChart) et le lien pour en
+ * attribuer un nouveau.
+ */
 function Programs({ patientId }) {
   const { t, i18n } = useTranslation();
   const programs = usePatientPrograms(patientId);
@@ -198,6 +212,7 @@ function Programs({ patientId }) {
               </ul>
               {/* Texte brut : les consignes ne sont jamais interprétées comme du HTML. */}
               {program.notes && <p className="program-instructions">{program.notes}</p>}
+              <AdherenceChart weeks={program.adherence} />
               {list.length > 1 && (
                 <p className="muted">
                   {t('staff.record.olderPrograms', { count: list.length - 1 })}

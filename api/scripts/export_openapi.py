@@ -17,6 +17,9 @@ TARGET = Path(__file__).resolve().parents[2] / "docs" / "openapi.json"
 
 
 def build_contract() -> dict:
+    """Contrat OpenAPI de l'application, plus les routes prévues (scripts/planned_routes.py)
+    marquées x-status: planned.
+    """
     contract = json.loads(json.dumps(app.openapi()))
     for method, path, summary, access, release in PLANNED_ROUTES:
         operation = {
@@ -37,6 +40,7 @@ def build_contract() -> dict:
 
 
 def render() -> str:
+    """Contrat en JSON indenté, tel qu'il est écrit dans docs/openapi.json."""
     return json.dumps(build_contract(), ensure_ascii=False, indent=2) + "\n"
 
 

@@ -1,3 +1,5 @@
+/** Petits morceaux communs aux formulaires de l'administration. */
+
 import { useTranslation } from 'react-i18next';
 
 /** Montant saisi en dollars (« 95 », « 95,50 ») vers des cents ; null s'il est illisible. */
@@ -67,6 +69,7 @@ export function TextField({ id, label, multiline, ...props }) {
   );
 }
 
+/** Boutons « Enregistrer » et « Annuler » d'un formulaire. */
 export function FormButtons({ pending, onCancel }) {
   const { t } = useTranslation();
   return (

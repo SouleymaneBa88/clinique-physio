@@ -12,6 +12,10 @@ from app.models.types import CreatedAt, Timestamp, UserFk, UuidPk
 
 
 class Consent(Base):
+    """Consentement donné à l'inscription, avec la version de la politique acceptée et sa date
+    (Loi 25).
+    """
+
     __tablename__ = "consents"
     __table_args__ = (
         CheckConstraint("type IN ('privacy_policy', 'electronic_communications')", name="type"),

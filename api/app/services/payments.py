@@ -5,6 +5,10 @@ Le patient doit payer avant la fin des 10 minutes de la retenue (B-BKG-03). Le r
 n'est confirmé que par Stripe lui-même : son webhook signé (L2-04), ou l'API qui relit le
 paiement chez Stripe. Jamais par le navigateur, qu'un patient pourrait imiter. Un même
 événement reçu deux fois n'est traité qu'une fois.
+
+Appelé par : POST /appointments/{id}/pay (start_payment, resume_payment), POST /payments/webhook
+(handle_event) et patient_changes.py (settle_cancellation). Côté web : web/src/pages/HeldStep.jsx.
+Tables : payments et payment_events.
 """
 
 import logging
@@ -61,6 +65,10 @@ class NotPayableError(ConflictError):
 
 @dataclass(frozen=True)
 class PaymentStart:
+    """Ce que la page de paiement reçoit : état, secret du paiement pour Stripe, clé publique et
+    heure limite.
+    """
+
     status: str
     client_secret: str | None = None
     publishable_key: str | None = None
@@ -180,6 +188,7 @@ def resume_payment(
 def intent_request(
     session: Session, actor: Actor, appointment: Appointment, payment: Payment
 ) -> IntentRequest:
+    """Demande de paiement Stripe pour le dépôt, avec une clé d'idempotence tirée du paiement."""
     language = session.scalar(select(User.language).where(User.id == actor.user_id)) or "fr"
     service = session.get(Service, appointment.service_id)
     return IntentRequest(

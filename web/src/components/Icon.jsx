@@ -57,6 +57,7 @@ const PATHS = {
     'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
 };
 
+/** Une icône de PATHS par son nom ; décorative (aria-hidden), le texte voisin porte le sens. */
 export default function Icon({ name, size = 20, className }) {
   return (
     <svg

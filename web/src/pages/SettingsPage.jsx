@@ -1,3 +1,9 @@
+/**
+ * Paramètres du patient, adresse /compte/parametres : courriel, vérification en deux étapes
+ * (MfaSettings) et demandes Loi 25 (B-ADM-04). Routes : /auth/mfa/* et /me/privacy-requests
+ * (api/privacy.js).
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';

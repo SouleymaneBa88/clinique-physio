@@ -4,6 +4,10 @@ Le patient demande l'accès à ses renseignements, leur suppression ou leur rect
 l'administrateur répond dans les 30 jours. Une suppression efface le compte et les
 coordonnées ; le dossier clinique et les pièces comptables, que la loi oblige à garder,
 sont conservés et la réponse dit pourquoi.
+
+Appelé par : /me/privacy-requests (patient) et /admin/privacy-requests (administrateur). Côté web :
+web/src/pages/SettingsPage.jsx (patient), web/src/pages/admin/PrivacyPage.jsx (administrateur) et
+web/src/api/privacy.js.
 """
 
 import uuid
@@ -115,6 +119,7 @@ class ExportNotFoundError(NotFoundError):
 
 
 def now() -> datetime:
+    """Heure actuelle en UTC ; isolée pour que les tests puissent la fixer."""
     return datetime.now(UTC)
 
 
@@ -122,6 +127,7 @@ def now() -> datetime:
 
 
 def own_patient(session: Session, user_id: uuid.UUID) -> Patient:
+    """Profil patient du compte connecté ; 404 s'il n'en a pas."""
     patient = session.scalar(select(Patient).where(Patient.user_id == user_id))
     if patient is None:
         raise RequestNotFoundError
@@ -160,6 +166,7 @@ def own_requests(session: Session, user_id: uuid.UUID) -> list[PatientPrivacyReq
 
 
 def export_ready(request: PrivacyRequest) -> bool:
+    """Vrai si l'export d'une demande d'accès terminée est encore téléchargeable (30 jours)."""
     return (
         request.type == "access"
         and request.status == "completed"
@@ -169,6 +176,7 @@ def export_ready(request: PrivacyRequest) -> bool:
 
 
 def patient_view(request: PrivacyRequest) -> PatientPrivacyRequest:
+    """Demande telle que le patient la voit, avec son échéance de réponse."""
     return PatientPrivacyRequest(
         id=request.id,
         type=request.type,
@@ -197,6 +205,9 @@ def download_export(session: Session, actor: Actor, request_id: uuid.UUID) -> di
 
 
 def patient_export(session: Session, patient: Patient) -> dict:
+    """Export JSON des renseignements du patient : compte, profil, consentements, rendez-vous,
+    notes cliniques, paiements et programmes d'exercices.
+    """
     user = session.get(User, patient.user_id)
     contact = read_emergency_contact(patient)
     appointments = session.execute(
@@ -338,6 +349,9 @@ class Context:
 
 
 def context(session: Session, patient_id: uuid.UUID) -> Context:
+    """Faits utiles à l'administrateur avant de répondre : rendez-vous à venir, dossier clinique
+    et paiements à conserver.
+    """
     upcoming = session.scalar(
         select(func.count()).where(
             Appointment.patient_id == patient_id,
@@ -382,6 +396,9 @@ def list_requests(session: Session, state: str) -> list[AdminPrivacyRequest]:
 def admin_view(
     session: Session, request: PrivacyRequest, patient: Patient, user: User
 ) -> AdminPrivacyRequest:
+    """Demande telle que l'administrateur la voit : patient, contexte, échéance et personne qui
+    l'a traitée.
+    """
     facts = context(session, patient.id)
     handler = session.get(User, request.handled_by) if request.handled_by else None
     base = patient_view(request)
@@ -451,6 +468,7 @@ def decide(
 
 
 def close(request: PrivacyRequest, status: str, response: str | None) -> None:
+    """Ferme la demande avec son statut et la réponse écrite au patient."""
     request.status = status
     request.response = response
     request.completed_at = now()

@@ -4,6 +4,9 @@ Un reçu est offert pour un rendez-vous terminé. Il porte la clinique, le patie
 thérapeute avec son permis, le service, la date, le prix et chaque paiement réussi, mais
 aucune information clinique. Il est produit à la demande et jamais stocké : son numéro,
 tiré du rendez-vous, reste le même d'un téléchargement à l'autre.
+
+Appelé par : GET /me/receipts/{id}.pdf. Côté web : downloadReceipt dans web/src/api/me.js, depuis la
+page d'un rendez-vous.
 """
 
 import uuid
@@ -112,6 +115,8 @@ class ReceiptNotAvailableError(ConflictError):
 
 @dataclass(frozen=True)
 class Receipt:
+    """Reçu produit : numéro, nom de fichier et contenu PDF."""
+
     number: str
     filename: str
     content: bytes
@@ -166,6 +171,7 @@ def money(cents: int, language: str) -> str:
 
 
 def long_date(moment: datetime | date, language: str) -> str:
+    """Date en toutes lettres : « 1er mars 2027 » ou « March 1, 2027 »."""
     months = TEXTS[language]["months"]
     if language == "fr":
         day = "1er" if moment.day == 1 else str(moment.day)
@@ -174,6 +180,7 @@ def long_date(moment: datetime | date, language: str) -> str:
 
 
 def clock(moment: datetime, language: str) -> str:
+    """Heure à la manière de la langue : « 14 h 05 » ou « 2:05 p.m. »."""
     if language == "fr":
         return f"{moment.hour} h {moment.minute:02d}"
     hour = moment.hour % 12 or 12
@@ -322,6 +329,7 @@ def block(pdf: FPDF, x: float, y: float, width: float, title: str, lines: list[s
 
 
 def heading(pdf: FPDF, title: str) -> None:
+    """Titre de section du reçu, en petites capitales grises."""
     pdf.set_font("Helvetica", "B", 8.5)
     pdf.set_text_color(*MUTED)
     pdf.cell(pdf.epw, 6, title.upper())
@@ -329,12 +337,14 @@ def heading(pdf: FPDF, title: str) -> None:
 
 
 def rule(pdf: FPDF) -> None:
+    """Trait horizontal sur toute la largeur utile."""
     pdf.set_draw_color(*LINE)
     pdf.set_line_width(0.3)
     pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
 
 
 def total(pdf: FPDF, widths: tuple, label: str, amount: str, bold: bool) -> None:
+    """Ligne de total alignée à droite, en gras pour le montant final."""
     pdf.set_x(pdf.l_margin + widths[0])
     pdf.set_font("Helvetica", "B" if bold else "", 12 if bold else 10.5)
     pdf.set_text_color(*INK)

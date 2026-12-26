@@ -1,4 +1,8 @@
-"""Inscription d'un patient, consentements et vérification de son courriel."""
+"""Inscription d'un patient, consentements et vérification de son courriel.
+
+Appelé par : POST /auth/register, /auth/verify-email et /auth/resend-verification. Côté web :
+web/src/pages/RegisterPage.jsx et VerifyEmailPage.jsx.
+"""
 
 from datetime import UTC, datetime
 
@@ -42,6 +46,9 @@ def register_patient(session: Session, data: RegisterRequest) -> Email:
 
 
 def create_patient(session: Session, data: RegisterRequest, password_hash: str) -> Email:
+    """Crée le compte, le profil patient et les consentements, puis renvoie le courriel de
+    vérification.
+    """
     user = User(
         email=data.email, password_hash=password_hash, role="patient", language=data.language
     )
@@ -98,6 +105,7 @@ def restart_registration(
 
 
 def add_consents(session: Session, user: User, data: RegisterRequest) -> None:
+    """Enregistre les consentements donnés, avec la version de la politique de confidentialité."""
     kinds = ["privacy_policy"]
     if data.accept_electronic_communications:
         kinds.append("electronic_communications")
@@ -126,6 +134,7 @@ def resend_verification(session: Session, email: str) -> Email | None:
 
 
 def new_verification(session: Session, user: User) -> Email:
+    """Nouveau lien de vérification du courriel, et le courriel qui le porte."""
     token = create_link_token(session, user, "verify_email")
     return verification_email(user.email, user.language, token)
 

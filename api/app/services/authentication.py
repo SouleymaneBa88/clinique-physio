@@ -1,4 +1,9 @@
-"""Connexion, sessions, rafraîchissement des jetons et blocage après des échecs répétés."""
+"""Connexion, sessions, rafraîchissement des jetons et blocage après des échecs répétés.
+
+Appelé par : app/routers/auth.py (connexion, rafraîchissement, déconnexion) et
+app/routers/dependencies.py (authenticate, à chaque requête). Côté web :
+web/src/auth/AuthProvider.jsx et web/src/api/client.js.
+"""
 
 import uuid
 from dataclasses import dataclass
@@ -30,6 +35,7 @@ class FailedAttemptError(AppError):
     """Mot de passe ou code refusé."""
 
     def __init__(self, notice: Email | None = None) -> None:
+        """notice : courriel à envoyer au titulaire si cet échec vient de bloquer son compte."""
         # Avis au titulaire, quand cet échec vient de bloquer le compte.
         self.notice = notice
 
@@ -46,6 +52,8 @@ class EmailNotVerifiedError(ForbiddenError):
 
 @dataclass(frozen=True)
 class Tokens:
+    """Jetons remis après une connexion ou un rafraîchissement, et l'état de la MFA."""
+
     access: str
     refresh: str
     client_app: str
@@ -56,6 +64,10 @@ class Tokens:
 
 @dataclass(frozen=True)
 class Attempt:
+    """Résultat d'une tentative de connexion : compte trouvé, permis ou non, et blocage avant et
+    après.
+    """
+
     user: User | None
     allowed: bool
     first_lock: bool
@@ -143,6 +155,7 @@ def start_attempt(session: Session, email: str) -> Attempt:
 
 
 def is_locked(user: User) -> bool:
+    """Vrai si le compte est bloqué en ce moment après des échecs répétés."""
     return user.locked_until is not None and user.locked_until > datetime.now(UTC)
 
 
@@ -159,6 +172,7 @@ def add_failure(user: User) -> bool:
 
 
 def clear_failures(user: User) -> None:
+    """Remet à zéro les échecs et lève le blocage après une connexion réussie."""
     user.failed_login_count = 0
     user.locked_until = None
 
@@ -236,6 +250,9 @@ def lock_session(session: Session, token: str, from_cookie: bool) -> AuthSession
 
 
 def is_usable(user: User, auth_session: AuthSession) -> bool:
+    """Session encore valide : compte actif, session ni révoquée ni expirée, et pour le
+    personnel, utilisée il y a moins de 15 minutes.
+    """
     now = datetime.now(UTC)
     if not user.is_active or auth_session.revoked_at or auth_session.expires_at <= now:
         return False
@@ -251,6 +268,7 @@ def first_name(session: Session, user: User) -> str | None:
 
 
 def is_staff(user: User) -> bool:
+    """Vrai pour tout rôle autre que patient : thérapeute, accueil, administrateur."""
     return user.role != "patient"
 
 
@@ -260,6 +278,9 @@ def mfa_required(user: User, auth_session: AuthSession) -> bool:
 
 
 def issue_tokens(session: Session, user: User, auth_session: AuthSession) -> Tokens:
+    """Crée un jeton de rafraîchissement (seule son empreinte est gardée) et le jeton d'accès de
+    la session.
+    """
     token = new_token()
     session.add(RefreshToken(session_id=auth_session.id, token_hash=hash_token(token)))
     return Tokens(
@@ -280,6 +301,7 @@ def record(
     session_id: uuid.UUID | None = None,
     ip: str | None = None,
 ) -> None:
+    """Écrit une action de connexion au journal d'audit (connexion, échec, blocage, déconnexion)."""
     session.add(
         AuditLog(
             actor_id=user_id,

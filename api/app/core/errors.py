@@ -28,12 +28,16 @@ class UnauthorizedError(AppError):
 
 
 class ForbiddenError(AppError):
+    """403 : le rôle de l'utilisateur ne permet pas cette action."""
+
     status_code = status.HTTP_403_FORBIDDEN
     code = "forbidden"
     message = "Accès refusé"
 
 
 class NotFoundError(AppError):
+    """404 : ressource inconnue, ou qu'on ne dit pas exister."""
+
     status_code = status.HTTP_404_NOT_FOUND
     code = "not_found"
     message = "Élément introuvable"
@@ -48,8 +52,13 @@ class ConflictError(AppError):
 
 
 def register_error_handlers(app: FastAPI) -> None:
+    """Branche les réponses d'erreur communes, de la forme {"detail": {"code": ..., "message":
+    ...}} pour une AppError.
+    """
+
     @app.exception_handler(AppError)
     def handle_app_error(_: Request, error: AppError) -> JSONResponse:
+        """Transforme une AppError en réponse JSON avec son statut et son code stable."""
         # Les applications traduisent le code ; le message aide au développement.
         return JSONResponse(
             status_code=error.status_code,
@@ -60,6 +69,7 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     def handle_invalid_input(_: Request, error: RequestValidationError) -> JSONResponse:
+        """422 pour une saisie invalide, sans recopier les valeurs reçues."""
         # La réponse standard recopie les valeurs reçues, dont les mots de passe.
         details = [{key: item[key] for key in ("type", "loc", "msg")} for item in error.errors()]
         return JSONResponse(

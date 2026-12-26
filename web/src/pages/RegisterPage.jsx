@@ -1,3 +1,9 @@
+/**
+ * Inscription d'un patient (B-AUTH-01). Adresse /inscription. Route : POST /auth/register
+ * (api/app/routers/auth.py, services/registration.py). Le compte reste inactif jusqu'au clic dans
+ * le courriel (VerifyEmailPage).
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -30,6 +36,10 @@ const RULES = {
   accept_privacy_policy: (value) => (value === 'on' ? null : 'privacy'),
 };
 
+/**
+ * Envoie seulement les champs attendus par l'API, puis affiche « Vérifiez vos courriels » ; on peut
+ * revenir corriger sans tout retaper.
+ */
 export default function RegisterPage() {
   const { t } = useTranslation();
   // Ce qui a été envoyé : sert à l'écran suivant et à corriger son courriel sans tout retaper.
@@ -78,6 +88,10 @@ export default function RegisterPage() {
   );
 }
 
+/**
+ * Les champs : identité, date de naissance, téléphone, langue, mot de passe, contact d'urgence
+ * facultatif et consentements (Loi 25).
+ */
 function RegisterFields({ error, draft }) {
   const { t, i18n } = useTranslation();
   const [email, setEmail] = useState(draft.email ?? '');

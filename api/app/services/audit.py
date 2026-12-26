@@ -1,5 +1,9 @@
 """Journal d'audit : chaque accès à un dossier et chaque action d'administration y laisse
-une ligne, que personne ne peut modifier ni effacer."""
+une ligne, que personne ne peut modifier ni effacer.
+
+Appelé par presque tous les services : record_access pour un dossier, record pour une action. Lu par
+reports.py (page Journal de l'administration).
+"""
 
 import uuid
 from dataclasses import dataclass

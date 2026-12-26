@@ -29,6 +29,7 @@ public partial class MainViewModel : ObservableObject
         idle.Expired += async (_, _) => await LockAsync();
     }
 
+    /// <summary>Vrai dès que l'écran n'est plus celui de la connexion.</summary>
     public bool IsLoggedIn => Screen is not LoginViewModel;
 
     [RelayCommand]
@@ -42,8 +43,10 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private Task LogOutAsync() => LeaveAsync(null);
 
+    /// <summary>Inactivité : retour à la connexion avec le message « poste verrouillé ».</summary>
     private Task LockAsync() => IsLoggedIn ? LeaveAsync(Strings.Locked) : Task.CompletedTask;
 
+    /// <summary>Déconnexion : l'écran change d'abord, puis la session est révoquée côté serveur.</summary>
     private async Task LeaveAsync(string? message)
     {
         // L'écran change avant l'appel : les noms des patients disparaissent tout de suite.
@@ -60,6 +63,9 @@ public partial class MainViewModel : ObservableObject
 
     private LoginViewModel NewLogin(string? message = null) => new(_api, ContinueAsync) { Error = message };
 
+    /// <summary>
+    /// Après le mot de passe : refuse tout rôle autre que l'accueil, puis passe au code (MFA) ou à l'horaire.
+    /// </summary>
     private async Task ContinueAsync(Tokens tokens)
     {
         var account = await _api.GetAccountAsync();
@@ -85,6 +91,7 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Affiche l'horaire du jour et le charge.</summary>
     private Task ShowScheduleAsync()
     {
         var schedule = new ScheduleViewModel(_api, _clock, EndSession);
@@ -92,6 +99,7 @@ public partial class MainViewModel : ObservableObject
         return schedule.LoadCommand.ExecuteAsync(null);
     }
 
+    /// <summary>Session finie côté serveur : retour à la connexion avec un message.</summary>
     private void EndSession()
     {
         // Une réponse tardive ne doit pas effacer ce que l'agente est en train de saisir.

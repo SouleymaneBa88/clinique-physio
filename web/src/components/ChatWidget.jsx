@@ -1,3 +1,8 @@
+/**
+ * Assistant virtuel du site (RAG-02, RAG-03 et RAG-05). Routes : POST /chat/messages et
+ * /chat/feedback (api/app/routers/chat.py, services/assistant.py). Monté par Layout.jsx.
+ */
+
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -42,6 +47,10 @@ export default function ChatWidget() {
   );
 }
 
+/**
+ * Fenêtre de conversation : envoie la question avec la langue et la session reçue à la première
+ * réponse. Sur une erreur, la question revient dans le champ. Échap ferme.
+ */
 function ChatPanel({ onClose }) {
   const { t, i18n } = useTranslation();
   const titleId = useId();
@@ -195,6 +204,10 @@ function ChatPanel({ onClose }) {
   );
 }
 
+/**
+ * Une réponse : urgence (appeler le 911), réponse avec ses sources, ou « je ne sais pas » avec le
+ * téléphone de la clinique ; puis l'avis et les boutons utile / pas utile.
+ */
 function AssistantTurn({ reply }) {
   const { t } = useTranslation();
 
@@ -261,6 +274,10 @@ function Feedback({ messageId }) {
   );
 }
 
+/**
+ * Message à afficher pour une erreur de l'assistant (indisponible, trop de questions, question
+ * refusée, réseau).
+ */
 function errorText(error, t) {
   if (error.code === 'assistant_unavailable') {
     return t('chat.unavailable', { phone: CLINIC.phone });

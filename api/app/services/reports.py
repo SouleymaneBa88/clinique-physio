@@ -2,6 +2,10 @@
 
 Les rapports ne contiennent aucun nom ni identifiant de patient. Le journal est en lecture
 seule et sans contenu clinique : il dit qui a fait quoi, sur quel dossier, et quand.
+
+Appelé par : /admin/reports/{report}, /admin/audit, /admin/audit/alerts et /admin/audit/actions.
+Côté web : web/src/pages/admin/DashboardPage.jsx, ReportsPage.jsx et AuditPage.jsx, par
+web/src/api/reports.js.
 """
 
 import uuid
@@ -56,6 +60,7 @@ class InvalidPeriodError(AppError):
 
 
 def check_period(start: date, end: date) -> None:
+    """Refuse une période inversée ou plus longue qu'un an (422)."""
     if end < start or (end - start).days >= MAX_DAYS:
         raise InvalidPeriodError
 
@@ -66,6 +71,7 @@ def instants(start: date, end: date) -> tuple[datetime, datetime]:
 
 
 def ratio(part: int, whole: int) -> float | None:
+    """Rapport arrondi à 4 décimales, ou None si le total est nul."""
     return round(part / whole, 4) if whole else None
 
 
@@ -85,6 +91,7 @@ def activity_report(session: Session, actor: Actor, start: date, end: date) -> A
     begins = func.lower(Appointment.during)
 
     def count(*conditions) -> int:
+        """Rendez-vous de la période qui remplissent ces conditions."""
         return session.scalar(
             select(func.count()).where(begins >= since, begins < until, *conditions)
         )
@@ -124,6 +131,7 @@ def activity_report(session: Session, actor: Actor, start: date, end: date) -> A
 def weekly(
     session: Session, start: date, end: date, since: datetime, until: datetime
 ) -> list[WeekCount]:
+    """Rendez-vous réservés par semaine (du lundi), de start à end, semaines vides comprises."""
     starts = session.scalars(
         select(func.lower(Appointment.during)).where(
             func.lower(Appointment.during) >= since,
@@ -255,6 +263,7 @@ def overlap(
 
 
 def revenue(session: Session, since: datetime, until: datetime) -> Revenue:
+    """Paiements réussis de la période, par type (dépôt, solde) et remboursements."""
     totals = dict(
         session.execute(
             select(Payment.type, func.sum(Payment.amount_cents))
@@ -282,6 +291,8 @@ def revenue(session: Session, since: datetime, until: datetime) -> Revenue:
 
 @dataclass(frozen=True)
 class AuditFilters:
+    """Filtres de la page Journal : période, auteur, patient et action."""
+
     start: date
     end: date
     actor_id: uuid.UUID | None = None
@@ -290,6 +301,7 @@ class AuditFilters:
 
 
 def audit_query(filters: AuditFilters) -> Select:
+    """Requête du journal d'audit selon les filtres, avec le courriel et le rôle de l'auteur."""
     since, until = instants(filters.start, filters.end)
     query = select(AuditLog, User.email, User.role).outerjoin(User, User.id == AuditLog.actor_id)
     query = query.where(AuditLog.created_at >= since, AuditLog.created_at < until)
@@ -392,6 +404,9 @@ def bursts(rows: list) -> list[list]:
 
 
 def unusual_rows(session: Session, start: date, end: date) -> set[int]:
+    """Lignes du journal qui font partie d'une rafale d'ouvertures de dossiers (UNUSUAL_RECORDS
+    en UNUSUAL_WINDOW).
+    """
     return {row.id for burst in bursts(record_reads(session, start, end)) for row in burst}
 
 

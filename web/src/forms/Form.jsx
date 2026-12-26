@@ -1,3 +1,8 @@
+/**
+ * Formulaire commun du site : vérifie les règles de forms/rules.js, envoie, affiche l'attente et
+ * traduit les erreurs de l'API.
+ */
+
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

@@ -1,3 +1,10 @@
+/**
+ * Étape 2 de la réservation : paiement du dépôt par Stripe Elements (B-BKG-03, B-BKG-04). Route :
+ * POST /appointments/{id}/pay (api/app/routers/appointments.py, services/payments.py) ; le webhook
+ * Stripe (routers/payments.py) confirme aussi le paiement. Sans STRIPE_SECRET_KEY côté API, la
+ * route répond 503.
+ */
+
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { useEffect, useState } from 'react';

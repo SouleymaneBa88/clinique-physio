@@ -16,6 +16,10 @@ Question = Annotated[
 
 
 class ChatRequest(StrictModel):
+    """Corps de POST /chat/messages : la question, et la conversation à poursuivre s'il y en a
+    une.
+    """
+
     session_id: uuid.UUID | None = Field(
         default=None, description="Vide : nouvelle conversation, conservée 30 jours"
     )
@@ -26,11 +30,15 @@ class ChatRequest(StrictModel):
 
 
 class ChatSource(BaseModel):
+    """Document cité par l'assistant."""
+
     title: str
     document_id: str = Field(description="Identifiant du document dans rag/sources")
 
 
 class ChatReply(BaseModel):
+    """Réponse de l'assistant, ses sources et l'avis qu'il s'agit d'un assistant automatisé."""
+
     session_id: uuid.UUID
     message_id: uuid.UUID = Field(description="À renvoyer avec la rétroaction")
     kind: Literal["answer", "unknown", "refusal", "emergency"]
@@ -41,5 +49,7 @@ class ChatReply(BaseModel):
 
 
 class FeedbackRequest(StrictModel):
+    """Corps de POST /chat/feedback : la réponse notée utile ou non."""
+
     message_id: uuid.UUID
     helpful: bool

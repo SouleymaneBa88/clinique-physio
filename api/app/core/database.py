@@ -26,6 +26,7 @@ class Base(DeclarativeBase):
 
 @lru_cache
 def get_engine() -> Engine:
+    """Moteur SQLAlchemy vers DATABASE_URL (compte clinique_api, aux droits réduits)."""
     # pool_pre_ping rouvre les connexions coupées quand Neon se met en veille.
     return create_engine(
         get_settings().database_url,
@@ -35,5 +36,6 @@ def get_engine() -> Engine:
 
 
 def get_session() -> Iterator[Session]:
+    """Dépendance FastAPI : une session SQLAlchemy par requête, fermée à la fin."""
     with Session(get_engine()) as session:
         yield session

@@ -1,3 +1,9 @@
+/**
+ * Demande d'un lien par courriel (B-AUTH-01, B-AUTH-03). Adresses /renvoyer-le-lien (POST
+ * /auth/resend-verification) et /mot-de-passe-oublie (POST /auth/forgot-password), dans
+ * api/app/routers/auth.py. La réponse est la même que l'adresse existe ou non.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

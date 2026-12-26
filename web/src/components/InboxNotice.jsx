@@ -1,3 +1,8 @@
+/**
+ * Écran « Vérifiez vos courriels », après l'inscription (B-AUTH-01) ou une demande de lien (mot de
+ * passe oublié, B-AUTH-03).
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 

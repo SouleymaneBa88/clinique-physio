@@ -1,3 +1,9 @@
+/**
+ * Report d'un rendez-vous par le patient (B-BKG-06). Adresse /compte/rendez-
+ * vous/:appointmentId/reporter. Routes : GET /availability et POST /appointments/{id}/reschedule
+ * (api/app/routers/appointments.py, services/patient_changes.py).
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -35,6 +41,10 @@ export default function ReschedulePage() {
   );
 }
 
+/**
+ * Charge le rendez-vous ; s'il ne se change plus (moins de 24 h ou état final), le dit au lieu
+ * d'offrir des plages.
+ */
 function Reschedule() {
   const { t } = useTranslation();
   const { appointmentId } = useParams();
@@ -65,6 +75,10 @@ function Reschedule() {
   );
 }
 
+/**
+ * Choix de la nouvelle plage : même service, thérapeute modifiable, semaine, jour et heure. Après
+ * le report, retour au détail du rendez-vous.
+ */
 function SlotChooser({ appointment, back }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();

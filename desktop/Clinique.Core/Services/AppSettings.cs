@@ -2,8 +2,12 @@ using System.Text.Json;
 
 namespace Clinique.Core.Services;
 
+/// <summary>Réglages lus dans appsettings.json, à côté de l'exécutable : l'adresse de l'API.</summary>
 public sealed record AppSettings(Uri ApiBaseUrl)
 {
+    /// <summary>
+    /// Lit les réglages ; refuse une adresse absente, relative, ou sans HTTPS (sauf localhost).
+    /// </summary>
     public static AppSettings Parse(string json)
     {
         var settings = JsonSerializer.Deserialize<AppSettings>(json);

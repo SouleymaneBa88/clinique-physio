@@ -1,4 +1,8 @@
-"""Routes des paiements (/payments) : événements de Stripe reçus par le webhook signé."""
+"""Routes des paiements (/payments) : événements de Stripe reçus par le webhook signé.
+
+Fonctionnalité : B-BKG-04. Le webhook est la seule preuve d'un paiement : il fait passer le rendez-
+vous de pending_payment à confirmed (app/services/payments.py, ADR 0012).
+"""
 
 import json
 from typing import Annotated
@@ -17,6 +21,8 @@ router = APIRouter(prefix="/payments", tags=["Paiements"])
 
 
 class WebhookUnavailableError(AppError):
+    """503 : aucun secret de webhook configuré, l'événement ne peut pas être vérifié."""
+
     status_code = 503
     code = "webhook_unavailable"
     message = "Le webhook de paiement n'est pas configuré"

@@ -12,9 +12,11 @@ import { Problem } from './shared.jsx';
  * chiffres clés, semaines, occupation, alerte, lignes du journal, périodes et filtres.
  */
 
+/** Code de langue des formats Intl (« fr-CA », « en-CA »). */
 const locale = (language) => `${language}-CA`;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Taux (0 à 1) en pourcentage ; une décimale sous 10 %, « — » sans valeur. */
 export function formatRate(rate, language) {
   if (rate === null || rate === undefined) return '—';
   return new Intl.NumberFormat(locale(language), {
@@ -79,6 +81,7 @@ export function Loadable({ query, height = 160, children }) {
   return children(query.data);
 }
 
+/** Écart signé pour un chiffre clé : « +3 », « −2 » ou « ±0 ». */
 function signed(change) {
   if (change > 0) return `+${change}`;
   if (change < 0) return `−${Math.abs(change)}`;
@@ -130,6 +133,7 @@ export function Kpis({ report, compared }) {
   );
 }
 
+/** Quatre cases grises pendant la lecture des chiffres clés. */
 export function KpisSkeleton() {
   return (
     <ul className="admin-kpis" aria-busy="true">
@@ -140,10 +144,10 @@ export function KpisSkeleton() {
   );
 }
 
-/** Barres des rendez-vous par semaine ; la semaine en cours est foncée. */
 /** Au-delà de 13 semaines (un trimestre), les barres seraient trop étroites : on passe au mois. */
 export const MAX_WEEK_BARS = 13;
 
+/** Vrai quand la période compte trop de semaines pour une barre chacune. */
 export function byMonth(weeks) {
   return weeks.length > MAX_WEEK_BARS;
 }

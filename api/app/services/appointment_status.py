@@ -4,6 +4,9 @@ held → pending_payment → confirmed → checked_in → completed, plus les an
 l'absence et l'expiration. Chaque changement passe par change_status. PostgreSQL
 refuse aussi toute autre transition et écrit l'historique avec son auteur
 (migration 0006).
+
+Appelé par : appointments.py, booking.py, payments.py, patient_changes.py, desk.py et
+clinical_notes.py. Ne jamais changer Appointment.status ailleurs.
 """
 
 import uuid
@@ -72,6 +75,9 @@ def change_status(
 
 
 def check_creation(status: str, role: str) -> None:
+    """Vérifie qu'un rendez-vous peut naître dans cet état avec ce rôle : held pour le patient,
+    confirmed pour le personnel (réservation au téléphone).
+    """
     if status not in INITIAL:
         raise InvalidTransitionError
     if role not in INITIAL[status]:

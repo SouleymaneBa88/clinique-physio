@@ -16,14 +16,17 @@ class SecurityHeadersMiddleware:
     """Ajoute les en-têtes de sécurité, sans écraser ceux qu'une route a choisis."""
 
     def __init__(self, app: ASGIApp) -> None:
+        """Enveloppe l'application ASGI suivante."""
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Fait passer la réponse par send_with_headers."""
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
 
         async def send_with_headers(message: Message) -> None:
+            """Ajoute les en-têtes manquants au début de la réponse."""
             if message["type"] == "http.response.start":
                 headers = MutableHeaders(scope=message)
                 for name, value in SECURITY_HEADERS.items():

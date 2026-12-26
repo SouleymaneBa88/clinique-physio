@@ -1,3 +1,9 @@
+/**
+ * Journal d'audit (B-ADM-03), adresse /administration/journal. Routes : GET /admin/audit,
+ * /admin/audit/alerts et /admin/audit/actions (api/app/routers/admin.py, services/reports.py), via
+ * api/reports.js.
+ */
+
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
@@ -19,6 +25,7 @@ import {
 const PAGE_SIZE = 25;
 const FILTERS = ['from', 'to', 'actor_id', 'patient_id', 'action'];
 
+/** Filtres lus dans l'adresse ; sans période, les 7 derniers jours. */
 function readFilters(search) {
   const [, week] = auditPresets();
   const filters = { from: week.from, to: week.to };
@@ -109,6 +116,9 @@ export default function AuditPage() {
   );
 }
 
+/**
+ * Les lignes trouvées, avec « x à y sur z » et la pagination quand tout ne tient pas sur une page.
+ */
 function Results({ page, onPage }) {
   const { t } = useTranslation();
   if (page.total === 0) return <p className="glass-empty">{t('admin.audit.empty')}</p>;

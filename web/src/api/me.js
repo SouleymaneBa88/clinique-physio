@@ -1,3 +1,10 @@
+/**
+ * Appels du patient sur ses propres données : rendez-vous, reçus, programme d'exercices, report et
+ * annulation. Routes : /me/* et /appointments/{id}/cancel|reschedule (api/app/routers/me.py et
+ * appointments.py). Utilisé par PortalPage, AppointmentsPage, ProgramPage, ReschedulePage et
+ * components/AppointmentChange.jsx.
+ */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { saveFile } from '../download.js';
@@ -6,6 +13,7 @@ import { api } from './client.js';
 // Identifiants de l'API : rien d'autre ne part dans une adresse.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Vrai pour un identifiant UUID : seule forme acceptée dans une adresse de l'API. */
 export function isId(value) {
   return typeof value === 'string' && UUID.test(value);
 }

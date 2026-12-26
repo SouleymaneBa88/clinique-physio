@@ -1,3 +1,8 @@
+/**
+ * Adresse /compte : aiguille selon le rôle. Le patient voit PortalPage ; le personnel voit ses
+ * réglages et un lien vers son espace. Sans session, renvoie à /connexion.
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
 

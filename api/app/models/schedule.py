@@ -29,6 +29,7 @@ AWAITING_PAYMENT_STATUSES = ("held", "pending_payment")
 
 
 def sql_list(values: tuple[str, ...]) -> str:
+    """Liste SQL entre apostrophes, pour les contraintes CHECK des statuts."""
     return ", ".join(f"'{value}'" for value in values)
 
 
@@ -41,6 +42,10 @@ def valid_period(column: str) -> str:
 
 
 class Service(Base):
+    """Soin offert : nom en deux langues, durée (30, 45 ou 60 min), prix et dépôt en cents.
+    Désactivé plutôt que supprimé une fois réservé.
+    """
+
     __tablename__ = "services"
     __table_args__ = (
         CheckConstraint("duration_min IN (30, 45, 60)", name="duration_min"),
@@ -61,6 +66,8 @@ class Service(Base):
 
 
 class TherapistService(Base):
+    """Services qu'un thérapeute offre (table d'association)."""
+
     __tablename__ = "therapist_services"
 
     therapist_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("therapists.id"), primary_key=True)
@@ -98,6 +105,8 @@ class AvailabilityException(Base):
 
 
 class Room(Base):
+    """Salle de traitement. Désactivée plutôt que supprimée une fois réservée."""
+
     __tablename__ = "rooms"
 
     id: Mapped[UuidPk]
@@ -106,6 +115,14 @@ class Room(Base):
 
 
 class Appointment(Base):
+    """Rendez-vous : patient, thérapeute, service, salle facultative et période (during,
+    tstzrange en UTC).
+
+    Deux contraintes d'exclusion empêchent qu'un même thérapeute ou une même salle ait deux
+    rendez-vous actifs qui se chevauchent (ADR 0001). Le prix et le dépôt sont copiés du
+    service au moment de réserver. hold_expires_at borne la retenue et le paiement.
+    """
+
     __tablename__ = "appointments"
     __table_args__ = (
         CheckConstraint(f"status IN ({sql_list(APPOINTMENT_STATUSES)})", name="status"),
@@ -151,6 +168,10 @@ class Appointment(Base):
 
 
 class AppointmentStatusHistory(Base):
+    """Historique des changements d'état d'un rendez-vous, écrit par un déclencheur avec l'auteur
+    du changement (ADR 0009).
+    """
+
     __tablename__ = "appointment_status_history"
     __table_args__ = (
         CheckConstraint(f"from_status IN ({sql_list(APPOINTMENT_STATUSES)})", name="from_status"),

@@ -3,6 +3,9 @@
 Rien de ce qui a servi n'est supprimé : un service ou une salle déjà réservés sont
 désactivés, et un compte du personnel n'est jamais effacé, car le journal d'audit et les
 dossiers y renvoient. Chaque changement est journalisé, rôles compris.
+
+Appelé par : app/routers/admin.py (/admin/services, /admin/rooms, /admin/staff). Côté web :
+web/src/pages/admin/ServicesPage.jsx, RoomsPage.jsx et StaffListPage.jsx.
 """
 
 import uuid
@@ -146,6 +149,7 @@ def remove_service(session: Session, actor: Actor, service_id: uuid.UUID) -> str
 
 
 def locked_service(session: Session, service_id: uuid.UUID) -> Service:
+    """Service verrouillé pour la mise à jour (SELECT … FOR UPDATE) ; 404 s'il n'existe pas."""
     service = session.scalar(select(Service).where(Service.id == service_id).with_for_update())
     if service is None:
         raise ServiceNotFoundError
@@ -153,10 +157,12 @@ def locked_service(session: Session, service_id: uuid.UUID) -> Service:
 
 
 def service_in_use(session: Session, service_id: uuid.UUID) -> bool:
+    """Vrai si au moins un rendez-vous, même passé, renvoie à ce service."""
     return bool(session.scalar(select(exists().where(Appointment.service_id == service_id))))
 
 
 def admin_service(service: Service, in_use: bool) -> AdminService:
+    """Service tel que l'administration le voit, avec l'indicateur « déjà utilisé »."""
     fields = {f: getattr(service, f) for f in AdminService.model_fields if f != "in_use"}
     return AdminService(**fields, in_use=in_use)
 
@@ -213,6 +219,7 @@ def remove_room(session: Session, actor: Actor, room_id: uuid.UUID) -> str:
 
 
 def save_room(session: Session, room: Room) -> None:
+    """Enregistre une salle ; un nom déjà pris devient RoomNameTakenError (409)."""
     try:
         with session.begin_nested():
             session.add(room)
@@ -222,6 +229,7 @@ def save_room(session: Session, room: Room) -> None:
 
 
 def locked_room(session: Session, room_id: uuid.UUID) -> Room:
+    """Salle verrouillée pour la mise à jour ; 404 si elle n'existe pas."""
     room = session.scalar(select(Room).where(Room.id == room_id).with_for_update())
     if room is None:
         raise RoomNotFoundError
@@ -229,10 +237,12 @@ def locked_room(session: Session, room_id: uuid.UUID) -> Room:
 
 
 def room_in_use(session: Session, room_id: uuid.UUID) -> bool:
+    """Vrai si au moins un rendez-vous a été placé dans cette salle."""
     return bool(session.scalar(select(exists().where(Appointment.room_id == room_id))))
 
 
 def admin_room(room: Room, in_use: bool) -> AdminRoom:
+    """Salle telle que l'administration la voit, avec l'indicateur « déjà utilisée »."""
     fields = {f: getattr(room, f) for f in AdminRoom.model_fields if f != "in_use"}
     return AdminRoom(**fields, in_use=in_use)
 
@@ -323,6 +333,9 @@ def resend_invitation(session: Session, actor: Actor, user_id: uuid.UUID) -> Ema
 
 
 def invitation(session: Session, user: User) -> Email:
+    """Courriel d'invitation : un lien pour choisir son mot de passe, valable
+    INVITATION_LIFETIME.
+    """
     token = create_link_token(session, user, "reset_password", lifetime=INVITATION_LIFETIME)
     return staff_invitation_email(user.email, user.language, token)
 
@@ -339,6 +352,7 @@ def revoke_access(session: Session, user: User) -> None:
 
 
 def profile_fields(data: TherapistProfileInput) -> dict:
+    """Champs du profil de thérapeute à enregistrer, sans la liste des services."""
     return data.model_dump(exclude={"service_ids"})
 
 
@@ -360,6 +374,9 @@ def save_profile(session: Session, therapist: Therapist, service_ids: list[uuid.
 
 
 def locked_staff(session: Session, user_id: uuid.UUID) -> User:
+    """Compte du personnel verrouillé pour la mise à jour ; 404 pour un patient ou un compte
+    inconnu.
+    """
     user = session.scalar(
         select(User).where(User.id == user_id, User.role.in_(STAFF_ROLES)).with_for_update()
     )
@@ -369,10 +386,14 @@ def locked_staff(session: Session, user_id: uuid.UUID) -> User:
 
 
 def therapist_of(session: Session, user_id: uuid.UUID) -> Therapist | None:
+    """Profil de thérapeute lié à ce compte, ou None."""
     return session.scalar(select(Therapist).where(Therapist.user_id == user_id))
 
 
 def staff_member(session: Session, user: User) -> StaffMember:
+    """Compte du personnel avec, pour un thérapeute, son profil, ses services et ses rendez-vous
+    à venir.
+    """
     therapist = therapist_of(session, user.id)
     profile, upcoming = None, 0
     if therapist is not None:

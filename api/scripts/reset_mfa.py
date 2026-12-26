@@ -18,6 +18,9 @@ from app.services.mfa import remove_mfa
 
 
 def reset_mfa(session: Session, email: str) -> bool:
+    """Retire la MFA du compte et ferme ses sessions ; faux si le courriel est inconnu. À
+    utiliser après avoir vérifié l'identité de la personne.
+    """
     user = session.scalar(select(User).where(func.lower(User.email) == email.lower()))
     if user is None:
         return False

@@ -3,6 +3,9 @@
 Les documents de rag/sources restent gérés dans Git : ils sont seulement affichés ici.
 Un document téléversé est vérifié (texte .md ou .txt, taille, aucun numéro d'assurance
 maladie), découpé et vectorisé comme les autres, puis utilisé tout de suite par l'agent.
+
+Appelé par : app/routers/admin.py (/admin/knowledge). Côté web :
+web/src/pages/admin/KnowledgePage.jsx et web/src/api/knowledge.js.
 """
 
 import re
@@ -122,6 +125,7 @@ def words(document: KbDocument, tokens: int) -> int:
 
 
 def feedback(session: Session, since: datetime) -> FeedbackSummary:
+    """Avis reçus depuis cette date : réponses données, « je ne sais pas », utiles et pas utiles."""
     row = session.execute(
         text(
             """
@@ -154,6 +158,7 @@ def clean_body(content: str) -> str:
 
 
 def check_unique(session: Session, data: KnowledgeUpload, document_id: uuid.UUID | None = None):
+    """Refuse un titre déjà pris dans la même langue (409)."""
     query = select(KbDocument.id).where(
         func.lower(KbDocument.title) == data.title.lower(), KbDocument.language == data.language
     )
@@ -164,6 +169,7 @@ def check_unique(session: Session, data: KnowledgeUpload, document_id: uuid.UUID
 
 
 def fill(document: KbDocument, data: KnowledgeUpload, body: str, actor: Actor) -> None:
+    """Copie les champs téléversés dans le document, avec l'auteur et la date du jour."""
     document.title = data.title
     document.language = data.language
     document.category = CATEGORY_NAMES[data.language][data.category]
@@ -222,6 +228,9 @@ def remove_document(session: Session, actor: Actor, document_id: uuid.UUID) -> N
 
 
 def editable(session: Session, document_id: uuid.UUID) -> KbDocument:
+    """Document téléversé depuis l'administration ; ceux de rag/sources se changent dans Git, pas
+    ici.
+    """
     document = session.get(KbDocument, document_id)
     if document is None:
         raise KnowledgeDocumentNotFoundError
@@ -231,4 +240,5 @@ def editable(session: Session, document_id: uuid.UUID) -> KbDocument:
 
 
 def find(session: Session, document_id: uuid.UUID) -> KnowledgeDocument:
+    """Document tel que la page l'affiche, après un ajout ou un remplacement."""
     return next(doc for doc in overview(session).documents if doc.id == document_id)

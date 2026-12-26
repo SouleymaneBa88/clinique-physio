@@ -38,8 +38,10 @@ public static class Strings
     public static string ColumnRoom => Get(nameof(ColumnRoom));
     public static string ColumnStatus => Get(nameof(ColumnStatus));
 
+    /// <summary>Libellé traduit d'un état de rendez-vous (Status_confirmed, …).</summary>
     public static string Status(string status) => Get($"Status_{status}");
 
+    /// <summary>Message traduit d'un code d'erreur de l'API ; celui de Error_unknown à défaut.</summary>
     public static string Error(string code) =>
         Manager.GetString($"Error_{code}") ?? Get("Error_unknown");
 

@@ -164,46 +164,60 @@ PRIVACY_DELETED = {
 
 
 def build(texts: dict[str, tuple[str, str]], to: str, language: str, path: str) -> Email:
+    """Courriel dans la langue du compte, avec le lien vers la page du site et la signature."""
     subject, body = texts[language]
     link = f"{get_settings().public_web_url.rstrip('/')}{path}"
     return Email(to=to, subject=subject, body=body.format(link=link) + SIGNATURE)
 
 
 def verification_email(to: str, language: str, token: str) -> Email:
+    """Lien de vérification du courriel après l'inscription."""
     # Après « # », le jeton n'est envoyé à aucun serveur et n'apparaît dans aucun journal.
     return build(VERIFY, to, language, f"/verifier-courriel#jeton={token}")
 
 
 def already_registered_email(to: str, language: str) -> Email:
+    """Envoyé à la place d'une inscription en double : la page d'inscription ne révèle pas qu'un
+    compte existe.
+    """
     return build(ALREADY_REGISTERED, to, language, "/connexion")
 
 
 def account_locked_email(to: str, language: str) -> Email:
+    """Avise le titulaire que son compte vient d'être bloqué après des échecs répétés."""
     return build(ACCOUNT_LOCKED, to, language, "/connexion")
 
 
 def reset_password_email(to: str, language: str, token: str) -> Email:
+    """Lien pour choisir un nouveau mot de passe."""
     return build(RESET_PASSWORD, to, language, f"/nouveau-mot-de-passe#jeton={token}")
 
 
 def staff_invitation_email(to: str, language: str, token: str) -> Email:
+    """Invitation d'un membre du personnel : même page que le nouveau mot de passe."""
     return build(STAFF_INVITATION, to, language, f"/nouveau-mot-de-passe#jeton={token}")
 
 
 def password_changed_email(to: str, language: str) -> Email:
+    """Avise que le mot de passe a changé, avec un lien si ce n'était pas le titulaire."""
     return build(PASSWORD_CHANGED, to, language, "/mot-de-passe-oublie")
 
 
 def mfa_email(to: str, language: str, enabled: bool) -> Email:
+    """Avise que la vérification en deux étapes a été activée ou retirée."""
     return build(MFA_ENABLED if enabled else MFA_DISABLED, to, language, "/mot-de-passe-oublie")
 
 
 def privacy_answer_email(to: str, language: str, refused: bool) -> Email:
+    """Avise le patient que sa demande liée à la vie privée a reçu une réponse."""
     return build(
         PRIVACY_REFUSED if refused else PRIVACY_COMPLETED, to, language, "/compte/parametres"
     )
 
 
 def privacy_deleted_email(to: str, language: str, kept: str) -> Email:
+    """Dernier courriel après une suppression : ce qui a été effacé et ce que la loi oblige à
+    garder.
+    """
     subject, body = PRIVACY_DELETED[language]
     return Email(to=to, subject=subject, body=body.format(link=kept) + SIGNATURE)

@@ -1,3 +1,9 @@
+/**
+ * Attribuer un programme d'exercices (B-EXE-02), adresse /espace-
+ * therapeute/patients/:patientId/programme. Routes : GET /therapist/exercises, GET et POST
+ * /therapist/patients/{id}/programs (api/app/routers/therapist.py, services/programs.py).
+ */
+
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -91,12 +97,18 @@ function startingValues(previous, library) {
   };
 }
 
+/** Texte d'un champ vers un entier ; NaN s'il ne contient pas que des chiffres. */
 const whole = (text) => (/^\d+$/.test(text) ? Number(text) : NaN);
+/** Vrai si le texte est un entier entre les deux bornes comprises. */
 const within = (text, [low, high]) => {
   const value = whole(text);
   return value >= low && value <= high;
 };
 
+/**
+ * Le formulaire : dates, fréquence, exercices choisis et leur dose. Tout est vérifié avant l'envoi
+ * avec les limites de l'API ; ensuite, retour au dossier.
+ */
 function ProgramForm({ patientId, previous, library, recordPath }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -290,6 +302,7 @@ function ProgramForm({ patientId, previous, library, recordPath }) {
   );
 }
 
+/** Un exercice choisi : séries, répétitions et fois par semaine ; monter, descendre ou retirer. */
 function ChosenItem({ item, name, first, last, problem, onChange, onMove, onRemove }) {
   const { t } = useTranslation();
   const id = useId();
@@ -352,6 +365,7 @@ function ChosenItem({ item, name, first, last, problem, onChange, onMove, onRemo
   );
 }
 
+/** Recherche dans la bibliothèque (noms FR et EN) et ajout au programme. */
 function Library({ library, chosen, full, onAdd }) {
   const { t, i18n } = useTranslation();
   const [search, setSearch] = useState('');
@@ -410,6 +424,7 @@ function Library({ library, chosen, full, onAdd }) {
   );
 }
 
+/** Message d'erreur d'un champ ; reste dans la page vide pour garder le lien aria-describedby. */
 function FieldProblem({ id, problem }) {
   if (!problem) return <span id={id} hidden />;
   return (
@@ -420,6 +435,7 @@ function FieldProblem({ id, problem }) {
   );
 }
 
+/** Refus de l'API traduit ; un 422 sans code devient « saisie invalide ». */
 function SubmitError({ error }) {
   const { t } = useTranslation();
   let code = error.code ?? (error.status ? 'unknown' : 'network');

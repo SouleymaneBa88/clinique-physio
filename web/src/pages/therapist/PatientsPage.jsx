@@ -1,3 +1,8 @@
+/**
+ * Patients suivis (B-CLN-01), adresse /espace-therapeute/patients. Route : GET /therapist/patients,
+ * paginée (api/app/routers/therapist.py, services/patients.py).
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -58,6 +63,7 @@ export default function PatientsPage() {
   );
 }
 
+/** Tableau des patients : nom, âge, dernière et prochaine visite ; chaque nom ouvre le dossier. */
 function PatientTable({ patients }) {
   const { t, i18n } = useTranslation();
   const visit = (instant) => (instant ? formatDate(clinicDay(instant), i18n.language) : '—');

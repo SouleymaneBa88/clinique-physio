@@ -35,6 +35,7 @@ FILENAME = re.compile(r"[^/\\\x00]{1,120}\.(md|markdown|txt)", re.IGNORECASE)
 
 
 def check_filename(value: str) -> str:
+    """N'accepte que des fichiers texte .md ou .txt."""
     if not FILENAME.fullmatch(value):
         raise ValueError("Seuls les fichiers texte .md ou .txt sont acceptés")
     return value
@@ -58,6 +59,8 @@ class KnowledgeUpload(StrictModel):
 
 
 class KnowledgeDocument(BaseModel):
+    """Document de l'assistant vu par l'administration : du dépôt (lecture seule) ou téléversé."""
+
     id: uuid.UUID
     source_id: str
     title: str
@@ -79,6 +82,8 @@ class KnowledgeDocument(BaseModel):
 
 
 class FeedbackSummary(BaseModel):
+    """Avis des utilisateurs sur les réponses de l'assistant, sur une période."""
+
     days: int
     answers: int = Field(description="Réponses de l'assistant sur la période")
     unknown: int = Field(description="Réponses « je ne sais pas »")
@@ -87,5 +92,7 @@ class FeedbackSummary(BaseModel):
 
 
 class KnowledgeOverview(BaseModel):
+    """Réponse de GET /admin/knowledge : documents et avis."""
+
     documents: list[KnowledgeDocument]
     feedback: FeedbackSummary

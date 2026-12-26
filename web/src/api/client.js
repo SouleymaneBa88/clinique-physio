@@ -1,9 +1,20 @@
+/**
+ * Client HTTP de tout le site : chaque appel à l'API passe par api(). Il ajoute le jeton d'accès,
+ * renouvelle la session une fois sur un 401 puis rejoue la requête, et transforme une erreur en
+ * ApiError (status, code stable de l'API, champs refusés).
+ *
+ * Jetons (ADR 0002) : le jeton d'accès vit dans une variable de ce module, jamais dans
+ * localStorage ; le jeton de rafraîchissement est un témoin httpOnly que JavaScript ne peut pas
+ * lire. Toutes les adresses commencent par /api/v1, relayé par Vercel vers Render (ADR 0003).
+ */
+
 const BASE_URL = '/api/v1';
 
 // Gardé en mémoire seulement : il disparaît avec la page (décision 0002).
 let accessToken = null;
 let refreshing = null;
 
+/** Garde le jeton d'accès reçu à la connexion ; null l'oublie (déconnexion). */
 export function setAccessToken(token) {
   accessToken = token;
 }
@@ -11,6 +22,10 @@ export function setAccessToken(token) {
 // Prévenu quand la session est finie (témoin expiré ou révoqué) : la page oublie tout.
 let sessionEnded = () => {};
 
+/**
+ * Appelle callback quand la session finit (rafraîchissement refusé). Renvoie la fonction qui annule
+ * l'abonnement.
+ */
 export function onSessionEnd(callback) {
   sessionEnded = callback;
   return () => {
@@ -49,6 +64,10 @@ export function refresh() {
   return refreshing;
 }
 
+/**
+ * Demande un nouveau jeton d'accès avec le témoin. Sur un 401, oublie le jeton et prévient
+ * onSessionEnd.
+ */
 async function renew() {
   const response = await send('/auth/refresh', { method: 'POST' });
   if (response.status === 401) {
@@ -67,6 +86,7 @@ function withLock(task) {
   return navigator.locks ? navigator.locks.request('session', task) : task();
 }
 
+/** Envoie la requête à l'API avec le jeton d'accès et le corps en JSON. */
 function send(path, { method = 'GET', body, signal } = {}) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
@@ -79,12 +99,14 @@ function send(path, { method = 'GET', body, signal } = {}) {
   });
 }
 
+/** Corps JSON d'une réponse réussie, null pour un 204 ; lève ApiError sinon. */
 async function parse(response, raw = false) {
   if (!response.ok) throw new ApiError(response.status, await readDetail(response));
   if (raw) return response;
   return response.status === 204 ? null : response.json();
 }
 
+/** Champ « detail » d'une réponse d'erreur, ou {} si le corps n'est pas du JSON. */
 async function readDetail(response) {
   try {
     return (await response.json()).detail ?? {};

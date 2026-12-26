@@ -3,6 +3,9 @@
 Chaque incident est consigné, même sans risque sérieux, et le registre ne se vide jamais :
 la base refuse toute suppression. Un risque élevé demande d'aviser la Commission d'accès
 à l'information et les personnes concernées ; l'entrée le rappelle tant que ce n'est pas fait.
+
+Appelé par : app/routers/admin.py (/admin/incidents). Côté web :
+web/src/pages/admin/IncidentsPage.jsx.
 """
 
 import uuid
@@ -60,6 +63,9 @@ def update_incident(
 
 
 def entry(incident: Incident, email: str) -> IncidentEntry:
+    """Incident tel que l'administration le voit, avec le courriel de la personne qui l'a
+    consigné.
+    """
     return IncidentEntry(
         id=incident.id,
         occurred_at=incident.occurred_at,

@@ -1,3 +1,5 @@
+/** Indicateur d'attente partagé ; après 4 s, explique que le serveur se réveille. */
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

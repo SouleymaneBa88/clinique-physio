@@ -2,6 +2,7 @@ using Avalonia;
 
 namespace Clinique.Desktop;
 
+/// <summary>Point d'entrée de l'application de bureau.</summary>
 internal static class Program
 {
     [STAThread]

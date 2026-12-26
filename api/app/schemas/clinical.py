@@ -23,17 +23,22 @@ class SoapContent(StrictModel):
 
     @model_validator(mode="after")
     def not_empty(self) -> Self:
+        """Exige au moins une des quatre parties de la note SOAP."""
         if not any((self.subjective, self.objective, self.assessment, self.plan)):
             raise ValueError("Au moins une partie de la note doit être remplie")
         return self
 
 
 class NoteRequest(StrictModel):
+    """Corps de POST /therapist/appointments/{id}/notes ; sign signe la note dès l'écriture."""
+
     content: SoapContent
     sign: bool = Field(default=False, description="Signer tout de suite : la note ne change plus")
 
 
 class NoteUpdate(StrictModel):
+    """Corps de PUT /therapist/notes/{id} : nouveau contenu d'un brouillon."""
+
     content: SoapContent
 
 
@@ -51,4 +56,6 @@ class NoteSummary(BaseModel):
 
 
 class Note(NoteSummary):
+    """Note complète, contenu SOAP déchiffré compris."""
+
     content: SoapContent

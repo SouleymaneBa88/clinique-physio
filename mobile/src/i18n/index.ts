@@ -1,3 +1,8 @@
+/**
+ * Traductions FR / EN de l'application mobile (fr.json, en.json). Le français par défaut ;
+ * l'anglais si le téléphone est en anglais.
+ */
+
 import { getLocales } from 'expo-localization';
 import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';

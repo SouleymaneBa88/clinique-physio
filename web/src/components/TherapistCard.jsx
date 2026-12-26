@@ -1,8 +1,14 @@
+/**
+ * Carte d'un thérapeute (GET /therapists, via api/catalogue.js). Utilisé par HomePage,
+ * TherapistsPage et BookingPage (choix du thérapeute).
+ */
+
 import { useTranslation } from 'react-i18next';
 
 // Fond et forme de chaque portrait, dans l'ordre de la maquette.
 const TONES = ['tone-1', 'tone-2', 'tone-3', 'tone-4'];
 
+/** Initiales du prénom et du nom, en majuscules, pour le portrait. */
 export function initials({ first_name, last_name }) {
   return `${first_name[0] ?? ''}${last_name[0] ?? ''}`.toUpperCase();
 }

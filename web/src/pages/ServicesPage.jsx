@@ -1,3 +1,5 @@
+/** Catalogue public des services (B-AVL-01), adresse /services ; GET /services. */
+
 import { useTranslation } from 'react-i18next';
 
 import Page from '../components/Page.jsx';

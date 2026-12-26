@@ -1,4 +1,10 @@
-"""Routes publiques, à débit limité : services, thérapeutes et plages libres."""
+"""Routes publiques, à débit limité : services, thérapeutes et plages libres.
+
+Fonctionnalités : B-AVL-01 et B-AVL-03. Côté web : web/src/api/catalogue.js (useServices,
+useTherapists, useSlots), utilisé par HomePage, ServicesPage, TherapistsPage, BookingPage et
+ReschedulePage. Logique : app/services/catalogue.py et app/services/availability.py (calcul dans
+slots.py).
+"""
 
 import uuid
 from datetime import date
@@ -20,6 +26,8 @@ MAX_DAYS = 14
 
 
 class InvalidPeriodError(AppError):
+    """422 : période de recherche des plages vide, inversée ou trop longue."""
+
     status_code = 422
     code = "invalid_period"
     message = f"Demandez de 1 à {MAX_DAYS} jours, dans l'ordre"
@@ -33,6 +41,7 @@ router = APIRouter(
 
 @router.get("/services", summary="Lister les services")
 def list_services(session: DbSession, page: Paging) -> Page[ServiceItem]:
+    """Services actifs, avec prix, durée et dépôt, en français et en anglais."""
     items, total = catalogue.list_services(session, page.limit, page.offset)
     return Page[ServiceItem](
         items=[ServiceItem.model_validate(item) for item in items], total=total, **page.model_dump()
@@ -45,6 +54,7 @@ def list_therapists(
     page: Paging,
     service: Annotated[uuid.UUID | None, Query(description="Seulement ceux qui l'offrent")] = None,
 ) -> Page[TherapistItem]:
+    """Thérapeutes actifs, éventuellement limités à ceux qui offrent un service."""
     items, total = catalogue.list_therapists(session, service, page.limit, page.offset)
     return Page[TherapistItem](
         items=[TherapistItem.model_validate(item) for item in items],
@@ -80,4 +90,5 @@ def list_slots(
 
 
 def earliest(day: date) -> date:
+    """Premier jour cherché : jamais avant aujourd'hui à la clinique."""
     return max(day, clinic_today())

@@ -1,6 +1,12 @@
 """Routes du patient sur lui-même (/me) : ses rendez-vous et leurs reçus, son programme
 d'exercices et les séances faites, ses demandes liées à la vie privée et l'export de ses
-données."""
+données.
+
+Fonctionnalités : B-BKG-05 et B-BKG-10 (rendez-vous, reçus), B-EXE-03 (programme), B-ADM-04 (vie
+privée, côté patient). Côté web : web/src/api/me.js et web/src/api/privacy.js, utilisés par
+PortalPage, AppointmentsPage, ProgramPage et SettingsPage. Côté mobile : AppointmentsScreen. Toutes
+les routes exigent le rôle patient et ne renvoient que ses propres données.
+"""
 
 import uuid
 from datetime import UTC, datetime
@@ -30,6 +36,7 @@ def list_appointments(
         Literal["upcoming", "past"], Query(description="À venir ou passés")
     ] = "upcoming",
 ) -> Page[PatientAppointment]:
+    """Rendez-vous du patient connecté, à venir ou passés, paginés."""
     rows, total = schedule.patient_appointments(
         session, user.id, period == "past", page.limit, page.offset
     )
@@ -139,11 +146,15 @@ def log_session(
     summary="Décocher une séance d'exercices",
 )
 def remove_log(log_id: uuid.UUID, session: DbSession, user: CurrentUser) -> None:
+    """Décoche une séance d'exercices que le patient avait marquée faite."""
     programs.remove_log(session, user.id, log_id)
 
 
 @router.get("/privacy-requests", summary="Lister ses demandes liées à la vie privée")
 def list_privacy_requests(session: DbSession, user: CurrentUser) -> list[PatientPrivacyRequest]:
+    """Demandes du patient liées à la vie privée (accès, rectification, suppression) et leur
+    réponse.
+    """
     return privacy.own_requests(session, user.id)
 
 
@@ -180,6 +191,9 @@ def download_export(request_id: uuid.UUID, session: DbSession, actor: CurrentAct
 
 
 def appointment_body(appointment, therapist, service, paid_cents) -> PatientAppointment:
+    """Rendez-vous tel que le patient le voit : thérapeute, service, état, dépôt payé, date
+    limite sans frais, possibilité de le changer et reçu disponible.
+    """
     start = appointment.during.lower
     return PatientAppointment(
         id=appointment.id,

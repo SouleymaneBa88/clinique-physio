@@ -1,3 +1,8 @@
+/**
+ * Salles (B-ADM-01, B-AVL-04), adresse /administration/salles. Routes : /admin/rooms
+ * (api/app/routers/admin.py, services/admin.py), via api/admin.js.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -131,6 +136,7 @@ export default function RoomsPage() {
   );
 }
 
+/** Créer ou renommer une salle. */
 function RoomForm({ room, onCancel, onSaved }) {
   const { t } = useTranslation();
   const changes = useRoomChanges();

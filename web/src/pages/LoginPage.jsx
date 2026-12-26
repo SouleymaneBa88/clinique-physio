@@ -1,3 +1,8 @@
+/**
+ * Connexion (B-AUTH-02, B-AUTH-04, B-AUTH-06). Adresse /connexion. Routes : POST /auth/login, puis
+ * /auth/mfa/* pour le personnel (via auth/AuthProvider.jsx).
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 
@@ -9,6 +14,10 @@ import Field from '../forms/Field.jsx';
 import Form from '../forms/Form.jsx';
 import { checkEmail, checkPassword } from '../forms/rules.js';
 
+/**
+ * Formulaire courriel et mot de passe ; ensuite, l'étape du code (MfaStep) si le compte l'exige.
+ * Une fois connecté, retour à la page d'origine.
+ */
 export default function LoginPage() {
   const { t } = useTranslation();
   const { status, account, logIn, logOut } = useAuth();

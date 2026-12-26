@@ -1,3 +1,9 @@
+/**
+ * Tableau de bord de l'administration, adresse /administration. Routes : /admin/reports/activity,
+ * /admin/audit*, /admin/privacy-requests et /admin/incidents (api/app/routers/admin.py). Les
+ * morceaux graphiques sont dans dashboard.jsx.
+ */
+
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -104,6 +110,10 @@ export default function DashboardPage() {
   );
 }
 
+/**
+ * Dernières lignes du journal et alertes d'accès inhabituels ; « Examiner » ouvre le journal filtré
+ * sur la personne et le jour.
+ */
 function RecentAudit() {
   const { t } = useTranslation();
   const navigate = useNavigate();

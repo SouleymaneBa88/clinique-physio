@@ -10,6 +10,7 @@ from app.schemas.fields import StrictModel
 
 
 def no_nul(value: str) -> str:
+    """Refuse le caractère nul, que PostgreSQL n'accepte pas."""
     # PostgreSQL refuse le caractère nul : mieux vaut un 422 clair qu'une erreur 500.
     if "\x00" in value:
         raise ValueError("Ce texte contient un caractère non autorisé")
@@ -17,6 +18,7 @@ def no_nul(value: str) -> str:
 
 
 def text(max_length: int, min_length: int = 1):
+    """Type de texte nettoyé (espaces retirés), borné en longueur et sans caractère nul."""
     return Annotated[
         str,
         StringConstraints(strip_whitespace=True, min_length=min_length, max_length=max_length),
@@ -34,6 +36,8 @@ DataCategory = Literal["identity", "contact", "health", "payment", "account"]
 
 
 class PrivacyRequestCreate(StrictModel):
+    """Corps de POST /me/privacy-requests : accès, rectification ou suppression."""
+
     type: RequestType
     details: text(2000) | None = Field(
         default=None, description="Ce qu'il faut corriger ; obligatoire pour une rectification"
@@ -41,12 +45,15 @@ class PrivacyRequestCreate(StrictModel):
 
     @model_validator(mode="after")
     def rectification_explained(self) -> "PrivacyRequestCreate":
+        """Une rectification doit dire ce qu'il faut corriger."""
         if self.type == "rectification" and not self.details:
             raise ValueError("Précisez ce qu'il faut corriger")
         return self
 
 
 class PatientPrivacyRequest(BaseModel):
+    """Demande vue par le patient, avec l'échéance de réponse et l'export disponible."""
+
     id: uuid.UUID
     type: RequestType
     status: RequestStatus
@@ -59,6 +66,10 @@ class PatientPrivacyRequest(BaseModel):
 
 
 class AdminPrivacyRequest(PatientPrivacyRequest):
+    """Demande vue par l'administrateur : patient, retard, rendez-vous à venir et ce qui doit
+    être conservé.
+    """
+
     patient_id: uuid.UUID
     patient_name: str
     patient_email: str
@@ -71,6 +82,8 @@ class AdminPrivacyRequest(PatientPrivacyRequest):
 
 
 class PrivacyDecision(StrictModel):
+    """Corps de POST /admin/privacy-requests/{id}/decision : statut et réponse au patient."""
+
     status: Literal["in_progress", "completed", "refused"]
     response: text(4000) | None = Field(
         default=None, description="Réponse au patient ; obligatoire pour refuser ou rectifier"
@@ -81,6 +94,8 @@ class PrivacyDecision(StrictModel):
 
 
 class IncidentInput(StrictModel):
+    """Corps de POST et PUT /admin/incidents : une entrée du registre des incidents."""
+
     occurred_at: datetime
     discovered_at: datetime
     description: text(4000, min_length=10)
@@ -93,6 +108,9 @@ class IncidentInput(StrictModel):
 
     @model_validator(mode="after")
     def coherent_dates(self) -> "IncidentInput":
+        """Exige des dates avec fuseau, une découverte après l'incident et aucune date future ;
+        trie les catégories de données.
+        """
         now = datetime.now(UTC)
         dates = [
             self.occurred_at,
@@ -111,6 +129,8 @@ class IncidentInput(StrictModel):
 
 
 class IncidentEntry(BaseModel):
+    """Entrée du registre telle que l'administration la voit."""
+
     id: uuid.UUID
     occurred_at: datetime
     discovered_at: datetime

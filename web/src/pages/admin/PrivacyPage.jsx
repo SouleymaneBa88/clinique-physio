@@ -1,3 +1,9 @@
+/**
+ * Demandes Loi 25 des patients (B-ADM-04), adresse /administration/vie-privee. Routes : GET
+ * /admin/privacy-requests et POST /admin/privacy-requests/{id}/decision (api/app/routers/admin.py,
+ * services/privacy.py), via api/privacy.js.
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -102,6 +108,7 @@ export default function PrivacyPage() {
   );
 }
 
+/** Une demande : patient, type, échéance ; s'ouvre sur la décision si elle est encore à traiter. */
 function PrivacyItem({ request, onDone }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -176,6 +183,10 @@ function PrivacyItem({ request, onDone }) {
 
 const TYPE_ICONS = { access: 'download', deletion: 'close', rectification: 'clipboard' };
 
+/**
+ * Accepter, refuser ou mettre en cours. Un refus, ou une rectification faite, exige une réponse ;
+ * une suppression est bloquée tant que le patient a des rendez-vous à venir.
+ */
 function Decision({ request, onDone }) {
   const { t } = useTranslation();
   const decision = usePrivacyDecision();

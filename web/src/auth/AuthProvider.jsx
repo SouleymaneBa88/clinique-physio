@@ -1,3 +1,9 @@
+/**
+ * Session du site, fournie à toute l'application par AuthContext (lire avec useAuth).
+ * Fonctionnalités : B-AUTH-02 (session sûre) et B-AUTH-04 (MFA du personnel). Routes : /auth/login,
+ * /auth/refresh (par api/client.js), /auth/me et /auth/logout.
+ */
+
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -14,6 +20,11 @@ const ACTIVITY = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
 // Prévenu 2 minutes avant : il peut rester connecté, et un brouillon en cours est enregistré.
 export const IDLE_WARNING = 2 * 60 * 1000;
 
+/**
+ * Rétablit la session au chargement, connecte et déconnecte, et ferme la session après une période
+ * sans activité (30 min pour un patient, 15 min pour le personnel, avertissement 2 min avant). À la
+ * fin d'une session, vide le cache de TanStack Query.
+ */
 export default function AuthProvider({ children }) {
   const queryClient = useQueryClient();
   const [account, setAccount] = useState(null);

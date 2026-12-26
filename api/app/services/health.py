@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def is_database_available(session: Session) -> bool:
+    """Exécute « SELECT 1 » ; faux si la base ne répond pas."""
     try:
         session.execute(text("SELECT 1"))
     except SQLAlchemyError:

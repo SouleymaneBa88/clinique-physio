@@ -1,3 +1,8 @@
+/**
+ * Jeton reçu par courriel (vérification de l'adresse, nouveau mot de passe, invitation du
+ * personnel). Placé après « # », il n'est envoyé à aucun serveur ni journal.
+ */
+
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 

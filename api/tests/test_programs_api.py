@@ -1,13 +1,13 @@
 """Attribution d'un programme d'exercices par le thérapeute (B-EXE-02, L2-16)."""
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 import pytest
 from sqlalchemy import func, select
 
-from app.core.clinic_time import clinic_today
-from app.models import AuditLog, Exercise, Program, ProgramItem, User
+from app.core.clinic_time import clinic_datetime, clinic_today
+from app.models import AuditLog, Exercise, ExerciseLog, Program, ProgramItem, User
 from tests.factories import add, add_appointment, add_patient, add_service, add_therapist, add_user
 
 API = "/api/v1/therapist"
@@ -220,3 +220,56 @@ def test_programs_of_another_therapists_patient_are_refused(assign, api, session
 
     assert response.status_code == 404
     assert actions(session)[-1] == ("program.list_denied", None)
+
+
+def test_adherence_compares_done_and_planned_sessions_each_week(assign, api, session, clinic):
+    """B-EXE-04 : séances faites et prévues, semaine par semaine, à l'heure de la clinique."""
+    created = assign(weeks=3).json()
+    program = session.get_one(Program, uuid.UUID(created["id"]))
+    program.start_date = TODAY - timedelta(days=10)
+    squat, bridge = session.scalars(
+        select(ProgramItem).where(ProgramItem.program_id == program.id).order_by("position")
+    )
+    start = program.start_date
+
+    def log(item, day, hour, pain=None):
+        at = clinic_datetime(start + timedelta(days=day), time(hour, 30))
+        add(session, ExerciseLog(program_item_id=item.id, done_at=at, pain_level=pain))
+
+    log(squat, 0, 8, pain=4)
+    log(bridge, 2, 18, pain=3)
+    # Dimanche 23 h 30 à Montréal : déjà lundi en UTC, mais toujours la semaine 1.
+    log(squat, 6, 23)
+    log(bridge, 7, 9, pain=2)
+    session.flush()
+
+    body = api.get(
+        f"{API}/patients/{clinic.anne.id}/programs", headers=clinic.headers(clinic.paul)
+    ).json()
+
+    assert body[0]["adherence"] == [
+        {"week": 1, "start": str(start), "planned": 8, "done": 3, "pain_average": 3.5},
+        {
+            "week": 2,
+            "start": str(start + timedelta(weeks=1)),
+            "planned": 8,
+            "done": 1,
+            "pain_average": 2.0,
+        },
+        {
+            "week": 3,
+            "start": str(start + timedelta(weeks=2)),
+            "planned": 8,
+            "done": 0,
+            "pain_average": None,
+        },
+    ]
+
+
+def test_a_new_program_has_no_session_yet(assign):
+    body = assign(weeks=2).json()
+
+    assert [(w["week"], w["planned"], w["done"]) for w in body["adherence"]] == [
+        (1, 8, 0),
+        (2, 8, 0),
+    ]

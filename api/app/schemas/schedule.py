@@ -32,11 +32,15 @@ class DeskAppointment(BaseModel):
 
 
 class DeskSchedule(BaseModel):
+    """Réponse de GET /desk/schedule : rendez-vous d'une journée pour l'accueil."""
+
     date: date
     appointments: list[DeskAppointment]
 
 
 class PatientAppointment(BaseModel):
+    """Rendez-vous tel que le patient le voit."""
+
     id: uuid.UUID
     start: ClinicDatetime
     end: ClinicDatetime
@@ -69,6 +73,10 @@ class CancelResult(BaseModel):
 
 
 class HoldRequest(StrictModel):
+    """Corps de POST /appointments/hold : service, plage et thérapeute (facultatif : le premier
+    libre).
+    """
+
     service_id: uuid.UUID
     therapist_id: uuid.UUID | None = Field(
         default=None, description="Vide : premier thérapeute disponible à cette heure"
@@ -77,6 +85,8 @@ class HoldRequest(StrictModel):
 
 
 class HeldAppointment(BaseModel):
+    """Rendez-vous retenu, avec l'heure où la retenue expire."""
+
     id: uuid.UUID
     start: ClinicDatetime
     end: ClinicDatetime
@@ -118,6 +128,8 @@ class TherapistAppointment(BaseModel):
 
 
 class TherapistSchedule(BaseModel):
+    """Réponse de GET /therapist/schedule : rendez-vous d'une journée du thérapeute."""
+
     date: date
     appointments: list[TherapistAppointment]
 
@@ -137,15 +149,21 @@ class PatientVisit(BaseModel):
 
 
 class DeskBookingRequest(HoldRequest):
+    """Corps de POST /desk/appointments : réservation au téléphone pour un patient."""
+
     patient_id: uuid.UUID
 
 
 class RescheduleRequest(StrictModel):
+    """Corps des reports : nouvelle plage, et thérapeute facultatif."""
+
     start: AwareDatetime = Field(description="Début d'une plage donnée par /availability")
     therapist_id: uuid.UUID | None = Field(default=None, description="Vide : le même thérapeute")
 
 
 class CancelRequest(StrictModel):
+    """Corps de l'annulation par l'accueil : qui l'a demandée (patient ou clinique)."""
+
     requested_by: Literal["patient", "clinic"] = Field(
         description="Le patient a appelé pour annuler, ou la clinique annule"
     )

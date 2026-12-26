@@ -1,3 +1,8 @@
+/**
+ * Champ de formulaire accessible (étiquette, aide, erreur reliées à la saisie), utilisé par tous
+ * les formulaires du site.
+ */
+
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

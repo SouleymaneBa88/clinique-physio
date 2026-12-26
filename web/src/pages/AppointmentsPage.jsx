@@ -1,3 +1,10 @@
+/**
+ * Mes rendez-vous (B-BKG-05, B-BKG-06, B-BKG-10). Adresses /compte/rendez-vous et /compte/rendez-
+ * vous/:appointmentId. Routes : GET /me/appointments, /me/appointments/{id} et
+ * /me/receipts/{id}.pdf (api/app/routers/me.py, services/appointments.py et receipts.py), via
+ * api/me.js.
+ */
+
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -38,6 +45,10 @@ export default function AppointmentsPage() {
   );
 }
 
+/**
+ * Une liste (« à venir » ou « passés ») : date, heure, service, thérapeute et état ; chaque ligne
+ * ouvre le détail.
+ */
 function AppointmentList({ period }) {
   const { t, i18n } = useTranslation();
   const query = useMyAppointments(period, 50);
@@ -94,6 +105,10 @@ export function AppointmentPage() {
   );
 }
 
+/**
+ * Contenu du détail : identifiant vérifié avant l'appel, 404 traduit, puis l'état, le dépôt, le
+ * reçu et le bouton « Reporter ou annuler » (AppointmentChange).
+ */
 function AppointmentDetail() {
   const { t, i18n } = useTranslation();
   const { appointmentId } = useParams();
@@ -244,6 +259,7 @@ function ReceiptButton({ id }) {
   );
 }
 
+/** Mois abrégé d'un jour AAAA-MM-JJ, pour la tuile de date (« janv. »). */
 function monthOf(day, language) {
   return new Intl.DateTimeFormat(`${language}-CA`, { month: 'short', timeZone: 'UTC' }).format(
     new Date(`${day}T00:00:00Z`),

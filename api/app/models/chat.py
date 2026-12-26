@@ -20,6 +20,10 @@ ANSWER_KINDS = ("answer", "unknown", "refusal", "emergency")
 
 
 class ChatSession(Base):
+    """Conversation anonyme avec l'assistant : aucun lien avec un compte. Supprimée 30 jours
+    après sa création.
+    """
+
     __tablename__ = "chat_sessions"
 
     id: Mapped[UuidPk]
@@ -30,6 +34,10 @@ class ChatSession(Base):
 
 
 class ChatMessage(Base):
+    """Question (user) ou réponse (assistant), enregistrée après masquage. kind dit le genre de
+    réponse : answer, unknown, refusal ou emergency.
+    """
+
     __tablename__ = "chat_messages"
     __table_args__ = (
         CheckConstraint("role IN ('user', 'assistant')", name="role"),
@@ -54,6 +62,8 @@ class ChatMessage(Base):
 
 
 class ChatFeedback(Base):
+    """Avis « utile / pas utile » sur une réponse, un seul par message."""
+
     __tablename__ = "chat_feedback"
 
     message_id: Mapped[uuid.UUID] = mapped_column(

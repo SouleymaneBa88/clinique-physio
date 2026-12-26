@@ -1,4 +1,9 @@
-"""Lecture des horaires, selon le rôle."""
+"""Lecture des horaires, selon le rôle.
+
+Appelé par : /desk/schedule (accueil), /therapist/schedule (thérapeute), /me/appointments (patient).
+Côté web : web/src/pages/therapist/SchedulePage.jsx et web/src/pages/AppointmentsPage.jsx ; côté
+bureau : ScheduleViewModel.
+"""
 
 import uuid
 from datetime import UTC, date, datetime, time, timedelta

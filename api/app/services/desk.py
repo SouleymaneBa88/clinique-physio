@@ -1,5 +1,8 @@
 """Actions de l'accueil : recherche de patient, réservation au téléphone, report,
-annulation (B-FRD-02), arrivée et absence (B-FRD-03)."""
+annulation (B-FRD-02), arrivée et absence (B-FRD-03).
+
+Appelé par : app/routers/desk.py. Client : l'application de bureau (desktop/Clinique.Core).
+"""
 
 import re
 import uuid
@@ -84,6 +87,9 @@ def search_patients(
 
 
 def patient_match(query: str) -> ColumnElement[bool]:
+    """Condition SQL de recherche : date de naissance (AAAA-MM-JJ), chiffres d'un téléphone, ou
+    chaque mot dans le prénom ou le nom.
+    """
     query = query.strip()
     try:
         return Patient.date_of_birth == date.fromisoformat(query)
@@ -203,6 +209,7 @@ def mark_no_show(session: Session, actor: Actor, appointment_id: uuid.UUID) -> R
 
 
 def locked(session: Session, appointment_id: uuid.UUID) -> Appointment:
+    """Rendez-vous verrouillé pour un changement d'état ; 404 s'il n'existe pas."""
     appointment = session.scalar(
         select(Appointment).where(Appointment.id == appointment_id).with_for_update()
     )
@@ -212,12 +219,14 @@ def locked(session: Session, appointment_id: uuid.UUID) -> Appointment:
 
 
 def finish(session: Session, actor: Actor, appointment: Appointment, action: str) -> Row:
+    """Journalise l'action de l'accueil, valide la transaction et renvoie la ligne mise à jour."""
     record_access(session, actor, action, appointment.patient_id, "appointment", appointment.id)
     session.commit()
     return desk_row(session, appointment.id)
 
 
 def desk_row(session: Session, appointment_id: uuid.UUID) -> Row:
+    """Ligne complète d'un rendez-vous pour l'accueil : patient, thérapeute, service et salle."""
     return session.execute(
         select(Appointment, Patient, Therapist, Service, Room)
         .join(Patient, Patient.id == Appointment.patient_id)

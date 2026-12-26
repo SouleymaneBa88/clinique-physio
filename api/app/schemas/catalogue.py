@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict
 
 
 class ServiceItem(BaseModel):
+    """Service public, tel que le site l'affiche."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID

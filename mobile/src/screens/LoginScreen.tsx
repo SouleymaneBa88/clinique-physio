@@ -1,3 +1,7 @@
+/**
+ * Écran de connexion du patient (B-AUTH-02). Route : POST /auth/login avec client_app « mobile ».
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text } from 'react-native';
@@ -10,6 +14,10 @@ import { useSubmit } from '../useSubmit';
 
 type Props = { notice: string | null; onLoggedIn: () => Promise<void> };
 
+/**
+ * Courriel et mot de passe ; `notice` explique pourquoi on revient ici (session finie, compte du
+ * personnel).
+ */
 export function LoginScreen({ notice, onLoggedIn }: Props) {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');

@@ -1,5 +1,9 @@
 """Réservation : retenue d'une plage pendant le paiement, sans double réservation
-(ADR 0001), et libération des retenues expirées."""
+(ADR 0001), et libération des retenues expirées.
+
+Appelé par : appointments.py (patient) et desk.py (accueil). C'est ici que la contrainte d'exclusion
+de PostgreSQL devient une erreur 409.
+"""
 
 import uuid
 from collections.abc import Iterator

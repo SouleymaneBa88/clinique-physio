@@ -1,4 +1,9 @@
-"""Réservation par le patient : retenue d'une plage (B-BKG-01, B-BKG-03, RA-B-04, RA-B-05)."""
+"""Réservation par le patient : retenue d'une plage (B-BKG-01, B-BKG-03, RA-B-04, RA-B-05).
+
+Appelé par : POST /appointments/hold (app/routers/appointments.py). Côté web :
+web/src/pages/BookingPage.jsx. Les règles sont ici ; l'insertion protégée contre la double
+réservation est dans booking.py.
+"""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -96,6 +101,7 @@ def hold(
 
 
 def check_not_too_far(start: datetime) -> None:
+    """Refuse un rendez-vous au-delà de l'horizon de réservation (BOOKING_DAYS jours)."""
     if start.astimezone(CLINIC_TIMEZONE).date() > clinic_today() + timedelta(days=BOOKING_DAYS):
         raise TooFarAheadError
 
@@ -124,6 +130,9 @@ def first_free(
 def check_patient_rules(
     session: Session, patient_id: uuid.UUID, service: Service, start: datetime, now: datetime
 ) -> None:
+    """Règles du patient : au plus MAX_UPCOMING rendez-vous à venir, et une évaluation initiale
+    terminée avant tout suivi (RA-B-04).
+    """
     upcoming = session.scalar(
         select(func.count())
         .select_from(Appointment)
@@ -177,6 +186,9 @@ def check_evaluation_order(session: Session, patient_id: uuid.UUID, now: datetim
 
 
 def still_active(now: datetime) -> ColumnElement[bool]:
+    """Condition SQL : rendez-vous actif, sans compter une retenue ou un paiement dont le délai
+    est passé.
+    """
     return and_(
         Appointment.status.in_(ACTIVE_STATUSES),
         or_(

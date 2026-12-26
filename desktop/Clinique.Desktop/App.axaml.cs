@@ -11,12 +11,20 @@ using Clinique.Desktop.Views;
 
 namespace Clinique.Desktop;
 
+/// <summary>
+/// Application de bureau de l'accueil (rôle receptionist, Avalonia). Lit appsettings.json, crée le client de
+/// l'API et la fenêtre, et verrouille le poste après 15 minutes sans activité.
+/// </summary>
 public partial class App : Application
 {
     private static readonly TimeSpan IdleLimit = TimeSpan.FromMinutes(15);
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
+    /// <summary>
+    /// Assemble l'application : réglages, HttpClient (délai de 90 s, l'API peut dormir), MainViewModel et
+    /// vérification de la connexion au démarrage.
+    /// </summary>
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -42,6 +50,10 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
+    /// <summary>
+    /// Toute touche ou tout mouvement de la souris relance le compteur d'inactivité ; un minuteur le vérifie
+    /// toutes les 10 secondes.
+    /// </summary>
     private static void WatchActivity(Window window, IdleMonitor idle)
     {
         // Phase « tunnel », même si un contrôle a déjà traité l'événement : toute activité compte.

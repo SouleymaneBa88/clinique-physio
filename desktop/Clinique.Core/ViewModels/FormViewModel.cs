@@ -16,6 +16,10 @@ public abstract partial class FormViewModel : ObservableObject
 
     public bool IsReady => !IsBusy;
 
+    /// <summary>
+    /// Lance une action de l'écran : occupé pendant l'appel, erreur traduite ; une session finie appelle
+    /// OnSessionEnded.
+    /// </summary>
     protected async Task RunAsync(Func<Task> action)
     {
         Error = null;

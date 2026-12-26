@@ -26,6 +26,10 @@ Profession = Literal["physiotherapist", "rehabilitation_therapist"]
 
 
 class ServiceInput(StrictModel):
+    """Corps de POST et PUT /admin/services : un service de la clinique, en français et en
+    anglais.
+    """
+
     name_fr: Text100
     name_en: Text100
     description_fr: Text1000
@@ -38,12 +42,17 @@ class ServiceInput(StrictModel):
 
     @model_validator(mode="after")
     def deposit_within_price(self) -> "ServiceInput":
+        """Refuse un dépôt plus élevé que le prix."""
         if self.deposit_cents > self.price_cents:
             raise ValueError("Le dépôt ne peut pas dépasser le prix")
         return self
 
 
 class AdminService(BaseModel):
+    """Service vu par l'administration ; in_use dit s'il a déjà été réservé (il ne peut alors
+    qu'être désactivé).
+    """
+
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
@@ -60,11 +69,15 @@ class AdminService(BaseModel):
 
 
 class RoomInput(StrictModel):
+    """Corps de POST et PUT /admin/rooms."""
+
     name: Text100
     is_active: bool = True
 
 
 class AdminRoom(BaseModel):
+    """Salle vue par l'administration ; in_use dit si elle a déjà servi."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
@@ -80,6 +93,8 @@ class Removal(BaseModel):
 
 
 class TherapistProfileInput(StrictModel):
+    """Profil d'un thérapeute saisi par l'administration, avec les services qu'il offre."""
+
     first_name: Name
     last_name: Name
     profession: Profession
@@ -92,6 +107,8 @@ class TherapistProfileInput(StrictModel):
 
 
 class StaffCreate(StrictModel):
+    """Corps de POST /admin/staff : nouveau compte du personnel, invité par courriel."""
+
     email: Email
     role: StaffRole
     language: Language = "fr"
@@ -99,12 +116,17 @@ class StaffCreate(StrictModel):
 
     @model_validator(mode="after")
     def profile_for_therapists_only(self) -> "StaffCreate":
+        """Exige un profil de thérapeute pour le rôle therapist, et l'interdit pour les autres
+        rôles.
+        """
         if (self.role == "therapist") != (self.therapist is not None):
             raise ValueError("Un profil de thérapeute est requis pour ce rôle, et seulement lui")
         return self
 
 
 class StaffUpdate(StrictModel):
+    """Corps de PUT /admin/staff/{id} : rôle, langue, activation et profil de thérapeute."""
+
     role: StaffRole
     language: Language
     is_active: bool
@@ -112,6 +134,8 @@ class StaffUpdate(StrictModel):
 
 
 class TherapistProfile(BaseModel):
+    """Profil d'un thérapeute tel que l'administration le voit."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
@@ -127,6 +151,10 @@ class TherapistProfile(BaseModel):
 
 
 class StaffMember(BaseModel):
+    """Compte du personnel vu par l'administration : état de l'invitation et de la MFA, dernière
+    connexion, rendez-vous à venir.
+    """
+
     id: uuid.UUID
     email: str
     role: str

@@ -1,3 +1,8 @@
+/**
+ * Écran du code à 6 chiffres de la vérification en deux étapes. Route : POST /auth/mfa/verify
+ * (api/app/routers/mfa.py).
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text } from 'react-native';

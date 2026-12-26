@@ -15,6 +15,7 @@ public interface IApiClient
 
     Task VerifyMfaAsync(string code, CancellationToken cancellationToken = default);
 
+    /// <summary>Rendez-vous d'un jour, pour l'accueil.</summary>
     Task<DeskSchedule> GetScheduleAsync(DateOnly day, CancellationToken cancellationToken = default);
 
     Task LogOutAsync(CancellationToken cancellationToken = default);

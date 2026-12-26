@@ -1,3 +1,8 @@
+/**
+ * Garde de l'espace patient : sans session, renvoie à /connexion ; pour un autre rôle, à /compte.
+ * Utilisé par AppointmentsPage, ProgramPage, ReschedulePage et SettingsPage.
+ */
+
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 
@@ -24,6 +29,7 @@ export default function PatientArea({ title, intro, children }) {
   );
 }
 
+/** Mise en page commune : lien de retour vers « Mon espace », titre, introduction, contenu. */
 function AreaPage({ title, intro, children }) {
   const { t } = useTranslation();
   const heading = usePageHeading(title);

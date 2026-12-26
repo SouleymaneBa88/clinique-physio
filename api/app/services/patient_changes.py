@@ -4,6 +4,10 @@ Annuler au moins 24 h avant le début rend le dépôt payé en ligne ; plus tard
 comme frais d'annulation. Les 24 h sont une durée réelle : le changement d'heure ne les
 change pas. Reporter n'est possible qu'à 24 h ou plus du rendez-vous, sinon un report
 servirait à éviter les frais ; le dépôt suit alors le rendez-vous.
+
+Appelé par : POST /appointments/{id}/cancel et /appointments/{id}/reschedule. Côté web :
+web/src/components/AppointmentChange.jsx et web/src/pages/ReschedulePage.jsx. Le remboursement passe
+par payments.settle_cancellation.
 """
 
 import uuid
@@ -37,6 +41,8 @@ class TooLateToRescheduleError(ConflictError):
 
 @dataclass(frozen=True)
 class Cancelled:
+    """Rendez-vous annulé et le sort de son dépôt (remboursé ou gardé comme frais)."""
+
     appointment: Appointment
     settlement: Settlement
 
@@ -65,6 +71,7 @@ def own_appointment(session: Session, actor: Actor, appointment_id: uuid.UUID) -
 
 
 def changeable(appointment: Appointment, now: datetime) -> bool:
+    """Vrai si le patient peut encore agir sur ce rendez-vous : confirmé et pas encore commencé."""
     return appointment.status == "confirmed" and appointment.during.lower > now
 
 

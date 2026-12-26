@@ -6,5 +6,7 @@ from pydantic import BaseModel
 
 
 class HealthResponse(BaseModel):
+    """Réponse de GET /health."""
+
     status: Literal["ok", "degraded"]
     database: Literal["ok", "unavailable"]

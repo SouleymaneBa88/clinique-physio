@@ -1,3 +1,8 @@
+/**
+ * Confirmation de l'adresse courriel (B-AUTH-01). Adresse /verifier-courriel?token=… ; route POST
+ * /auth/verify-email (api/app/routers/auth.py).
+ */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';

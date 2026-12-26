@@ -1,6 +1,7 @@
 // Les heures affichées sont toujours celles de la clinique, où que soit le visiteur.
 const TIMEZONE = 'America/Toronto';
 
+/** Code de langue des formats Intl (« fr-CA », « en-CA ») : dates et prix à la canadienne. */
 const locale = (language) => `${language}-CA`;
 
 /** Date du jour à la clinique, au format AAAA-MM-JJ. */
@@ -15,6 +16,7 @@ export function addDays(day, count) {
   return date.toISOString().slice(0, 10);
 }
 
+/** Jour en toutes lettres (« jeudi 18 décembre ») pour une date AAAA-MM-JJ. */
 export function formatDay(day, language) {
   return new Intl.DateTimeFormat(locale(language), {
     weekday: 'long',
@@ -24,6 +26,7 @@ export function formatDay(day, language) {
   }).format(new Date(`${day}T00:00:00Z`));
 }
 
+/** Heure d'un instant, à l'heure de la clinique. */
 export function formatTime(instant, language) {
   return new Intl.DateTimeFormat(locale(language), {
     hour: 'numeric',
@@ -37,6 +40,7 @@ export function clinicDay(instant) {
   return clinicToday(new Date(instant));
 }
 
+/** Montant en cents affiché en dollars canadiens, selon la langue. */
 export function formatPrice(cents, language) {
   return new Intl.NumberFormat(locale(language), { style: 'currency', currency: 'CAD' }).format(
     cents / 100,
@@ -123,6 +127,7 @@ function clinicOffset(date) {
   return name === 'GMT' ? '+00:00' : name.slice(3);
 }
 
+/** Décalage « -05:00 » en minutes. */
 const offsetMinutes = (offset) => {
   const [hours, minutes] = offset.slice(1).split(':').map(Number);
   return (offset[0] === '-' ? -1 : 1) * (hours * 60 + minutes);
