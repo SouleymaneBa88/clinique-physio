@@ -870,6 +870,25 @@
       "empty": "The library is empty for now.",
       "dose": "Default dose: {{dose}}",
       "instructions": "Instructions for the patient"
+    },
+    "adherence": {
+      "title": "Adherence",
+      "chartLabel_one": "Sessions done and planned, {{count}} week",
+      "chartLabel_other": "Sessions done and planned, week by week, over {{count}} weeks",
+      "tooltip": "Week {{week}}: {{done}} of {{planned}} planned sessions",
+      "weekShort": "W{{week}}",
+      "week": "Week",
+      "weekOf": "Week {{week}}, from {{date}}",
+      "done": "Done",
+      "planned": "Planned",
+      "pain": "Average pain (0 to 10)",
+      "upcoming": "Upcoming",
+      "finished_one": "Week completed: {{done}} of {{planned}} planned sessions ({{rate}}%).",
+      "finished_other": "{{count}} weeks completed: {{done}} of {{planned}} planned sessions ({{rate}}%).",
+      "thisWeek": "This week: {{done}} of {{planned}}.",
+      "firstWeek": "First week in progress: {{done}} of {{planned}} planned sessions.",
+      "notStarted": "The program has not started yet: checked sessions will appear here.",
+      "painTooltip": "average pain {{pain}}/10"
     }
   },
   "admin": {

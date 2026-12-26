@@ -1,6 +1,10 @@
 """Programmes d'exercices attribués par le thérapeute (B-EXE-02).
 
 Seulement à un patient qu'il suit ; chaque attribution et chaque lecture est journalisée.
+
+Appelé par : /therapist/exercises et /therapist/patients/{id}/programs (thérapeute), /me/program et
+/me/program/logs (patient). Côté web : web/src/pages/therapist/ProgramFormPage.jsx,
+PatientRecordPage.jsx et AdherenceChart.jsx (thérapeute), web/src/pages/ProgramPage.jsx (patient).
 """
 
 import uuid
@@ -12,7 +16,7 @@ from sqlalchemy import Row, and_, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.core.clinic_time import clinic_datetime, clinic_today
+from app.core.clinic_time import CLINIC_TIMEZONE, clinic_datetime, clinic_today
 from app.core.encryption import decrypt, encrypt
 from app.core.errors import AppError, ConflictError, NotFoundError
 from app.models import Exercise, ExerciseLog, Patient, Program, ProgramItem, Therapist
@@ -153,6 +157,55 @@ def program_items(session: Session, program_ids: list[uuid.UUID]) -> dict[uuid.U
     for item, exercise in rows:
         grouped[item.program_id].append((item, exercise))
     return grouped
+
+
+def adherence(session: Session, programs: list[Program]) -> dict[uuid.UUID, list[dict]]:
+    """Séances prévues et faites, semaine par semaine, pour chaque programme (B-EXE-04).
+
+    Prévues : la somme des fréquences des exercices. Faites : les séances cochées, rangées
+    dans la semaine du programme selon le jour à la clinique.
+    """
+    if not programs:
+        return {}
+    ids = [program.id for program in programs]
+    planned = dict(
+        session.execute(
+            select(ProgramItem.program_id, func.sum(ProgramItem.frequency))
+            .where(ProgramItem.program_id.in_(ids))
+            .group_by(ProgramItem.program_id)
+        ).all()
+    )
+    logs = defaultdict(list)
+    for program_id, done_at, pain in session.execute(
+        select(ProgramItem.program_id, ExerciseLog.done_at, ExerciseLog.pain_level)
+        .join(ProgramItem, ProgramItem.id == ExerciseLog.program_item_id)
+        .where(ProgramItem.program_id.in_(ids))
+    ):
+        logs[program_id].append((done_at.astimezone(CLINIC_TIMEZONE).date(), pain))
+
+    result = {}
+    for program in programs:
+        done = [0] * program.weeks
+        pains = [[] for _ in range(program.weeks)]
+        for day, pain in logs[program.id]:
+            week = (day - program.start_date).days // 7
+            if 0 <= week < program.weeks:
+                done[week] += 1
+                if pain is not None:
+                    pains[week].append(pain)
+        result[program.id] = [
+            {
+                "week": week + 1,
+                "start": program.start_date + timedelta(weeks=week),
+                "planned": int(planned.get(program.id, 0)),
+                "done": done[week],
+                "pain_average": round(sum(pains[week]) / len(pains[week]), 1)
+                if pains[week]
+                else None,
+            }
+            for week in range(program.weeks)
+        ]
+    return result
 
 
 def end_date(program: Program) -> date:

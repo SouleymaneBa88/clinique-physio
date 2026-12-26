@@ -52,6 +52,13 @@ const PROGRAM = {
   weeks: 6,
   notes: 'Deux fois par jour.',
   created_at: '2026-11-20T15:00:00Z',
+  adherence: [1, 2, 3, 4, 5, 6].map((week) => ({
+    week,
+    start: addDays('2026-11-20', (week - 1) * 7),
+    planned: 5,
+    done: week < 4 ? 4 : 0,
+    pain_average: null,
+  })),
   items: [
     {
       id: 'i1',

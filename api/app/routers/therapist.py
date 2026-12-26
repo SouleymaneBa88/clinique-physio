@@ -265,10 +265,17 @@ def program_bodies(session, rows) -> list[Program]:
     semaine.
     """
     items = programs.program_items(session, [program.id for program, _ in rows])
-    return [program_body(program, author, items[program.id]) for program, author in rows]
+    weeks = programs.adherence(session, [program for program, _ in rows])
+    return [
+        program_body(program, author, items[program.id], weeks[program.id])
+        for program, author in rows
+    ]
 
 
-def program_body(program: ProgramRecord, author: Therapist, items: list) -> Program:
+def program_body(
+    program: ProgramRecord, author: Therapist, items: list, adherence: list[dict]
+) -> Program:
+    """Un programme tel que le thérapeute le voit."""
     return Program(
         id=program.id,
         patient_id=program.patient_id,
@@ -292,6 +299,7 @@ def program_body(program: ProgramRecord, author: Therapist, items: list) -> Prog
             )
             for item, exercise in items
         ],
+        adherence=adherence,
     )
 
 

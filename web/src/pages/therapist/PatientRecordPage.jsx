@@ -16,6 +16,7 @@ import Loading from '../../components/Loading.jsx';
 import QueryState from '../../components/QueryState.jsx';
 import { StaffPage } from '../../components/TherapistArea.jsx';
 import { ageOn, capitalize, clinicDay, formatDate, formatTime } from '../../dates.js';
+import AdherenceChart from './AdherenceChart.jsx';
 
 /** Dossier d'un patient suivi : coordonnées, rendez-vous et programmes. */
 export default function PatientRecordPage() {
@@ -145,6 +146,10 @@ function History({ patientId }) {
   );
 }
 
+/**
+ * Ses programmes d'exercices, l'adhésion du programme en cours (AdherenceChart) et le lien pour en
+ * attribuer un nouveau.
+ */
 function Programs({ patientId }) {
   const { t, i18n } = useTranslation();
   const programs = usePatientPrograms(patientId);
@@ -207,6 +212,7 @@ function Programs({ patientId }) {
               </ul>
               {/* Texte brut : les consignes ne sont jamais interprétées comme du HTML. */}
               {program.notes && <p className="program-instructions">{program.notes}</p>}
+              <AdherenceChart weeks={program.adherence} />
               {list.length > 1 && (
                 <p className="muted">
                   {t('staff.record.olderPrograms', { count: list.length - 1 })}

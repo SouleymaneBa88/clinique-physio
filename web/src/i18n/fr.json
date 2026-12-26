@@ -870,6 +870,25 @@
       "empty": "La bibliothèque est vide pour l’instant.",
       "dose": "Dose par défaut : {{dose}}",
       "instructions": "Consignes au patient"
+    },
+    "adherence": {
+      "title": "Adhésion",
+      "chartLabel_one": "Séances faites et prévues, {{count}} semaine",
+      "chartLabel_other": "Séances faites et prévues, semaine par semaine, sur {{count}} semaines",
+      "tooltip": "Semaine {{week}} : {{done}} séances sur {{planned}} prévues",
+      "weekShort": "S{{week}}",
+      "week": "Semaine",
+      "weekOf": "Semaine {{week}}, du {{date}}",
+      "done": "Faites",
+      "planned": "Prévues",
+      "pain": "Douleur moyenne (0 à 10)",
+      "upcoming": "À venir",
+      "finished_one": "Semaine terminée : {{done}} séances sur {{planned}} prévues ({{rate}} %).",
+      "finished_other": "{{count}} semaines terminées : {{done}} séances sur {{planned}} prévues ({{rate}} %).",
+      "thisWeek": "Cette semaine : {{done}} sur {{planned}}.",
+      "firstWeek": "Première semaine en cours : {{done}} séances sur {{planned}} prévues.",
+      "notStarted": "Le programme n’a pas encore commencé : les séances cochées s’afficheront ici.",
+      "painTooltip": "douleur moyenne {{pain}} / 10"
     }
   },
   "admin": {

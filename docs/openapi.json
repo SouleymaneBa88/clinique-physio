@@ -4401,6 +4401,53 @@
         "title": "ActivityReport",
         "description": "Données agrégées seulement : aucun nom ni identifiant de patient (B-ADM-02)."
       },
+      "AdherenceWeek": {
+        "properties": {
+          "week": {
+            "type": "integer",
+            "title": "Week",
+            "description": "Numéro de la semaine, à partir de 1"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start",
+            "description": "Premier jour de la semaine du programme"
+          },
+          "planned": {
+            "type": "integer",
+            "title": "Planned",
+            "description": "Séances prévues : la somme des fréquences des exercices"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done",
+            "description": "Séances cochées par le patient, à l'heure de la clinique"
+          },
+          "pain_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Average",
+            "description": "Douleur moyenne notée cette semaine, de 0 à 10 ; null sans note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week",
+          "start",
+          "planned",
+          "done",
+          "pain_average"
+        ],
+        "title": "AdherenceWeek",
+        "description": "Une semaine du programme : séances prévues et faites (B-EXE-04)."
+      },
       "AdminPrivacyRequest": {
         "properties": {
           "id": {
@@ -7140,6 +7187,14 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "adherence": {
+            "items": {
+              "$ref": "#/components/schemas/AdherenceWeek"
+            },
+            "type": "array",
+            "title": "Adherence",
+            "description": "Chaque semaine du programme, de la première à la dernière"
           }
         },
         "type": "object",
@@ -7153,7 +7208,8 @@
           "weeks",
           "notes",
           "created_at",
-          "items"
+          "items",
+          "adherence"
         ],
         "title": "Program",
         "description": "Programme vu par le thérapeute, avec l'adhésion semaine par semaine."

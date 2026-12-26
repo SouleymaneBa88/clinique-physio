@@ -94,6 +94,18 @@ class ProgramItem(BaseModel):
     position: int
 
 
+class AdherenceWeek(BaseModel):
+    """Une semaine du programme : séances prévues et faites (B-EXE-04)."""
+
+    week: int = Field(description="Numéro de la semaine, à partir de 1")
+    start: date = Field(description="Premier jour de la semaine du programme")
+    planned: int = Field(description="Séances prévues : la somme des fréquences des exercices")
+    done: int = Field(description="Séances cochées par le patient, à l'heure de la clinique")
+    pain_average: float | None = Field(
+        description="Douleur moyenne notée cette semaine, de 0 à 10 ; null sans note"
+    )
+
+
 class Program(BaseModel):
     """Programme vu par le thérapeute, avec l'adhésion semaine par semaine."""
 
@@ -107,6 +119,9 @@ class Program(BaseModel):
     notes: str | None
     created_at: datetime
     items: list[ProgramItem]
+    adherence: list[AdherenceWeek] = Field(
+        description="Chaque semaine du programme, de la première à la dernière"
+    )
 
 
 class PatientProgramItem(BaseModel):
