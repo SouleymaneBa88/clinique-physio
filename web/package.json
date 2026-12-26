@@ -18,7 +18,7 @@
     "@stripe/react-stripe-js": "^8.0.1",
     "@stripe/stripe-js": "^10.5.1",
     "@tanstack/react-query": "^5.108.9",
-    "i18next": "^27.2.13",
+    "i18next": "^27.2.16",
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
