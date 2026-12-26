@@ -3073,13 +3073,13 @@ fieldset.booking-card > legend + * {
   padding: 0;
 }
 
-.segmented {
+.language-choice {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
 }
 
-.segmented label {
+.language-choice label {
   position: relative;
   display: grid;
   place-items: center;
@@ -3095,23 +3095,23 @@ fieldset.booking-card > legend + * {
     border-color var(--fast);
 }
 
-.segmented input {
+.language-choice input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
-.segmented label:hover {
+.language-choice label:hover {
   border-color: var(--green-950);
 }
 
-.segmented label:has(input:checked) {
+.language-choice label:has(input:checked) {
   color: var(--white);
   background: var(--green-950);
   border-color: var(--green-950);
 }
 
-.segmented label:has(input:focus-visible) {
+.language-choice label:has(input:focus-visible) {
   outline: 3px solid var(--green-700);
   outline-offset: 2px;
 }
@@ -7080,7 +7080,7 @@ main:has(> .portal) {
   width: 100%;
 }
 
-.chip {
+.incident-chip {
   display: inline-flex;
   gap: 8px;
   align-items: center;
@@ -7093,7 +7093,7 @@ main:has(> .portal) {
   border-radius: 999px;
 }
 
-.chip input {
+.incident-chip input {
   width: 16px;
   height: 16px;
   min-height: 0;
@@ -7101,13 +7101,13 @@ main:has(> .portal) {
   accent-color: var(--green-950);
 }
 
-.chip.is-set {
+.incident-chip.is-set {
   font-weight: 600;
   background: var(--lime-100);
   border-color: var(--green-700);
 }
 
-.chip:focus-within {
+.incident-chip:focus-within {
   outline: 3px solid var(--coral);
   outline-offset: 2px;
 }
